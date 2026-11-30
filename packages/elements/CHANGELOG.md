@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.2](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-v0.4.1...elements-v0.4.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **elements:** use the tokens these values were copied from ([3e46325](https://github.com/lelandcrangel/pitchfork-ui/commit/3e4632500ea364ab39dc95e545ccd56d0b527281))
+* **tokens:** keep tinted text readable in dark mode ([50b0689](https://github.com/lelandcrangel/pitchfork-ui/commit/50b0689651204323e9cd9d6dbb524ca19fa48448))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @pitchfork-ui/tokens bumped from ^0.7.1 to ^0.7.2
+
 ## [0.4.1](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-v0.4.0...elements-v0.4.1) (2026-11-22)
 
 
