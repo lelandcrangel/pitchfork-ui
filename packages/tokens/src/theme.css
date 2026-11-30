@@ -30,7 +30,7 @@
    * text at 2.01:1 and the metric card's trend at 1.58:1. A surface that stays
    * dark in both modes mixes toward white under a name of its own.
    */
-  --pf-mix-base: var(--color-semantic-background-default);
+  --pf-mix-base: var(--color-base-white);
 
   /* Control aliases */
   --pf-control-height-sm: var(--size-control-sm, 36px);
