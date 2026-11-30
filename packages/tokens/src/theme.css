@@ -883,6 +883,10 @@
   --pf-progress-steps-complete-text: var(--color-base-white);
   --pf-progress-steps-current-text: var(--color-success-900);
 
+  /* Switch — an off track stayed gray-300, 12.02:1 on gray-900, so off read as the
+     more prominent state. gray-500 is 3.75:1, and 4.76:1 under the white thumb. */
+  --pf-switch-track-bg: var(--color-gray-500);
+
   /* TreeView — border-default (gray-700) is 1.73:1 against gray-900, fails WCAG non-text contrast.
      border-strong (gray-500) gives 3.75:1. */
   --pf-treeview-border: var(--color-semantic-border-strong);

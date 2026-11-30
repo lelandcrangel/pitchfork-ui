@@ -960,11 +960,14 @@ colours, which name the status token like the rating stars do. `smoke-consumer`
 measures the mixed pairs on a real build in both modes, since `check:contrast`
 pairs tokens and cannot see a `color-mix`.
 
-**What is left is deliberate, except one:** a solid destructive fill with
+**What is left is deliberate:** a solid destructive fill with
 white text, a shadow or backdrop, the always-dark code snippet and tooltip,
 the credit-card gradients, and the primitive fallbacks behind
 `--pf-control-bg-disabled` and `--pf-control-text-disabled`, which name the
-semantic token first. The exception is **`--pf-switch-track-bg`**, gray-300 in
-both modes, so an off switch is a light track on a dark page. Whether it
-should go dark is a design call rather than a defect — an off track darker
-than the page reads as a hole — so it waits for a decision.
+semantic token first.
+
+**The off switch track was the last one, and is decided.** It was gray-300 in
+both modes, 12.02:1 on the dark page against 2.84:1 for the track that is on,
+so off read as the more prominent state. In dark mode it is gray-500: 3.75:1,
+with the white thumb at 4.76:1 on it. It is lighter than the page, so it does
+not read as a hole.

@@ -6091,6 +6091,7 @@ try {
       '--pf-rating-badge-text',
       '--pf-utility-btn-destructive-bg-hover',
       '--pf-mix-base',
+      '--pf-switch-track-bg',
       '--pf-subtle-hover-overlay',
       '--pf-slider-danger-fill',
       '--pf-dropdown-icon-danger',
