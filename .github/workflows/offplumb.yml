@@ -1,0 +1,27 @@
+name: Design drift
+
+# Offplumb checks what a pull request adds against the tokens: colours that cannot
+# follow the theme, values written out that are a token's, tokens from the wrong
+# scale and tokens that do not exist. What was already here is left alone.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offplumb-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offplumb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The merge and its base, which is what the pull request is compared with.
+          fetch-depth: 2
+      # Pinned to a commit: there is no tagged release to follow yet.
+      - uses: lelandcrangel/offplumb@3b9d2649b51ded4d9e5ee0bb0f08552f55c2ebb8
