@@ -232,7 +232,9 @@ and are right to — a chart series wants `--color-brand-400` in both modes —
 but a primitive cannot move, so an alias that names one is a mode that will
 not flip. Measured after the audit `todo.md` records: 57 of the 549 `:root`
 aliases name a colour primitive somewhere in their value, 24 of them with no
-dark-block override, and all but the switch track are deliberate. That is how `--pf-control-border-disabled` left a disabled
+dark-block override. That count cannot see an alias other colours are mixed
+from: `--pf-mix-base` was white in both modes, drawn nowhere itself, and left
+the inline CTA's dark-mode text at 2.01:1. Measure what the mix draws. That is how `--pf-control-border-disabled` left a disabled
 control border at 14.48:1 on the dark background while its enabled counterpart
 moved to 3.75:1: the disabled control read as the more prominent of the two,
 and no contrast check could say so, because WCAG exempts disabled controls.
