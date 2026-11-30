@@ -24,4 +24,4 @@ jobs:
           # The merge and its base, which is what the pull request is compared with.
           fetch-depth: 2
       # Pinned to a commit: there is no tagged release to follow yet.
-      - uses: lelandcrangel/offplumb@3b9d2649b51ded4d9e5ee0bb0f08552f55c2ebb8
+      - uses: lelandcrangel/offplumb@5177895bd414cf59a61ab985de795d095428bf06
