@@ -1,0 +1,45 @@
+{
+  "tokens": ["packages/tokens/src/tokens"],
+  "css": ["packages/tokens/src/theme.css"],
+  "themes": [
+    { "name": "light", "selector": ":root" },
+    {
+      "name": "dark",
+      "selector": "[data-theme='dark']",
+      "valueAt": ["$extensions", "pitchfork.dark"]
+    }
+  ],
+  "include": ["--pf-*"],
+  "styles": ["packages/elements/src", "packages/react/src"],
+  "pairs": [{ "foreground": "--pf-code-snippet-*", "background": "--pf-code-snippet-bg" }],
+  "allow": [
+    {
+      "name": "--pf-code-snippet-*",
+      "reason": "The code block stays dark in both themes"
+    },
+    { "name": "--pf-tooltip-*", "reason": "Tooltips stay dark in both themes" },
+    {
+      "name": "--pf-credit-card-*",
+      "reason": "Card faces stay dark in both themes, like a physical card"
+    },
+    {
+      "name": "--pf-videoplayer-*",
+      "reason": "The frame is black in both themes, so its text is light in both"
+    },
+    { "name": "--pf-overlay-backdrop", "reason": "A backdrop dims the page in both themes" },
+    {
+      "name": "--pf-button-destructive-*",
+      "reason": "A solid destructive fill with white text reads the same in both themes"
+    },
+    {
+      "name": "--color-semantic-action-primary-text",
+      "reason": "White on every action color, set that way in dark mode too"
+    },
+    {
+      "rule": "off-scale",
+      "file": "*pf-tag.css",
+      "value": "12px",
+      "reason": "The dismiss icon's size. It only matches a text size by number, and there is no 12px icon token"
+    }
+  ]
+}
