@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented below, grouped by date and feature area.
 
+## [0.19.3](https://github.com/lelandcrangel/pitchfork-ui/compare/react-v0.19.2...react-v0.19.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **elements:** use the tokens these values were copied from ([3e46325](https://github.com/lelandcrangel/pitchfork-ui/commit/3e4632500ea364ab39dc95e545ccd56d0b527281))
+* **tokens:** keep tinted text readable in dark mode ([50b0689](https://github.com/lelandcrangel/pitchfork-ui/commit/50b0689651204323e9cd9d6dbb524ca19fa48448))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @pitchfork-ui/tokens bumped from ^0.7.1 to ^0.7.2
+
 ## [0.19.2](https://github.com/lelandcrangel/pitchfork-ui/compare/react-v0.19.1...react-v0.19.2) (2026-11-22)
 
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.2](https://github.com/lelandcrangel/pitchfork-ui/compare/tokens-v0.7.1...tokens-v0.7.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **tokens:** keep tinted text readable in dark mode ([50b0689](https://github.com/lelandcrangel/pitchfork-ui/commit/50b0689651204323e9cd9d6dbb524ca19fa48448))
+* **tokens:** let the off switch track go dark ([33102a9](https://github.com/lelandcrangel/pitchfork-ui/commit/33102a9ceaea20ce0f74d3d379db40c2203fa92f))
+
 ## [0.7.1](https://github.com/lelandcrangel/pitchfork-ui/compare/tokens-v0.7.0...tokens-v0.7.1) (2026-11-22)
 
 
