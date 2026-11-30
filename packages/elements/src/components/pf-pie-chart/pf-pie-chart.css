@@ -78,7 +78,7 @@
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   justify-content: center;
-  line-height: 1.2;
+  line-height: var(--font-line-height-tight);
   position: relative;
   text-align: center;
   z-index: 1;

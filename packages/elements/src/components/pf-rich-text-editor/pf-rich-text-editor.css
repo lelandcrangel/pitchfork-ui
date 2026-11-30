@@ -102,7 +102,7 @@
 .editor {
   color: var(--pf-rte-text);
   font: inherit;
-  line-height: 1.5;
+  line-height: var(--font-line-height-normal);
   min-height: var(--pf-rte-min-height, 140px);
   outline: none;
   overflow-wrap: anywhere;

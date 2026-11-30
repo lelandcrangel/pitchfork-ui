@@ -20,7 +20,7 @@
   height: 24px;
   margin: 0;
   position: relative;
-  transition: background-color 120ms ease;
+  transition: background-color var(--duration-fast) ease;
   width: 44px;
 }
 
@@ -33,7 +33,7 @@
   left: 2px;
   position: absolute;
   top: 2px;
-  transition: transform 120ms ease;
+  transition: transform var(--duration-fast) ease;
   width: 20px;
 }
 

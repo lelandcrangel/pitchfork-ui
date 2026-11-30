@@ -115,7 +115,7 @@
   border-radius: var(--radius-sm);
   color: var(--pf-command-text-muted);
   flex-shrink: 0;
-  font-family: var(--font-family-mono);
+  font-family: var(--pf-code-font-family);
   font-size: var(--font-size-xs);
   padding: 1px 6px;
 }

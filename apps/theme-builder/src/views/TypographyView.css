@@ -121,7 +121,7 @@
 
 .font-option__badge--failed {
   background: var(--color-semantic-status-danger-background);
-  color: var(--color-semantic-status-danger-text);
+  color: var(--color-semantic-status-danger-foreground);
   border: 1px solid var(--color-semantic-status-danger-border);
 }
 
