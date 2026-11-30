@@ -946,6 +946,20 @@ while the enabled border went dark.
 both modes; probed by putting `var(--color-gray-100)` back on the neutral
 badge, which it then names and nothing else.
 
+**The audit missed the aliases other colours are mixed from.**
+`--pf-mix-base` was white in both modes and read as deliberate, because on its
+own it is not drawn anywhere. What is drawn is a status tint mixed toward it:
+in dark mode that washed out the inline CTA (text at 2.01:1 to 3.22:1) and the
+metric card's trend (1.97:1 and 1.58:1). It is the page background now, which
+is white in light mode, so light mode is unchanged. The code snippet and the
+credit card stay dark in both modes, so they mix toward white under their own
+names. The same pass fixed the video player's empty text, 4.13:1 in light mode
+because it followed the page on a frame that is always black; the tag's
+dismiss hover, black on dark at 1.06:1; and the slider and dropdown danger
+colours, which name the status token like the rating stars do. `smoke-consumer`
+measures the mixed pairs on a real build in both modes, since `check:contrast`
+pairs tokens and cannot see a `color-mix`.
+
 **What is left is deliberate, except one:** a solid destructive fill with
 white text, a shadow or backdrop, the always-dark code snippet and tooltip,
 the credit-card gradients, and the primitive fallbacks behind

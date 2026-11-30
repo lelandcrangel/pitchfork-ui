@@ -6090,6 +6090,10 @@ try {
       '--pf-rating-badge-border',
       '--pf-rating-badge-text',
       '--pf-utility-btn-destructive-bg-hover',
+      '--pf-mix-base',
+      '--pf-subtle-hover-overlay',
+      '--pf-slider-danger-fill',
+      '--pf-dropdown-icon-danger',
     ];
     const readAll = (theme) => {
       root.setAttribute('data-theme', theme);
@@ -6110,6 +6114,109 @@ try {
         `${name} is ${dark} in both modes — it names a primitive rather than a semantic ` +
           'token, so it stays a light colour on a dark page',
       );
+    }
+  }
+
+  /*
+   * Text on a background only `color-mix` produces, which `check:contrast`
+   * cannot see because it pairs tokens. `--pf-mix-base` was white in both
+   * modes, so in dark mode the inline CTA's text was 2.01:1 at worst and the
+   * metric card's trend 1.58:1. The video player's empty text had the same
+   * fault the other way around: a text colour that moves with the page, on a
+   * frame that is black in both modes, 4.13:1 in light. Both modes are
+   * measured for all three, as drawn. Probed by putting `--color-base-white`
+   * back on `--pf-mix-base`: it names every CTA and trend in dark mode and
+   * nothing in light.
+   */
+  const mixed = await page
+    .evaluate(async () => {
+      const root = document.documentElement;
+      const before = root.getAttribute('data-theme');
+      const stage = document.createElement('div');
+      stage.style.cssText = 'position:absolute;left:0;top:0;width:400px;';
+      const tones = ['info', 'success', 'warning', 'danger'];
+      const trends = ['positive', 'negative'];
+      stage.innerHTML =
+        tones
+          .map(
+            (tone) =>
+              `<pf-inline-cta tone="${tone}">Heading<span slot="description">Text</span></pf-inline-cta>`,
+          )
+          .join('') +
+        trends
+          .map(
+            (trend) =>
+              `<pf-metric-card trend="${trend}">1<span slot="trend">+1%</span></pf-metric-card>`,
+          )
+          .join('') +
+        '<pf-video-player><span slot="empty">No video</span></pf-video-player>';
+      document.body.append(stage);
+
+      const inside = (host, selector) => host.shadowRoot?.querySelector(selector);
+      const pairs = () => [
+        ...tones.flatMap((tone) => {
+          const host = stage.querySelector(`pf-inline-cta[tone="${tone}"]`);
+          return [
+            [`pf-inline-cta ${tone} heading`, inside(host, '.heading'), host],
+            [`pf-inline-cta ${tone} description`, host.querySelector('[slot=description]'), host],
+          ];
+        }),
+        ...trends.map((trend) => {
+          const host = stage.querySelector(`pf-metric-card[trend="${trend}"]`);
+          return [`pf-metric-card ${trend} trend`, inside(host, '.trend'), inside(host, '.trend')];
+        }),
+        (() => {
+          const host = stage.querySelector('pf-video-player');
+          return ['pf-video-player empty text', inside(host, '.empty'), inside(host, '.frame')];
+        })(),
+      ];
+      const deadline = Date.now() + 3000;
+      while (pairs().some(([, text, surface]) => !text || !surface)) {
+        if (Date.now() > deadline) {
+          stage.remove();
+          const missing = pairs().find(([, text, surface]) => !text || !surface)[0];
+          return { error: `${missing} never rendered` };
+        }
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+
+      // A canvas turns any computed colour, `color(srgb …)` included, into bytes.
+      const canvas = document
+        .createElement('canvas')
+        .getContext('2d', { willReadFrequently: true });
+      const luminance = (color) => {
+        canvas.clearRect(0, 0, 1, 1);
+        canvas.fillStyle = color;
+        canvas.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...canvas.getImageData(0, 0, 1, 1).data].map((byte) => {
+          const channel = byte / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const measured = [];
+      for (const theme of ['light', 'dark']) {
+        root.setAttribute('data-theme', theme);
+        for (const [name, text, surface] of pairs()) {
+          const [a, b] = [
+            luminance(getComputedStyle(text).color),
+            luminance(getComputedStyle(surface).backgroundColor),
+          ];
+          const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          measured.push({ name, theme, ratio });
+        }
+      }
+      if (before === null) root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', before);
+      stage.remove();
+      return { measured };
+    })
+    .catch((error) => ({ error: String(error) }));
+
+  if (mixed.error) problems.push(`mixed-background contrast: ${mixed.error}`);
+  for (const { name, theme, ratio } of mixed.measured ?? []) {
+    if (ratio < 4.5) {
+      problems.push(`${name} is ${ratio.toFixed(2)}:1 in ${theme} mode, under 4.5:1`);
     }
   }
 

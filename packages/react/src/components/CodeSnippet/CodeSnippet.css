@@ -5,7 +5,11 @@
   border: 1px solid
     var(
       --pf-code-snippet-border,
-      color-mix(in srgb, var(--pf-code-snippet-bg) 82%, var(--pf-mix-base))
+      color-mix(
+        in srgb,
+        var(--pf-code-snippet-bg) 82%,
+        var(--pf-code-snippet-mix-base, var(--pf-mix-base))
+      )
     );
   border-radius: var(--radius-md);
   color: var(--pf-code-snippet-text);
@@ -18,12 +22,20 @@
   align-items: center;
   background: var(
     --pf-code-snippet-header-bg,
-    color-mix(in srgb, var(--pf-code-snippet-bg) 78%, var(--pf-mix-base))
+    color-mix(
+      in srgb,
+      var(--pf-code-snippet-bg) 78%,
+      var(--pf-code-snippet-mix-base, var(--pf-mix-base))
+    )
   );
   border-bottom: 1px solid
     var(
       --pf-code-snippet-header-border,
-      color-mix(in srgb, var(--pf-code-snippet-bg) 65%, var(--pf-mix-base))
+      color-mix(
+        in srgb,
+        var(--pf-code-snippet-bg) 65%,
+        var(--pf-code-snippet-mix-base, var(--pf-mix-base))
+      )
     );
   display: flex;
   gap: var(--space-3);
@@ -55,12 +67,20 @@
   align-items: center;
   background: var(
     --pf-code-snippet-copy-bg,
-    color-mix(in srgb, var(--pf-code-snippet-bg) 70%, var(--pf-mix-base))
+    color-mix(
+      in srgb,
+      var(--pf-code-snippet-bg) 70%,
+      var(--pf-code-snippet-mix-base, var(--pf-mix-base))
+    )
   );
   border: 1px solid
     var(
       --pf-code-snippet-copy-border,
-      color-mix(in srgb, var(--pf-code-snippet-bg) 55%, var(--pf-mix-base))
+      color-mix(
+        in srgb,
+        var(--pf-code-snippet-bg) 55%,
+        var(--pf-code-snippet-mix-base, var(--pf-mix-base))
+      )
     );
   border-radius: var(--radius-sm);
   color: var(--pf-code-snippet-copy-text);
@@ -75,7 +95,11 @@
 .pf-code-snippet__copy:hover {
   background: var(
     --pf-code-snippet-copy-hover-bg,
-    color-mix(in srgb, var(--pf-code-snippet-bg) 58%, var(--pf-mix-base))
+    color-mix(
+      in srgb,
+      var(--pf-code-snippet-bg) 58%,
+      var(--pf-code-snippet-mix-base, var(--pf-mix-base))
+    )
   );
 }
 

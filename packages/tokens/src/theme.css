@@ -23,8 +23,14 @@
   /* Directional easings for enter/exit animations */
   --pf-transition-enter: var(--duration-moderate) var(--easing-decelerate);
   --pf-transition-exit: var(--duration-fast) var(--easing-accelerate);
-  /* Shared color-mix base — hover/skeleton tints mix component colors toward this */
-  --pf-mix-base: var(--color-base-white);
+  /*
+   * Shared color-mix base — status and skeleton tints mix component colors
+   * toward this. It is the page behind them rather than white: white lightens a
+   * tint in light mode and washes it out in dark, where it left the inline CTA's
+   * text at 2.01:1 and the metric card's trend at 1.58:1. A surface that stays
+   * dark in both modes mixes toward white under a name of its own.
+   */
+  --pf-mix-base: var(--color-semantic-background-default);
 
   /* Control aliases */
   --pf-control-height-sm: var(--size-control-sm, 36px);
@@ -260,7 +266,7 @@
   --pf-dropdown-text: var(--color-semantic-text-default);
   --pf-dropdown-text-muted: var(--color-semantic-text-muted);
   --pf-dropdown-text-danger: var(--color-semantic-status-danger-foreground);
-  --pf-dropdown-icon-danger: var(--color-danger-500);
+  --pf-dropdown-icon-danger: var(--color-semantic-status-danger-bright);
 
   /* Pagination aliases */
   --pf-pagination-bg: var(--color-semantic-background-default);
@@ -474,7 +480,9 @@
   /* VideoPlayer aliases */
   --pf-videoplayer-bg: var(--color-base-black);
   --pf-videoplayer-border: var(--color-semantic-border-default);
-  --pf-videoplayer-text-muted: var(--color-semantic-text-muted);
+  /* The frame is black in both modes, so its text is light in both: 13.23:1.
+     text-muted is drawn for the page, and in light mode was 4.13:1 here. */
+  --pf-videoplayer-text-muted: var(--color-gray-300);
   --pf-videoplayer-invalid-border: var(--color-semantic-status-danger-border);
 
   /* RadarChart aliases */
@@ -561,7 +569,7 @@
   --pf-slider-action: var(--color-semantic-action-primary);
   --pf-slider-border: var(--color-semantic-border-default);
   --pf-slider-bg: var(--color-semantic-background-default);
-  --pf-slider-danger-fill: var(--color-danger-500);
+  --pf-slider-danger-fill: var(--color-semantic-status-danger-bright);
 
   /* PageHeader aliases */
   --pf-page-header-eyebrow: var(--color-semantic-action-primary);
@@ -638,11 +646,13 @@
   --pf-code-snippet-language: var(--color-gray-300);
   --pf-code-snippet-copy-text: var(--color-gray-100);
   --pf-code-snippet-line-number: var(--color-gray-400);
+  /* The block stays dark in both themes, so its header and borders lighten in both. */
+  --pf-code-snippet-mix-base: var(--color-base-white);
 
   /* CreditCard aliases — card faces stay dark in both themes, like a physical card */
   --pf-credit-card-text-color: var(--color-base-white);
-  --pf-credit-card-border: color-mix(in srgb, var(--pf-mix-base) 25%, transparent);
-  --pf-credit-card-glare: color-mix(in srgb, var(--pf-mix-base) 22%, transparent);
+  --pf-credit-card-border: color-mix(in srgb, var(--color-base-white) 25%, transparent);
+  --pf-credit-card-glare: color-mix(in srgb, var(--color-base-white) 22%, transparent);
   --pf-credit-card-generic-gradient: linear-gradient(
     135deg,
     var(--color-gray-800),
@@ -794,7 +804,9 @@
   /* Utility color aliases */
   --pf-tooltip-bg: var(--color-gray-900);
   --pf-tooltip-text: var(--color-base-white);
-  --pf-subtle-hover-overlay: color-mix(in srgb, var(--color-base-black) 8%, transparent);
+  /* Mixes the text colour, which is always opposite the surface. Black gave a
+     tag's dismiss button a 1.06:1 hover in dark mode, where light mode has 1.18:1. */
+  --pf-subtle-hover-overlay: color-mix(in srgb, var(--color-semantic-text-default) 8%, transparent);
 }
 
 [data-theme='dark'] {
