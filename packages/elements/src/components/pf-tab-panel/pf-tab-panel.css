@@ -1,7 +1,7 @@
 :host {
   color: var(--pf-tabs-text);
   display: block;
-  line-height: 1.5;
+  line-height: var(--font-line-height-normal);
   min-width: 0;
 }
 

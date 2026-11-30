@@ -84,7 +84,7 @@
 .icon {
   display: inline-flex;
   flex-shrink: 0;
-  font-size: 16px;
+  font-size: var(--size-icon-sm);
 }
 
 .dot {

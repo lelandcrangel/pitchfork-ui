@@ -76,7 +76,7 @@ slot[name='description']::slotted(*) {
   color: var(--pf-empty-state-text-muted);
   display: block;
   font-size: var(--font-size-sm);
-  line-height: 1.5;
+  line-height: var(--font-line-height-normal);
   margin: 0;
   max-width: 40ch;
 }
