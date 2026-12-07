@@ -55,7 +55,7 @@
     "@csstools/postcss-global-data": "^4.0.0",
     "@stencil/angular-output-target": "^1.6.0",
     "@stencil/postcss": "^2.1.0",
-    "@stencil/react-output-target": "^1.8.1",
+    "@stencil/react-output-target": "^1.8.2",
     "@stencil/vitest": "^1.16.2",
     "@stencil/vue-output-target": "^0.15.0",
     "@vitest/browser-playwright": "^4.1.11",
