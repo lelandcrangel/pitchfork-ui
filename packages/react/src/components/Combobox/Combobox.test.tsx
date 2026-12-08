@@ -179,4 +179,65 @@ describe('Combobox', () => {
 
     expect(onValueChange).toHaveBeenCalledWith('date');
   });
+
+  /* ─── Reopening ────────────────────────────────────────────────────────── *
+   *
+   * The list reopened on its first option, so the choice was neither
+   * highlighted nor scrolled to and Enter took a different option. `Select`
+   * and `<pf-combobox>` both land on the chosen option.
+   */
+
+  it('reopens on the chosen option after a pick', () => {
+    const scrolled: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this);
+    };
+    try {
+      const onValueChange = vi.fn();
+      render(<Combobox options={options} label="Fruit" onValueChange={onValueChange} />);
+      const input = screen.getByRole('combobox', { name: 'Fruit' });
+      fireEvent.click(input);
+      fireEvent.click(screen.getByText('Date'));
+      expect(input).toHaveAttribute('aria-expanded', 'false');
+
+      fireEvent.click(input);
+      const date = screen.getByRole('option', { name: 'Date' });
+      expect(date).toHaveAttribute('aria-selected', 'true');
+      expect(activeOptionOf(input)).toBe('Date');
+      expect(scrolled.at(-1)).toBe(date);
+      expect(screen.getAllByRole('option')).toHaveLength(options.length);
+
+      fireEvent.keyDown(input, { key: 'Enter' });
+      expect(onValueChange).toHaveBeenLastCalledWith('date');
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it('opens on a value it was given, by keyboard as well', () => {
+    render(<Combobox options={options} label="Fruit" defaultValue="banana" />);
+    const input = screen.getByRole('combobox', { name: 'Fruit' });
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(activeOptionOf(input)).toBe('Banana');
+  });
+
+  it('reopens on the choice after Escape left a filter behind', () => {
+    render(<Combobox options={options} label="Fruit" defaultValue="date" />);
+    const input = screen.getByRole('combobox', { name: 'Fruit' });
+    fireEvent.change(input, { target: { value: 'ap' } });
+    expect(activeOptionOf(input)).toBe('Apple');
+    fireEvent.keyDown(input, { key: 'Escape' });
+
+    fireEvent.click(input);
+    expect(screen.getAllByRole('option')).toHaveLength(options.length);
+    expect(activeOptionOf(input)).toBe('Date');
+  });
+
+  it('still starts a typed filter on its first match', () => {
+    render(<Combobox options={options} label="Fruit" defaultValue="date" />);
+    const input = screen.getByRole('combobox', { name: 'Fruit' });
+    fireEvent.change(input, { target: { value: 'a' } });
+    expect(activeOptionOf(input)).toBe('Apple');
+  });
 });

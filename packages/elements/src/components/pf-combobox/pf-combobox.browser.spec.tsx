@@ -537,3 +537,91 @@ test('opening reveals the active option, and the arrows keep it in view', async 
     spy.restore();
   }
 });
+
+/*
+ * Reopening after a choice. The list used to reopen on whichever option was
+ * active last -- the first one, after a pick by pointer -- so the choice was
+ * neither highlighted nor scrolled to, and Enter took a different option.
+ * `pf-select` lands on the chosen option, and so does this now.
+ */
+const activeDescendant = (el: Combobox) =>
+  (input(el) as unknown as { ariaActiveDescendantElement: Element | null })
+    .ariaActiveDescendantElement;
+
+test('reopening after a pick lands on the chosen option', async () => {
+  const el = await mount(FIXTURE());
+  await el.show();
+  await until(() => isOpen(el));
+  option(el, 'cherry')!.click();
+  await until(() => el.value === 'cherry' && !isOpen(el), 'the pick to close the list');
+
+  const spy = spyOnScrollIntoView();
+  try {
+    await press(el, 'ArrowDown');
+    await until(() => isOpen(el), 'ArrowDown to reopen it');
+
+    const cherry = option(el, 'cherry')!;
+    expect(cherry.hasAttribute('selected')).toBe(true);
+    expect(cherry.getAttribute('aria-selected')).toBe('true');
+    await until(() => activeValue(el) === 'cherry', 'the chosen option to be active');
+    expect(activeDescendant(el)).toBe(cherry);
+    expect(spy.scrolled.at(-1)).toBe(cherry);
+    expect(shown(el)).toEqual(['apple', 'apricot', 'banana', 'blackberry', 'cherry']);
+
+    // And Enter keeps the choice rather than taking the first option.
+    await press(el, 'Enter');
+    await until(() => !isOpen(el));
+    expect(el.value).toBe('cherry');
+  } finally {
+    spy.restore();
+  }
+});
+
+test('opens on a value that was set before load', async () => {
+  const el = await mount(FIXTURE('value="banana"'));
+  await el.show();
+  await until(() => isOpen(el));
+
+  await until(() => activeValue(el) === 'banana', 'the chosen option to be active');
+  expect(option(el, 'banana')!.getAttribute('aria-selected')).toBe('true');
+  expect(activeDescendant(el)).toBe(option(el, 'banana'));
+});
+
+test('a close that left a filter and the keyboard elsewhere still reopens on the choice', async () => {
+  const el = await mount(FIXTURE('value="cherry"'));
+  await el.show();
+  await until(() => activeValue(el) === 'cherry');
+
+  await type(el, 'ap');
+  await until(() => activeValue(el) === 'apple', 'the filter to move the active option');
+  await userEvent.keyboard('{Escape}');
+  await until(() => !isOpen(el), 'Escape to close it');
+
+  await el.show();
+  await until(() => isOpen(el));
+  expect(shown(el)).toEqual(['apple', 'apricot', 'banana', 'blackberry', 'cherry']);
+  await until(() => activeValue(el) === 'cherry', 'the chosen option to be active again');
+});
+
+test('opening by typing starts on the first match, not the choice', async () => {
+  const el = await mount(FIXTURE('value="cherry"'));
+
+  await type(el, 'ap');
+  await until(() => isOpen(el), 'typing to open it');
+  expect(shown(el)).toEqual(['apple', 'apricot']);
+  expect(activeValue(el)).toBe('apple');
+});
+
+test('with nothing chosen, reopening starts at the top again', async () => {
+  const el = await mount(FIXTURE());
+  await el.show();
+  await until(() => isOpen(el));
+  await press(el, 'End');
+  await until(() => activeValue(el) === 'cherry');
+  await el.hide();
+  await until(() => !isOpen(el));
+
+  await el.show();
+  await until(() => isOpen(el));
+  await until(() => activeValue(el) === 'apple', 'the first option to be active');
+});

@@ -127,10 +127,34 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
    * sees the previous render's options, and index 0 of those may not even
    * exist in these.
    */
+  /*
+   * Where the keyboard starts on a list showing everything -- nothing typed,
+   * or only the chosen label echoed back: the chosen option, as `Select` and
+   * `<pf-combobox>` do. It started on the first option, so reopening after a
+   * pick neither highlighted the choice nor scrolled to it, and Enter took a
+   * different one. A list filtered by typing still starts at its first match.
+   */
+  const listIsUnfiltered =
+    query.trim() === '' || queryIsEchoedSelection(query, selectedOption?.label);
+  const chosenIndex = filtered.findIndex((option) => option.value === selectedValue);
+  const landingIndex =
+    listIsUnfiltered && selectedValue !== '' && chosenIndex >= 0 && !filtered[chosenIndex]?.disabled
+      ? chosenIndex
+      : firstEnabledIndex;
+
   useEffect(() => {
     if (!isOpen) return;
-    setActiveIndex(firstEnabledIndex);
-  }, [filtered, firstEnabledIndex, isOpen, setActiveIndex]);
+    setActiveIndex(landingIndex);
+  }, [filtered, landingIndex, isOpen, setActiveIndex]);
+
+  // Keeps the active option in the menu's view, on opening and as the arrows move.
+  useEffect(() => {
+    if (!isOpen || activeIndex < 0) return;
+    const active = listboxRef.current?.children[activeIndex];
+    if (active && typeof active.scrollIntoView === 'function') {
+      active.scrollIntoView({ block: 'nearest' });
+    }
+  }, [activeIndex, isOpen, isMounted]);
 
   useOutsideInteraction({
     refs: [rootRef, listboxRef],
@@ -141,7 +165,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const open = () => {
     if (disabled) return;
     setIsOpen(true);
-    setActiveIndex(firstEnabledIndex);
+    setActiveIndex(landingIndex);
   };
 
   const closeAndRevert = () => {

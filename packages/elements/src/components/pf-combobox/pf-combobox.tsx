@@ -291,7 +291,31 @@ export class PfCombobox {
     });
 
     this.applyQuery();
-    this.revealActive();
+    if (this.listIsUnfiltered()) this.setActive(this.landingOption());
+    else this.revealActive();
+  }
+
+  /**
+   * Where the keyboard starts when the list opens on everything: the chosen
+   * option, or the first one that can be chosen. The same rule as
+   * `pf-select`. Without it the list reopened on whichever option was active
+   * last -- the first one, after a pick by pointer -- so the choice you had
+   * made was neither highlighted nor scrolled to, and Enter took a different
+   * one.
+   */
+  private landingOption(): HTMLElement | null {
+    const visible = this.visible();
+    const chosen = visible.find((option) => this.optionValue(option) === this.value);
+    if (this.value !== '' && chosen && !chosen.hasAttribute('disabled')) return chosen;
+    return visible.find((option) => !option.hasAttribute('disabled')) ?? null;
+  }
+
+  /**
+   * Nothing typed, or only the chosen label echoed back. A list opened by
+   * typing keeps the active option the query picked instead.
+   */
+  private listIsUnfiltered(): boolean {
+    return this.query.trim() === '' || queryIsEchoedSelection(this.query, this.selectedLabel());
   }
 
   private hideListbox() {
