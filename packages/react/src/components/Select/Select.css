@@ -83,6 +83,9 @@
 }
 
 .pf-select__menu {
+  /* Space between options, so the active one and the hovered one stay apart. */
+  display: grid;
+  gap: calc(var(--space-1) / 2);
   background: var(--pf-select-menu-bg);
   border: 1px solid var(--pf-select-menu-border);
   border-radius: var(--radius-md);

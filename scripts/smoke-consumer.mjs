@@ -2093,7 +2093,29 @@ try {
         const comboPlain = getComputedStyle(
           combobox.querySelector('pf-option[value="cardiff"]'),
         ).color;
-        combobox.hide();
+        /*
+         * The space between neighbouring options, so the active one and the
+         * one under the pointer never run together into one block. The
+         * smallest gap counts: one pair touching is the defect.
+         */
+        const smallestGap = (host) => {
+          const boxes = Array.from(host.querySelectorAll('pf-option'))
+            .filter((option) => !option.hasAttribute('hidden'))
+            .map((option) => option.getBoundingClientRect());
+          let smallest = Infinity;
+          for (let i = 1; i < boxes.length; i += 1) {
+            smallest = Math.min(smallest, boxes[i].top - boxes[i - 1].bottom);
+          }
+          return boxes.length > 1 ? smallest : null;
+        };
+        const comboGap = smallestGap(combobox);
+        await combobox.hide();
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        // The gap needs a layout of its own, and only while open: a `display`
+        // on the closed popover would beat the UA rule that hides it.
+        const comboClosedDisplay = getComputedStyle(
+          combobox.shadowRoot.querySelector('[part="listbox"]'),
+        ).display;
 
         if (!(await openIt(select, '[part="trigger"]')))
           return { error: 'the select never opened' };
@@ -2102,9 +2124,18 @@ try {
           background: getComputedStyle(selectActive).backgroundColor,
           colour: getComputedStyle(selectActive).color,
         };
+        const selectGap = smallestGap(select);
         select.hide();
 
-        return { comboRead, comboDisabled, comboPlain, selectRead };
+        return {
+          comboRead,
+          comboDisabled,
+          comboPlain,
+          selectRead,
+          comboGap,
+          selectGap,
+          comboClosedDisplay,
+        };
       })
       .catch((error) => ({ error: String(error) }));
 
@@ -2153,6 +2184,26 @@ try {
         problems.push(
           `a disabled pf-option is the same colour as a selectable one ` +
             `("${state.comboPlain}")`,
+        );
+      }
+
+      for (const [which, gap] of [
+        ['pf-combobox', state.comboGap],
+        ['pf-select', state.selectGap],
+      ]) {
+        if (gap === null) {
+          problems.push(`${which} showed fewer than two options, so no gap could be measured`);
+        } else if (gap < 1) {
+          problems.push(
+            `two neighbouring options inside ${which} are ${gap}px apart — ` +
+              'the listbox gap is missing, so two highlights run together',
+          );
+        }
+      }
+      if (state.comboClosedDisplay !== 'none') {
+        problems.push(
+          `a closed pf-combobox listbox computes display: ${state.comboClosedDisplay} — ` +
+            'a display set outside :popover-open beats the UA rule that hides it',
         );
       }
     }
