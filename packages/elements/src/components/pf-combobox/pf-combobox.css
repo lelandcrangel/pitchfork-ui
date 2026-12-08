@@ -140,8 +140,16 @@
   padding: var(--space-1);
 }
 
+/*
+ * A grid only while open: a `display` on the closed popover would beat the UA
+ * rule that hides it. The gap keeps two highlighted options -- the active one
+ * and the one under the pointer -- from running together into one block.
+ */
 .listbox:popover-open {
   animation: pf-combobox-in var(--pf-transition-enter);
+  align-content: start;
+  display: grid;
+  gap: calc(var(--space-1) / 2);
 }
 
 /* Its own copy: @keyframes do not cross a shadow boundary. */

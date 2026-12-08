@@ -566,6 +566,14 @@ Things that differ from the React library, learned by porting the first two:
   hit-test at the panel's own centre hits the panel wherever it is. The
   assertion that does see it is the box landing at the coordinate it was
   given, which each overlay spec now makes.
+- **Give a popover a `display` only under `:popover-open`.** A closed popover
+  is hidden by the UA rule `display: none`, and any author `display` beats a
+  UA rule whatever its specificity — measured: `.listbox { display: grid }`
+  left a closed `pf-combobox` listbox computing `display: grid`. The three
+  listboxes lay their options out as a grid with a small gap, so the active
+  option and the one under the pointer never run together into one block,
+  and they set it on `.listbox:popover-open`. The consumer smoke reads both
+  the gap and the closed listbox's `display`.
 - **A wrapper around a `<slot>` cannot be collapsed from CSS.**
   `.icon:not(:has(*))` reads as "hide this when nothing was slotted in" and
   never matches, because the `<slot>` element is itself a child — measured.
