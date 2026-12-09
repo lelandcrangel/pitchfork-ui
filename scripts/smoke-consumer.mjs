@@ -2066,7 +2066,9 @@ try {
       .evaluate(async () => {
         const combobox = document.querySelector('pf-combobox');
         const select = document.querySelector('pf-select');
-        if (!combobox || !select) return { error: 'the consumer app is missing one of them' };
+        const multiSelect = document.querySelector('pf-multi-select');
+        if (!combobox || !select || !multiSelect)
+          return { error: 'the consumer app is missing one of them' };
 
         const openIt = async (host, triggerPart) => {
           const panel = host.shadowRoot.querySelector('[part="listbox"]');
@@ -2096,26 +2098,32 @@ try {
         /*
          * The space between neighbouring options, so the active one and the
          * one under the pointer never run together into one block. The
-         * smallest gap counts: one pair touching is the defect.
+         * smallest and the largest gap both count: one pair touching is the
+         * defect, and a gap that is not the same everywhere is a different
+         * layout from the one the stylesheet asks for.
          */
-        const smallestGap = (host) => {
+        const gaps = (host) => {
           const boxes = Array.from(host.querySelectorAll('pf-option'))
             .filter((option) => !option.hasAttribute('hidden'))
             .map((option) => option.getBoundingClientRect());
-          let smallest = Infinity;
-          for (let i = 1; i < boxes.length; i += 1) {
-            smallest = Math.min(smallest, boxes[i].top - boxes[i - 1].bottom);
-          }
-          return boxes.length > 1 ? smallest : null;
+          const between = boxes.slice(1).map((box, i) => box.top - boxes[i].bottom);
+          return between.length
+            ? { smallest: Math.min(...between), largest: Math.max(...between) }
+            : null;
         };
-        const comboGap = smallestGap(combobox);
-        await combobox.hide();
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-        // The gap needs a layout of its own, and only while open: a `display`
-        // on the closed popover would beat the UA rule that hides it.
-        const comboClosedDisplay = getComputedStyle(
-          combobox.shadowRoot.querySelector('[part="listbox"]'),
-        ).display;
+        /*
+         * Read with the listbox open, then closed: the gap needs the grid,
+         * and the grid has to be set only under `:popover-open`, since a
+         * `display` on the closed popover beats the UA rule that hides it.
+         */
+        const closedDisplay = async (host) => {
+          await host.hide();
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          return getComputedStyle(host.shadowRoot.querySelector('[part="listbox"]')).display;
+        };
+        const listboxes = {};
+        listboxes['pf-combobox'] = { gaps: gaps(combobox) };
+        listboxes['pf-combobox'].closedDisplay = await closedDisplay(combobox);
 
         if (!(await openIt(select, '[part="trigger"]')))
           return { error: 'the select never opened' };
@@ -2124,18 +2132,15 @@ try {
           background: getComputedStyle(selectActive).backgroundColor,
           colour: getComputedStyle(selectActive).color,
         };
-        const selectGap = smallestGap(select);
-        select.hide();
+        listboxes['pf-select'] = { gaps: gaps(select) };
+        listboxes['pf-select'].closedDisplay = await closedDisplay(select);
 
-        return {
-          comboRead,
-          comboDisabled,
-          comboPlain,
-          selectRead,
-          comboGap,
-          selectGap,
-          comboClosedDisplay,
-        };
+        if (!(await openIt(multiSelect, '[part="trigger"]')))
+          return { error: 'the multi-select never opened' };
+        listboxes['pf-multi-select'] = { gaps: gaps(multiSelect) };
+        listboxes['pf-multi-select'].closedDisplay = await closedDisplay(multiSelect);
+
+        return { comboRead, comboDisabled, comboPlain, selectRead, listboxes };
       })
       .catch((error) => ({ error: String(error) }));
 
@@ -2187,24 +2192,33 @@ try {
         );
       }
 
-      for (const [which, gap] of [
-        ['pf-combobox', state.comboGap],
-        ['pf-select', state.selectGap],
-      ]) {
-        if (gap === null) {
+      /*
+       * The stylesheet asks for half of --space-1, which is 2px at the default
+       * root size. Half a pixel either way allows for sub-pixel layout and
+       * still fails a gap that has drifted to 1px or 3px — checking only for
+       * "more than nothing" let a 1px gap through.
+       */
+      const LISTBOX_GAP = 2;
+      for (const [which, { gaps, closedDisplay }] of Object.entries(state.listboxes)) {
+        if (gaps === null) {
           problems.push(`${which} showed fewer than two options, so no gap could be measured`);
-        } else if (gap < 1) {
+        } else {
+          for (const gap of [gaps.smallest, gaps.largest]) {
+            if (Math.abs(gap - LISTBOX_GAP) > 0.5) {
+              problems.push(
+                `two neighbouring options inside ${which} are ${gap}px apart, ` +
+                  `expected ${LISTBOX_GAP}px — the listbox gap has changed or is missing`,
+              );
+              break;
+            }
+          }
+        }
+        if (closedDisplay !== 'none') {
           problems.push(
-            `two neighbouring options inside ${which} are ${gap}px apart — ` +
-              'the listbox gap is missing, so two highlights run together',
+            `a closed ${which} listbox computes display: ${closedDisplay} — ` +
+              'a display set outside :popover-open beats the UA rule that hides it',
           );
         }
-      }
-      if (state.comboClosedDisplay !== 'none') {
-        problems.push(
-          `a closed pf-combobox listbox computes display: ${state.comboClosedDisplay} — ` +
-            'a display set outside :popover-open beats the UA rule that hides it',
-        );
       }
     }
   }
