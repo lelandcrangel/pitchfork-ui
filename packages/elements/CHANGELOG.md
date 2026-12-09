@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.3](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-v0.4.2...elements-v0.4.3) (2026-12-09)
+
+
+### Bug Fixes
+
+* **elements:** put a little space between the options in a listbox ([f1c5205](https://github.com/lelandcrangel/pitchfork-ui/commit/f1c52057aeb56609ec83274c96159939570ee87e))
+* **elements:** reopen the combobox on the chosen option ([45d66e5](https://github.com/lelandcrangel/pitchfork-ui/commit/45d66e59ffd2afc99953e42bdbee30d805bce9f7))
+
 ## [0.4.2](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-v0.4.1...elements-v0.4.2) (2026-11-30)
 
 
