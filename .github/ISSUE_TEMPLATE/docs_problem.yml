@@ -1,0 +1,48 @@
+name: Docs problem
+description: Something on the documentation site is wrong, missing, unclear or broken
+labels: ['documentation', 'needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is for the [documentation site](https://lelandrangel.com/pitchfork-ui/), `llms.txt`, and the package READMEs. If an element itself misbehaves on a docs page, a bug report is the better fit.
+  - type: input
+    id: url
+    attributes:
+      label: Page
+      description: The address of the page, or the README's package name.
+      placeholder: https://lelandrangel.com/pitchfork-ui/?path=/docs/…
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong with it?
+      options:
+        - It is wrong or out of date
+        - Something is missing
+        - It is hard to follow
+        - An example or story does not render or work
+        - A code snippet does not work when copied
+        - A typo or a broken link
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What did you find?
+      description: Quote the passage or name the section, and say what is wrong with it.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What should it say?
+      description: A correction or a better wording, if you have one.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      description: Only needed when something does not render or work.
+      placeholder: Firefox 146
