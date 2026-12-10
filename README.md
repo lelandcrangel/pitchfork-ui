@@ -78,3 +78,13 @@ with the rules an agent cannot infer from the API alone, and
 
 See [Using with AI](https://lelandrangel.com/pitchfork-ui/?path=/docs/foundations-using-with-ai--docs)
 for setup in other clients and for what changes in the output.
+
+## Reporting a problem
+
+Open an issue from the [issue forms](https://github.com/lelandcrangel/pitchfork-ui/issues/new/choose):
+a bug report, a feature request, or a problem with the documentation. A bug
+report asks which package and version, the element, the framework and the
+browser, and for a minimal reproduction, which is what makes it quick to act
+on. Security problems go to a
+[private advisory](https://github.com/lelandcrangel/pitchfork-ui/security/advisories/new)
+instead, as `SECURITY.md` describes.

@@ -1,55 +1,137 @@
 name: Bug report
-description: Report a problem with a component or the library
-labels: ['bug']
+description: Something in a published package does not work as it should
+labels: ['bug', 'needs-triage']
 body:
   - type: markdown
     attributes:
-      value: Thanks for taking the time to file a bug! Please fill out the details below.
+      value: |
+        Thanks for reporting a problem. Please search the [open issues](https://github.com/lelandcrangel/pitchfork-ui/issues) first, in case it is already known.
+
+        A security problem should not be reported here: use a [private security advisory](https://github.com/lelandcrangel/pitchfork-ui/security/advisories/new) instead.
+
+        **`@pitchfork-ui/react` is deprecated.** It still gets bug fixes until it is removed, but no new features. New work goes to the elements, and the [migration guide](https://lelandrangel.com/pitchfork-ui/?path=/docs/foundations-migrating--docs) covers the move.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      description: Which package is the problem in? If you use a framework binding and are not sure, pick the binding.
+      options:
+        - '@pitchfork-ui/elements'
+        - '@pitchfork-ui/elements-react'
+        - '@pitchfork-ui/elements-angular'
+        - '@pitchfork-ui/elements-vue'
+        - '@pitchfork-ui/tokens'
+        - '@pitchfork-ui/core'
+        - '@pitchfork-ui/mcp'
+        - '@pitchfork-ui/react (deprecated, fixes only)'
+        - Not sure
+    validations:
+      required: true
   - type: input
     id: version
     attributes:
       label: Package version
-      description: Which version of `@pitchfork-ui/react` are you on?
-      placeholder: 0.8.0
+      description: The installed version, from `npm ls <package>` or your lockfile.
+      placeholder: 0.4.3
     validations:
       required: true
   - type: input
-    id: component
+    id: element
     attributes:
-      label: Component
-      description: Which component is affected?
-      placeholder: Button, Combobox, Modal…
+      label: Element
+      description: The element tag the problem is in, if there is one. For a binding, give the tag rather than the component name.
+      placeholder: pf-select
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Framework
+      description: What renders the elements in your app?
+      options:
+        - Plain HTML / no framework
+        - React
+        - Angular
+        - Vue
+        - Other (say which below)
+    validations:
+      required: true
+  - type: input
+    id: framework-version
+    attributes:
+      label: Framework version
+      description: Leave empty for plain HTML.
+      placeholder: React 19.2.0, Angular 21.1.0, Vue 3.5.0…
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      description: Where have you seen it? Pick every one you have tried it in.
+      multiple: true
+      options:
+        - Chrome
+        - Edge
+        - Firefox
+        - Safari (macOS)
+        - Safari (iOS)
+        - Chrome (Android)
+        - Other (say which below)
+        - Not browser-specific (tokens, MCP server, build)
+    validations:
+      required: true
+  - type: input
+    id: browser-version
+    attributes:
+      label: Browser version
+      placeholder: Chrome 143, Safari 26.1…
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Colour mode
+      description: Does it happen in light mode, dark mode, or both?
+      options:
+        - Both, or not about colour
+        - Light only
+        - Dark only
+        - Not tried in both
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: What you saw. Include any console errors.
     validations:
       required: true
   - type: textarea
-    id: description
+    id: expected
     attributes:
-      label: What happened?
-      description: A clear description of the bug and what you expected instead.
+      label: What you expected
+      description: What should have happened instead.
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: Steps to reproduce
-      description: A minimal code snippet or link (CodeSandbox/StackBlitz) is ideal.
+      label: Minimal reproduction
+      description: |
+        A link (StackBlitz, CodeSandbox, a public repository) or the smallest markup that shows the problem, and the steps to see it. A reproduction that needs only the elements and plain HTML is the quickest to act on. Put markup inside a code fence, or GitHub will treat the tags as HTML and hide them.
+      placeholder: |
+        ```html
+        <pf-select label="Fruit">
+          <pf-option value="apple">Apple</pf-option>
+        </pf-select>
+        ```
+
+        1. Open the select with the keyboard.
+        2. …
     validations:
       required: true
-  - type: dropdown
-    id: environment
+  - type: textarea
+    id: context
     attributes:
-      label: Environment
-      description: Where does this occur?
-      multiple: true
+      label: Anything else
+      description: Screenshots, a recording, or a workaround you have found.
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Before you submit
       options:
-        - React (Vite/CRA)
-        - Next.js App Router (RSC)
-        - Next.js Pages Router
-        - Other framework
-        - Light mode
-        - Dark mode
-  - type: input
-    id: react-version
-    attributes:
-      label: React version
-      placeholder: '19.0.0'
+        - label: I searched the existing issues and this is not one of them.
+          required: true

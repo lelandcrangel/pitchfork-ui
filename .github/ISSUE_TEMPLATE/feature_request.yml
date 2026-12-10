@@ -1,31 +1,50 @@
 name: Feature request
-description: Suggest a new component, prop, or improvement
-labels: ['enhancement']
+description: Ask for a new element, or for something an existing one cannot do yet
+labels: ['enhancement', 'needs-triage']
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Requests are for the elements (`@pitchfork-ui/elements` and its React, Angular and Vue bindings), the tokens, core and the MCP server. **`@pitchfork-ui/react` is deprecated and takes no new features.** If what you need exists there and not as an element, say so below: that is a gap worth closing.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of request is it?
+      options:
+        - A new element
+        - A new capability on an existing element (a prop, slot, part, event or variant)
+        - Design tokens or theming
+        - A framework binding (React, Angular or Vue)
+        - The MCP server or llms.txt
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: element
+    attributes:
+      label: Element
+      description: For a change to an existing element, its tag.
+      placeholder: pf-select
   - type: textarea
     id: problem
     attributes:
-      label: What problem does this solve?
-      description: Describe the use case or pain point motivating the request.
+      label: What problem would this solve?
+      description: The use case behind the request. What are you trying to build, and where does the library stop you?
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed solution
-      description: What would the API / component look like? Code sketches welcome.
-    validations:
-      required: true
+      label: What would you like it to look like?
+      description: Markup or an API sketch is welcome, inside a code fence, but the problem above matters more than the exact shape.
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives considered
-      description: Any workarounds you're currently using, or other approaches you weighed.
+      label: What are you doing instead?
+      description: A workaround you use today, or another library that does this well.
   - type: checkboxes
-    id: scope
+    id: help
     attributes:
-      label: Scope
+      label: Helping out
       options:
-        - label: This is a new component
-        - label: This is a new prop / variant on an existing component
-        - label: I'm willing to help implement it
+        - label: I would be willing to open a pull request for this.

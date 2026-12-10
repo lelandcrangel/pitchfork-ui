@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Documentation & live examples
+  - name: Documentation
     url: https://lelandrangel.com/pitchfork-ui/
-    about: Browse component docs and interactive examples in Storybook before filing.
+    about: Every element, with its props, events, slots and parts, and live examples to try.
+  - name: Migrating from @pitchfork-ui/react
+    url: https://lelandrangel.com/pitchfork-ui/?path=/docs/foundations-migrating--docs
+    about: The React package is deprecated. This guide moves an app onto the elements.
   - name: Security vulnerability
     url: https://github.com/lelandcrangel/pitchfork-ui/security/advisories/new
-    about: Please report security issues privately, not as a public issue.
+    about: Report security problems privately, not as a public issue.
