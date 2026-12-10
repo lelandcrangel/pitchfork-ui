@@ -2280,6 +2280,15 @@ the one npm 11 expects. Rebuilding the PR does not help. The working answer is
 one hand-made PR that applies the group's manifest changes and regenerates the
 lockfile here, with npm 11, then closes the Dependabot PRs as superseded.
 
+**Verify that hand-made PR outside the checkout, not in a worktree.** A
+worktree under `.claude/worktrees/` sits inside the main checkout, so Node,
+TypeScript and Vite walk up past it and resolve anything the worktree lacks
+from the main checkout's `node_modules`. Storybook 11 dropped
+`@testing-library/user-event`, which `packages/react`'s tests import and
+nothing declared. Typecheck and all 1,048 React tests passed in the worktree,
+and CI failed at the typecheck with 27 `TS2307`. A `git clone` into a folder
+with no `node_modules` above it is the run that counts.
+
 **A security bump for one nested copy can rewrite every manifest.** #170 was a
 Vite 7.3.7 → 7.3.8 fix for the copy `apps/consumer-angular` pinned, and it set
 `vite` to `^7.3.8` in the root and both other consumer apps as well — a
