@@ -1,5 +1,9 @@
 import { addons } from 'storybook/manager-api';
-import { create, getPreferredColorScheme } from 'storybook/theming';
+import { create } from 'storybook/theming';
+// Storybook 11 types `storybook/theming` as its `create` entry only, so the
+// helper is imported from the entry that declares it. The manager maps both
+// to the same global, so this adds nothing to the bundle.
+import { getPreferredColorScheme } from 'storybook/theming/emotion';
 
 // `create()` types `base` as required, but at runtime a missing base falls
 // back to this same call, so the manager has always followed the reader's OS
