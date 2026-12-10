@@ -2252,8 +2252,11 @@ Dependabot puts a dependency in the first group it matches — and **it never
 produced a PR**. A month later #182 and #191 split Angular 22 exactly the same
 way. The pattern now spells the scope out (`'@angular/*'`), and both type
 groups carry the same names under `exclude-patterns`, which keeps Angular out
-of them whatever the matching rule turns out to be. Whether the `angular`
-group itself now fires is the next weekly run's to show.
+of them whatever the matching rule turns out to be. It fires now: #218 was
+the first `angular` group PR. Storybook has the same split and no group of
+its own yet — #219 took `storybook` and three addons to 11 as production,
+while #225 took `@storybook/addon-vitest` to 11 as dev, and neither installs
+alone.
 
 **Its default range strategy narrows peers, so it is off.** The check above
 refuses a narrowed peer; it does not stop one being proposed every week. #182
@@ -2262,6 +2265,13 @@ took `react` from `>=18.2.0` to `^19.3.1` and `vue` from `>=3.4.38` to
 leaves any range that already accepts the new version alone and moves only the
 lockfile — so a caret on a devDependency now lags the installed version until
 a bump actually needs it, which is the price.
+
+**It narrows a peer anyway.** With `increase-if-necessary` in place, #218 still
+took `@angular/forms` from `>=18.0.0` to `^22.3.2` on `elements-angular`, and
+#219 `vue` from `>=3.4.38` to `^3.5.47` on `elements-vue` — both ranges
+already accepted the new version. The strategy reduces how often it happens;
+`check:peers` is still the thing that stops it, so read every group PR's peer
+lines before applying them.
 
 **Its lockfiles do not install under CI's npm.** Every group PR in the week of
 #182 failed `npm ci` in seconds with `Missing: yaml@2.9.1 from lock file`, on a
@@ -2287,6 +2297,12 @@ it, and 153 nested entries collapsed into the root's Vite 8 and TypeScript 6.
 It also left `react-dom` at the root on 19.3.0 beside `react` 19.3.1, which
 React refuses at render: all 75 React test files failed to import. Run
 `npm update <pair> --package-lock-only` for anything that must move in step.
+
+The same holds inside a minor, because Angular pins its packages to each
+other exactly: moving 22.3.0 → 22.3.2 failed with
+`@angular/platform-browser@22.3.3` peering `@angular/core@"22.3.3"` until the
+same entries were deleted and re-resolved. And Storybook 10 → 11 failed the
+same way on the eight copies nested under `apps/docs/node_modules`.
 
 **`@analogjs/vite-plugin-angular` 2.9 compiles only what is in its program.**
 It looks for `tsconfig.spec.json` by name, and from 2.9 a file outside the
