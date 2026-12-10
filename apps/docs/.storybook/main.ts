@@ -29,7 +29,7 @@ const config: StorybookConfig & { title: string } = {
   stories: ['../src/**/*.mdx', '../src/**/*.stories.{js,jsx,mjs,ts,tsx}'],
   tags: {
     examplesHidden: {
-      excludeFromSidebar: true,
+      hideFromSidebar: true,
     },
   },
   addons: [
