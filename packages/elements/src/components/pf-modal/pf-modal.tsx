@@ -96,6 +96,13 @@ export class PfModal {
    */
   private releaseScroll: (() => void) | null = null;
 
+  /** Watches the modal's own light DOM for edits the copied text depends on. */
+  private contentObserver?: MutationObserver;
+
+  connectedCallback() {
+    this.watchContent();
+  }
+
   componentDidLoad() {
     if (this.open) this.showDialog();
   }
@@ -103,6 +110,37 @@ export class PfModal {
   disconnectedCallback() {
     // A modal removed while open would otherwise leave the page unscrollable.
     this.unlockScroll();
+    this.contentObserver?.disconnect();
+    this.contentObserver = undefined;
+  }
+
+  /**
+   * Text copied onto the dialog goes stale when the text it came from is
+   * edited, and nothing else says so: an edit inside an already-assigned node
+   * fires no `slotchange`, and a `pf-modal-body` announces nothing. An alert
+   * whose header description is an attribute copies its body, so editing the
+   * question left the old one announced. References follow edits by
+   * themselves, so this renders again only when a copy would change -- the
+   * pattern `pf-tooltip` uses for the same reason.
+   */
+  private watchContent() {
+    if (typeof MutationObserver === 'undefined' || this.contentObserver) return;
+    this.contentObserver = new MutationObserver(() => {
+      const dialog = this.dialog;
+      if (!dialog) return;
+      const { label, description } = this.accessibility();
+      if (
+        (label ?? null) !== dialog.getAttribute('aria-label') ||
+        (description ?? null) !== dialog.getAttribute('aria-description')
+      ) {
+        forceUpdate(this);
+      }
+    });
+    this.contentObserver.observe(this.el, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
   }
 
   /** Opens the modal. */
@@ -306,44 +344,55 @@ export class PfModal {
   private accessibility() {
     const reflection = this.supportsElementReflection();
     const header = this.header as (HTMLElement & { heading?: string; description?: string }) | null;
-    const slotted = (name: string) => {
-      if (!header) return null;
-      for (const child of Array.from(header.children)) {
-        if (child.getAttribute('slot') === name) return child as HTMLElement;
-      }
-      return null;
+    // Every child in the slot, in source order: a slot draws them all, so a
+    // heading split across two spans is named by both.
+    const slotted = (name: string): HTMLElement[] =>
+      header
+        ? (Array.from(header.children).filter(
+            (child) => child.getAttribute('slot') === name,
+          ) as HTMLElement[])
+        : [];
+    // Neither prop reflects, so once the header has upgraded its property is
+    // the answer: a cleared property leaves the attribute it was loaded with
+    // in place, and reading that would announce a line no longer drawn.
+    const attribute = (name: 'heading' | 'description') => {
+      if (!header) return undefined;
+      if (name in header) return header[name] || undefined;
+      return header.getAttribute(name) ?? undefined;
     };
-    const attribute = (name: 'heading' | 'description') =>
-      header?.[name] ?? header?.getAttribute(name) ?? undefined;
-    const text = (element: Element | null) => element?.textContent?.trim() || undefined;
+    const text = (elements: Element[]) =>
+      elements
+        .map((element) => element.textContent?.trim() ?? '')
+        .filter(Boolean)
+        .join(' ') || undefined;
 
     let label: string | undefined;
     let labelledBy: Element[] | null = null;
-    const headingElement = slotted('heading');
+    const headingElements = slotted('heading');
     const headingText = attribute('heading');
     if (this.label) {
       label = this.label;
-    } else if (headingElement) {
-      if (reflection) labelledBy = [headingElement];
-      else label = text(headingElement);
+    } else if (headingElements.length > 0) {
+      if (reflection) labelledBy = headingElements;
+      else label = text(headingElements);
     } else if (headingText) {
       label = headingText;
     } else if (header) {
       if (reflection) labelledBy = [header];
-      else label = text(header);
+      else label = text([header]);
     }
 
-    const descriptionElement = slotted('description');
+    const descriptionElements = slotted('description');
     const descriptionText = attribute('description');
     const body = this.alert ? this.child('pf-modal-body') : null;
     const references: Element[] = [];
     const copies: string[] = [];
-    if (descriptionElement && reflection) references.push(descriptionElement);
-    else if (descriptionElement) copies.push(text(descriptionElement) ?? '');
+    if (descriptionElements.length > 0 && reflection) references.push(...descriptionElements);
+    else if (descriptionElements.length > 0) copies.push(text(descriptionElements) ?? '');
     else if (descriptionText) copies.push(descriptionText);
     if (body) {
       if (reflection && copies.length === 0) references.push(body);
-      else copies.push(text(body) ?? '');
+      else copies.push(text([body]) ?? '');
     }
     const description = copies.filter(Boolean).join(' ') || undefined;
 
@@ -415,8 +464,8 @@ export class PfModal {
                 </svg>
               </button>
             )}
-            {/* A header slotted in later still names the dialog. */}
-            <slot onSlotchange={() => this.syncLabelledBy()} />
+            {/* A header slotted in or out later: render, so the copies follow, and the render re-points the references. */}
+            <slot onSlotchange={() => forceUpdate(this)} />
           </div>
         </dialog>
       </Host>
