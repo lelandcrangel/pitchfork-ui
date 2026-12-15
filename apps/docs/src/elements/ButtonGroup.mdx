@@ -46,7 +46,8 @@ own description and error. All three follow the attribute when it changes.
 
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
-| `description` | `description` | `string \| undefined` | — | A hint below the buttons, read out as the group's description. |
+| `description` | `description` | `string \| undefined` | — | Hint text for the control. `descriptionPlacement` says where it goes. |
+| `descriptionPlacement` | `description-placement` | `"above" \| "below"` | `'below'` | Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it. |
 | `disabled` | `disabled` | `boolean` | `false` | Disable every button. Reflected, and pushed down. |
 | `error` | `error` | `string \| undefined` | — | Error message. Its presence is what marks the field invalid. |
 | `label` | `label` | `string \| undefined` | — | The field's label, which also names the group. |
@@ -80,7 +81,7 @@ own description and error. All three follow the attribute when it changes.
 
 | Part | Description |
 | --- | --- |
-| `description` | the hint below the buttons. |
+| `description` | the hint text, above or below the control. |
 | `error` | the error message below the buttons. |
 | `field` | the wrapper around label, buttons, description and error. |
 | `group` | the outlined row the buttons are slotted into. |

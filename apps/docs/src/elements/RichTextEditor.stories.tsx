@@ -11,6 +11,7 @@ const example = elementExamples['pf-rich-text-editor'];
 const meta = {
   title: 'Components/RichTextEditor',
   args: {
+    descriptionPlacement: 'below',
     disabled: false,
     minHeight: 140,
     placeholder: 'Start typing...',
@@ -22,6 +23,7 @@ const meta = {
   argTypes: {
     characterMax: { control: 'number' },
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     label: { control: 'text' },

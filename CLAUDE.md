@@ -1496,6 +1496,14 @@ exceeded` pointing into the mock DOM's selector engine, which reads as a
   without it rendering. A new control needs a `validationAnchor` getter, an
   `anchorValidity` call after render, and a row in the `ANCHORS` table in
   `form-controls.browser.spec.tsx`.
+- **A field's description is placed in the DOM, not with CSS.**
+  `description-placement` puts it `above` the control or `below` it, and
+  `fieldDescription` in `src/field-description.tsx` is called twice in each
+  render, once at each place, so reading order matches what is drawn. A
+  description moved with `order` or a grid area alone is read after the
+  control it introduces. A new field calls it at both places and gets a row in
+  `field-description.browser.spec.tsx`; the checkbox group's default is
+  `above`, because that is where its description always was.
 - **A button in a shadow root has no form owner**, so `pf-button`'s
   `type="submit"` did nothing at all. The host is form-associated and calls
   `form.requestSubmit()` itself; the inner button is always `type="button"`.

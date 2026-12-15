@@ -38,7 +38,8 @@ is the one case that works, measured.
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `allowClear` | `allow-clear` | `boolean` | `false` | Offer a button that empties the field. |
-| `description` | `description` | `string \| undefined` | — | Hint text below the control. |
+| `description` | `description` | `string \| undefined` | — | Hint text for the control. `descriptionPlacement` says where it goes. |
+| `descriptionPlacement` | `description-placement` | `"above" \| "below"` | `'below'` | Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it. |
 | `disabled` | `disabled` | `boolean` | `false` | — |
 | `endYear` | `end-year` | `number \| undefined` | — | — |
 | `error` | `error` | `string \| undefined` | — | Error message. Its presence is what marks the control invalid. |
@@ -77,7 +78,7 @@ is the one case that works, measured.
 | --- | --- |
 | `calendar` | the calendar itself. |
 | `clear` | the clear button. |
-| `description` | the hint text below the control. |
+| `description` | the hint text, below the control or above it. |
 | `error` | the error message below the control. |
 | `field` | the wrapper around label, control and messages. |
 | `label` | the label element. |

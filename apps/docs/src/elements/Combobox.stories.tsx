@@ -13,6 +13,7 @@ const meta = {
   args: {
     clearLabel: 'Clear',
     clearable: true,
+    descriptionPlacement: 'below',
     disabled: false,
     emptyMessage: 'No matches',
     open: false,
@@ -26,6 +27,7 @@ const meta = {
     clearLabel: { control: 'text' },
     clearable: { control: 'boolean' },
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     emptyMessage: { control: 'text' },
     error: { control: 'text' },

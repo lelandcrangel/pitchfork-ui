@@ -11,6 +11,7 @@ const example = elementExamples['pf-textarea'];
 const meta = {
   title: 'Components/Textarea',
   args: {
+    descriptionPlacement: 'below',
     disabled: false,
     readonly: false,
     required: false,
@@ -23,6 +24,7 @@ const meta = {
   },
   argTypes: {
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     label: { control: 'text' },

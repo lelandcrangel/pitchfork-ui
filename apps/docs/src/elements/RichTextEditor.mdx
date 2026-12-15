@@ -46,7 +46,8 @@ same trade the React component makes.
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `characterMax` | `character-max` | `number \| undefined` | — | The most characters of text the field will hold. |
-| `description` | `description` | `string \| undefined` | — | — |
+| `description` | `description` | `string \| undefined` | — | Hint text for the control. `descriptionPlacement` says where it goes. |
+| `descriptionPlacement` | `description-placement` | `"above" \| "below"` | `'below'` | Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it. |
 | `disabled` | `disabled` | `boolean` | `false` | — |
 | `error` | `error` | `string \| undefined` | — | Error message from the consumer. Its presence marks the control invalid. |
 | `label` | `label` | `string \| undefined` | — | — |
@@ -76,7 +77,7 @@ same trade the React component makes.
 | Part | Description |
 | --- | --- |
 | `count` | the character counter. |
-| `description` | the hint text. |
+| `description` | the hint text, below the control or above it. |
 | `editor` | the editable area. |
 | `error` | the error message. |
 | `field` | the wrapper around label, toolbar, editor and messages. |

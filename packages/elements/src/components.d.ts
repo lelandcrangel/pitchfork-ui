@@ -490,9 +490,14 @@ export namespace Components {
          */
         "checkValidity": () => Promise<boolean>;
         /**
-          * A hint below the buttons, read out as the group's description.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * Disable every button. Reflected, and pushed down.
           * @default false
@@ -874,9 +879,14 @@ export namespace Components {
          */
         "checkValidity": () => Promise<boolean>;
         /**
-          * A hint below the legend.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `above`, between the legend and the choices (the default), or `below` the choices, ahead of any error. Either way the group is described by it.
+          * @default 'above'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * Disable every choice. Reflected for the stylesheet.
           * @default false
@@ -1037,7 +1047,15 @@ export namespace Components {
           * @default true
          */
         "clearable": boolean;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -1276,9 +1294,14 @@ export namespace Components {
         "allowClear": boolean;
         "checkValidity": () => Promise<boolean>;
         /**
-          * Hint text below the control.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -1363,7 +1386,15 @@ export namespace Components {
          */
         "allowClear": boolean;
         "checkValidity": () => Promise<boolean>;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -1522,7 +1553,15 @@ export namespace Components {
          */
         "accept"?: string;
         "checkValidity": () => Promise<boolean>;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -1768,9 +1807,14 @@ export namespace Components {
          */
         "clearable": boolean;
         /**
-          * Hint text below the control.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -2158,7 +2202,15 @@ export namespace Components {
      */
     interface PfMultiSelect {
         "checkValidity": () => Promise<boolean>;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -2452,9 +2504,14 @@ export namespace Components {
          */
         "decrementLabel": string;
         /**
-          * Hint text below the control.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -3102,7 +3159,15 @@ export namespace Components {
          */
         "characterMax"?: number;
         "checkValidity": () => Promise<boolean>;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -3214,7 +3279,15 @@ export namespace Components {
      */
     interface PfSelect {
         "checkValidity": () => Promise<boolean>;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -3356,9 +3429,14 @@ export namespace Components {
          */
         "checkValidity": () => Promise<boolean>;
         /**
-          * Hint text below the control.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -3802,7 +3880,15 @@ export namespace Components {
          */
         "allowDuplicates": boolean;
         "checkValidity": () => Promise<boolean>;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -3853,9 +3939,14 @@ export namespace Components {
          */
         "checkValidity": () => Promise<boolean>;
         /**
-          * Hint text below the control.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -3910,7 +4001,15 @@ export namespace Components {
      */
     interface PfTimePicker {
         "checkValidity": () => Promise<boolean>;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement": 'above' | 'below';
         /**
           * @default false
          */
@@ -7423,9 +7522,14 @@ declare namespace LocalJSX {
      */
     interface PfButtonGroup {
         /**
-          * A hint below the buttons, read out as the group's description.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * Disable every button. Reflected, and pushed down.
           * @default false
@@ -7787,9 +7891,14 @@ declare namespace LocalJSX {
      */
     interface PfCheckboxGroup {
         /**
-          * A hint below the legend.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `above`, between the legend and the choices (the default), or `below` the choices, ahead of any error. Either way the group is described by it.
+          * @default 'above'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * Disable every choice. Reflected for the stylesheet.
           * @default false
@@ -7949,7 +8058,15 @@ declare namespace LocalJSX {
           * @default true
          */
         "clearable"?: boolean;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -8191,9 +8308,14 @@ declare namespace LocalJSX {
          */
         "allowClear"?: boolean;
         /**
-          * Hint text below the control.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -8279,7 +8401,15 @@ declare namespace LocalJSX {
           * @default false
          */
         "allowClear"?: boolean;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -8445,7 +8575,15 @@ declare namespace LocalJSX {
           * The `accept` list, in the form an `<input type="file">` takes.
          */
         "accept"?: string;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -8689,9 +8827,14 @@ declare namespace LocalJSX {
          */
         "clearable"?: boolean;
         /**
-          * Hint text below the control.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -9082,7 +9225,15 @@ declare namespace LocalJSX {
      * `--pf-option-*` set.
      */
     interface PfMultiSelect {
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -9384,9 +9535,14 @@ declare namespace LocalJSX {
          */
         "decrementLabel"?: string;
         /**
-          * Hint text below the control.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -10025,7 +10181,15 @@ declare namespace LocalJSX {
           * The most characters of text the field will hold.
          */
         "characterMax"?: number;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -10138,7 +10302,15 @@ declare namespace LocalJSX {
      * work, because the listbox itself is in this same root.
      */
     interface PfSelect {
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -10272,9 +10444,14 @@ declare namespace LocalJSX {
      */
     interface PfSlider {
         /**
-          * Hint text below the control.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -10729,7 +10906,15 @@ declare namespace LocalJSX {
           * @default false
          */
         "allowDuplicates"?: boolean;
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -10782,9 +10967,14 @@ declare namespace LocalJSX {
      */
     interface PfTextarea {
         /**
-          * Hint text below the control.
+          * Hint text for the control. `descriptionPlacement` says where it goes.
          */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -10842,7 +11032,15 @@ declare namespace LocalJSX {
      * and nothing more — all of that arithmetic is core's.
      */
     interface PfTimePicker {
+        /**
+          * Hint text for the control. `descriptionPlacement` says where it goes.
+         */
         "description"?: string;
+        /**
+          * Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it.
+          * @default 'below'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
         /**
           * @default false
          */
@@ -11324,6 +11522,7 @@ declare namespace LocalJSX {
         "disabled": boolean;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "required": boolean;
     }
@@ -11384,6 +11583,7 @@ declare namespace LocalJSX {
         "value": string;
         "legend": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "orientation": PfCheckboxGroupOrientation;
         "required": boolean;
@@ -11411,6 +11611,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "placeholder": string;
         "emptyMessage": string;
@@ -11457,6 +11658,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "placeholder": string;
         "required": boolean;
@@ -11474,6 +11676,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "placeholder": string;
         "required": boolean;
@@ -11511,6 +11714,7 @@ declare namespace LocalJSX {
         "maxFileSize": number;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "required": boolean;
         "disabled": boolean;
@@ -11555,6 +11759,7 @@ declare namespace LocalJSX {
         "type": PfInputType;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "placeholder": string;
         "required": boolean;
@@ -11624,6 +11829,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "placeholder": string;
         "required": boolean;
@@ -11675,6 +11881,7 @@ declare namespace LocalJSX {
         "step": number;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "placeholder": string;
         "required": boolean;
@@ -11794,6 +12001,7 @@ declare namespace LocalJSX {
         "value": string;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "placeholder": string;
         "minHeight": number;
@@ -11819,6 +12027,7 @@ declare namespace LocalJSX {
         "open": boolean;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "placeholder": string;
         "required": boolean;
@@ -11846,6 +12055,7 @@ declare namespace LocalJSX {
         "step": number;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "showValue": boolean;
         "disabled": boolean;
@@ -11926,6 +12136,7 @@ declare namespace LocalJSX {
         "value": string;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "placeholder": string;
         "max": number;
@@ -11940,6 +12151,7 @@ declare namespace LocalJSX {
         "rows": number;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "placeholder": string;
         "required": boolean;
@@ -11954,6 +12166,7 @@ declare namespace LocalJSX {
         "minuteStep": number;
         "label": string;
         "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "placeholder": string;
         "required": boolean;

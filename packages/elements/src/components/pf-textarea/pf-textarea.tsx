@@ -14,6 +14,7 @@ import {
   Watch,
   State,
 } from '@stencil/core';
+import { fieldDescription } from '../../field-description';
 
 /**
  * A form-associated multi-line text control.
@@ -24,7 +25,7 @@ import {
  * @part field - the wrapper around label, control and messages.
  * @part label - the label element.
  * @part textarea - the native textarea.
- * @part description - the hint text below the control.
+ * @part description - the hint text, below the control or above it.
  * @part error - the error message below the control.
  */
 @Component({
@@ -58,8 +59,15 @@ export class PfTextarea {
   /** Visible label. Rendered in the same root as the input, so `for` works. */
   @Prop() label?: string;
 
-  /** Hint text below the control. */
+  /** Hint text for the control. `descriptionPlacement` says where it goes. */
   @Prop() description?: string;
+
+  /**
+   * Where the description goes: `below` the control (the default), or `above`
+   * it, between the label and the control. An error stays below, and either
+   * way the control is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'below';
 
   /** Error message. Its presence is what marks the control invalid. */
   @Prop() error?: string;
@@ -206,6 +214,7 @@ export class PfTextarea {
               )}
             </label>
           )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above')}
           <textarea
             id="input"
             aria-label={controlAriaLabel(this.el, this.label)}
@@ -222,11 +231,7 @@ export class PfTextarea {
             onInput={this.onInput}
             onChange={this.onChange}
           />
-          {this.description && (
-            <p class="description" part="description" id="description">
-              {this.description}
-            </p>
-          )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'below')}
           {this.error && (
             <p class="error" part="error" id="error">
               {this.error}

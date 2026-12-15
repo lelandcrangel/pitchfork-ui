@@ -42,7 +42,8 @@ work, because the listbox itself is in this same root.
 
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
-| `description` | `description` | `string \| undefined` | — | — |
+| `description` | `description` | `string \| undefined` | — | Hint text for the control. `descriptionPlacement` says where it goes. |
+| `descriptionPlacement` | `description-placement` | `"above" \| "below"` | `'below'` | Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it. |
 | `disabled` | `disabled` | `boolean` | `false` | — |
 | `error` | `error` | `string \| undefined` | — | — |
 | `label` | `label` | `string \| undefined` | — | — |
@@ -81,7 +82,7 @@ work, because the listbox itself is in this same root.
 
 | Part | Description |
 | --- | --- |
-| `description` | the hint text below the control. |
+| `description` | the hint text, below the control or above it. |
 | `error` | the error message below the control. |
 | `field` | the wrapper around label, control and messages. |
 | `label` | the label element. |

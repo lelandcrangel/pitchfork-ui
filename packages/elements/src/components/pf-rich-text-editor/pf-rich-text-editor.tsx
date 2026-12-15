@@ -21,6 +21,7 @@ import {
   Watch,
 } from '@stencil/core';
 import { anchorValidity, applyControlValidity } from '../../form-validity';
+import { fieldDescription } from '../../field-description';
 
 /**
  * A form-associated rich-text field over a `contenteditable`.
@@ -51,7 +52,7 @@ import { anchorValidity, applyControlValidity } from '../../form-validity';
  * @part tool - one toolbar button.
  * @part editor - the editable area.
  * @part count - the character counter.
- * @part description - the hint text.
+ * @part description - the hint text, below the control or above it.
  * @part error - the error message.
  */
 @Component({
@@ -78,7 +79,15 @@ export class PfRichTextEditor {
 
   @Prop() label?: string;
 
+  /** Hint text for the control. `descriptionPlacement` says where it goes. */
   @Prop() description?: string;
+
+  /**
+   * Where the description goes: `below` the control (the default), or `above`
+   * it, between the label and the control. An error stays below, and either
+   * way the control is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'below';
 
   /** Error message from the consumer. Its presence marks the control invalid. */
   @Prop() error?: string;
@@ -327,6 +336,7 @@ export class PfRichTextEditor {
               )}
             </label>
           )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above')}
 
           <div
             class={{
@@ -388,11 +398,7 @@ export class PfRichTextEditor {
             ></div>
           </div>
 
-          {this.description && (
-            <p class="description" part="description" id="description">
-              {this.description}
-            </p>
-          )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'below')}
 
           {this.error && (
             <p class="error" part="error" id="error">

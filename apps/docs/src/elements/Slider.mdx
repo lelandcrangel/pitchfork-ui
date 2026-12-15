@@ -29,7 +29,8 @@ here reimplements them.
 
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
-| `description` | `description` | `string \| undefined` | — | Hint text below the control. |
+| `description` | `description` | `string \| undefined` | — | Hint text for the control. `descriptionPlacement` says where it goes. |
+| `descriptionPlacement` | `description-placement` | `"above" \| "below"` | `'below'` | Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it. |
 | `disabled` | `disabled` | `boolean` | `false` | — |
 | `error` | `error` | `string \| undefined` | — | Error message. Its presence is what marks the control invalid. |
 | `label` | `label` | `string \| undefined` | — | Visible label, rendered in the same root so `for` actually associates. |
@@ -59,7 +60,7 @@ here reimplements them.
 
 | Part | Description |
 | --- | --- |
-| `description` | the hint text below the control. |
+| `description` | the hint text, below the control or above it. |
 | `error` | the error message below the control. |
 | `field` | the wrapper around header, control and messages. |
 | `header` | the row holding the label and the readout. |

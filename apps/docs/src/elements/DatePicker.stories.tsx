@@ -12,6 +12,7 @@ const meta = {
   title: 'Components/DatePicker',
   args: {
     allowClear: false,
+    descriptionPlacement: 'below',
     disabled: false,
     open: false,
     placeholder: 'Select a date',
@@ -24,6 +25,7 @@ const meta = {
   argTypes: {
     allowClear: { control: 'boolean' },
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     endYear: { control: 'number' },
     error: { control: 'text' },

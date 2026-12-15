@@ -1097,6 +1097,56 @@ try {
   }
 
   /*
+   * description-placement, drawn by the real stylesheet: the hint of a field
+   * set to `above` sits between its label and its control, with the field's
+   * gap on both sides, and the default still puts it under the control. The
+   * browser spec asserts DOM order; a grid area or an `order` in the sheet
+   * could still draw it somewhere else, and only a layout can show that.
+   */
+  {
+    const state = await page
+      .evaluate(() => {
+        const above = document.querySelector('[data-testid="input-description-above"]');
+        const below = document.querySelector('pf-input:not([data-testid])');
+        if (!above || !below) return { error: 'the consumer app is missing a pf-input to compare' };
+        const box = (host, name) =>
+          host.shadowRoot.querySelector(`[part="${name}"]`)?.getBoundingClientRect() ?? null;
+        const parts = (host) => ({
+          label: box(host, 'label'),
+          description: box(host, 'description'),
+          control: box(host, 'control'),
+        });
+        return { above: parts(above), below: parts(below) };
+      })
+      .catch((error) => ({ error: String(error) }));
+
+    if (state.error) {
+      problems.push(`description-placement: ${state.error}`);
+    } else {
+      const { above, below } = state;
+      if (!above.description || !above.control || !above.label) {
+        problems.push('the description-placement="above" pf-input drew no label, hint or control');
+      } else if (
+        !(above.description.top - above.label.bottom >= 2) ||
+        !(above.control.top - above.description.bottom >= 2)
+      ) {
+        problems.push(
+          'a pf-input hint set to description-placement="above" is not between its label and ' +
+            `its control with a gap (label ends ${above.label.bottom}, hint ${above.description.top}` +
+            `–${above.description.bottom}, control starts ${above.control.top})`,
+        );
+      }
+      if (
+        !below.description ||
+        !below.control ||
+        !(below.description.top >= below.control.bottom)
+      ) {
+        problems.push('a pf-input hint is no longer drawn under its control by default');
+      }
+    }
+  }
+
+  /*
    * A text field has to shrink to the column it is given.
    *
    * A native input is as wide as its `size` (20 characters) unless its own

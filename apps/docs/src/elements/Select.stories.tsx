@@ -11,6 +11,7 @@ const example = elementExamples['pf-select'];
 const meta = {
   title: 'Components/Select',
   args: {
+    descriptionPlacement: 'below',
     disabled: false,
     open: false,
     placeholder: 'Select an option',
@@ -21,6 +22,7 @@ const meta = {
   },
   argTypes: {
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     label: { control: 'text' },

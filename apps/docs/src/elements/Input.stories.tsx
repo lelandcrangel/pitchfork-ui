@@ -12,6 +12,7 @@ const meta = {
   title: 'Components/Input',
   args: {
     clearable: false,
+    descriptionPlacement: 'below',
     disabled: false,
     readonly: false,
     required: false,
@@ -25,6 +26,7 @@ const meta = {
   argTypes: {
     clearable: { control: 'boolean' },
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     label: { control: 'text' },

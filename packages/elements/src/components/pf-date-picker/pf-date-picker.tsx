@@ -24,6 +24,7 @@ import {
   State,
 } from '@stencil/core';
 import { shouldReturnFocus } from '../../focus-return';
+import { fieldDescription } from '../../field-description';
 
 /**
  * A form-associated date field: a trigger that opens `pf-calendar` in a
@@ -46,7 +47,7 @@ import { shouldReturnFocus } from '../../focus-return';
  * @part clear - the clear button.
  * @part panel - the floating panel holding the calendar.
  * @part calendar - the calendar itself.
- * @part description - the hint text below the control.
+ * @part description - the hint text, below the control or above it.
  * @part error - the error message below the control.
  */
 @Component({
@@ -74,8 +75,15 @@ export class PfDatePicker {
   /** Visible label. In the same root as the trigger, so `for` works. */
   @Prop() label?: string;
 
-  /** Hint text below the control. */
+  /** Hint text for the control. `descriptionPlacement` says where it goes. */
   @Prop() description?: string;
+
+  /**
+   * Where the description goes: `below` the control (the default), or `above`
+   * it, between the label and the control. An error stays below, and either
+   * way the control is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'below';
 
   /** Error message. Its presence is what marks the control invalid. */
   @Prop() error?: string;
@@ -361,6 +369,7 @@ export class PfDatePicker {
               )}
             </label>
           )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above')}
 
           <div class="row">
             <button
@@ -402,11 +411,7 @@ export class PfDatePicker {
             )}
           </div>
 
-          {this.description && (
-            <p class="description" part="description" id="description">
-              {this.description}
-            </p>
-          )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'below')}
           {this.error && (
             <p class="error" part="error" id="error">
               {this.error}

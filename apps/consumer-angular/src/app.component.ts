@@ -316,6 +316,12 @@ registerIconGlyphs({
         ></pf-input>
         <p data-testid="echo">{{ email.value }}</p>
       </div>
+      <pf-input
+        label="Display name"
+        description="Shown on your profile and in comments."
+        description-placement="above"
+        data-testid="input-description-above"
+      ></pf-input>
 
       <pf-content-divider></pf-content-divider>
 

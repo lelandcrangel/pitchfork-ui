@@ -20,6 +20,7 @@ import {
 
 import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
+import { fieldDescription } from '../../field-description';
 
 /**
  * A form-associated range slider.
@@ -33,7 +34,7 @@ import { controlAriaLabel } from '../../control-label';
  * @part label - the label element.
  * @part value - the numeric readout.
  * @part input - the native range input.
- * @part description - the hint text below the control.
+ * @part description - the hint text, below the control or above it.
  * @part error - the error message below the control.
  */
 @Component({
@@ -65,8 +66,15 @@ export class PfSlider {
   /** Visible label, rendered in the same root so `for` actually associates. */
   @Prop() label?: string;
 
-  /** Hint text below the control. */
+  /** Hint text for the control. `descriptionPlacement` says where it goes. */
   @Prop() description?: string;
+
+  /**
+   * Where the description goes: `below` the control (the default), or `above`
+   * it, between the label and the control. An error stays below, and either
+   * way the control is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'below';
 
   /** Error message. Its presence is what marks the control invalid. */
   @Prop() error?: string;
@@ -206,6 +214,7 @@ export class PfSlider {
               )}
             </div>
           )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above')}
 
           <input
             id="input"
@@ -226,11 +235,7 @@ export class PfSlider {
             style={{ '--pf-slider-progress': `${getRangePercent(current, min, max)}%` }}
           />
 
-          {this.description && (
-            <p class="description" part="description" id="description">
-              {this.description}
-            </p>
-          )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'below')}
           {this.error && (
             <p class="error" part="error" id="error">
               {this.error}

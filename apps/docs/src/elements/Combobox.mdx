@@ -42,7 +42,8 @@ behaviours in neighbouring controls.
 | --- | --- | --- | --- | --- |
 | `clearLabel` | `clear-label` | `string` | `'Clear'` | Accessible name for that button. |
 | `clearable` | `clearable` | `boolean` | `true` | Offer a button that empties the field. |
-| `description` | `description` | `string \| undefined` | — | — |
+| `description` | `description` | `string \| undefined` | — | Hint text for the control. `descriptionPlacement` says where it goes. |
+| `descriptionPlacement` | `description-placement` | `"above" \| "below"` | `'below'` | Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it. |
 | `disabled` | `disabled` | `boolean` | `false` | — |
 | `emptyMessage` | `empty-message` | `string` | `'No matches'` | Shown when the query matches nothing. |
 | `error` | `error` | `string \| undefined` | — | — |
@@ -83,7 +84,7 @@ behaviours in neighbouring controls.
 | --- | --- |
 | `clear` | the clear button. |
 | `control` | the box holding the input, clear button and chevron. |
-| `description` | the hint text below the control. |
+| `description` | the hint text, below the control or above it. |
 | `empty` | the message shown when nothing matches. |
 | `error` | the error message below the control. |
 | `field` | the wrapper around label, control and messages. |
