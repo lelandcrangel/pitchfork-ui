@@ -1347,6 +1347,23 @@ export const elementExamples: Record<string, ElementExample> = {
 </pf-table>`,
   },
 
+  'pf-nav-tabs': {
+    html: `<pf-nav-tabs label="Student sections" style="width: 100%">
+  <pf-nav-tab href="#overview">Overview</pf-nav-tab>
+  <pf-nav-tab href="#grades" current count="3">Grades</pf-nav-tab>
+  <pf-nav-tab href="#attendance">Attendance</pf-nav-tab>
+  <pf-nav-tab href="#archive" disabled>Archive</pf-nav-tab>
+</pf-nav-tabs>`,
+  },
+
+  'pf-nav-tab': {
+    html: `<pf-nav-tabs label="Record sections">
+  <pf-nav-tab href="#profile" icon="user">Profile</pf-nav-tab>
+  <pf-nav-tab href="#classes" current>Classes</pf-nav-tab>
+</pf-nav-tabs>`,
+    interactive: `<pf-nav-tab href="#classes" current-page>Classes</pf-nav-tab>`,
+  },
+
   'pf-tabs': {
     html: `<pf-tabs value="pill-one" variant="pills" style="width: 100%">
   <pf-tab value="pill-one">Details</pf-tab>

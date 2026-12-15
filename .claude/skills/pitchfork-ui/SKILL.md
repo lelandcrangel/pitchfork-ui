@@ -5,7 +5,7 @@ description: Use when writing, reviewing or refactoring UI that uses Pitchfork U
 
 # Pitchfork UI
 
-Pitchfork UI is **112 standard custom elements** (`<pf-button>`, `<pf-select>`,
+Pitchfork UI is **114 standard custom elements** (`<pf-button>`, `<pf-select>`,
 `<pf-modal>`, …) with generated bindings for React, Angular and Vue.
 `@pitchfork-ui/react` is the deprecated hand-written layer, removed after
 30 April 2027: never write new code against it.

@@ -1,6 +1,6 @@
 # PitchforkUI
 
-Pitchfork UI is an accessible, themeable design system of **112 standard custom
+Pitchfork UI is an accessible, themeable design system of **114 standard custom
 elements**, backed by a Style Dictionary token system, with generated bindings
 for React, Angular and Vue. The elements are the library; the hand-written
 `@pitchfork-ui/react` is deprecated and is removed after **30 April 2027**.

@@ -173,6 +173,7 @@ const CATEGORY = {
   // navigation
   'pf-link': 'navigation',
   'pf-breadcrumbs': 'navigation',
+  'pf-nav-tabs': 'navigation',
   'pf-header-navigation': 'navigation',
   'pf-pagination': 'navigation',
   'pf-progress-steps': 'navigation',
@@ -285,6 +286,7 @@ const CHILD_OF = {
   'pf-menu-separator': 'pf-context-menu',
   'pf-nav-item': 'pf-header-navigation',
   'pf-nav-section': 'pf-sidebar-navigation',
+  'pf-nav-tab': 'pf-nav-tabs',
   'pf-option': 'pf-select',
   'pf-pie-slice': 'pf-pie-chart',
   'pf-progress-step': 'pf-progress-steps',
@@ -303,7 +305,7 @@ const CHILD_OF = {
  * `null` for every element once the React metadata is gone, which is correct
  * rather than a degradation: there is no counterpart to point at. The
  * `COUNTERPART` warning is only raised while there is a list to check against,
- * or it would fire for all 112.
+ * or it would fire for all 114.
  */
 function counterpartOf(tag) {
   if (!reactMetadata || CHILD_OF[tag]) return null;

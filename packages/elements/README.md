@@ -3,7 +3,7 @@
 The [Pitchfork UI](https://lelandrangel.com/pitchfork-ui/) design system as
 standard custom elements, authored with [Stencil](https://stenciljs.com/).
 
-112 elements that run anywhere — React, Angular, Vue, or a plain HTML page.
+114 elements that run anywhere — React, Angular, Vue, or a plain HTML page.
 Framework bindings are generated from this package rather than hand-written:
 `@pitchfork-ui/elements-react`, `@pitchfork-ui/elements-angular` and
 `@pitchfork-ui/elements-vue`.

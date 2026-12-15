@@ -28,6 +28,8 @@ import { PfLinkVariant } from "./components/pf-link/pf-link";
 import { PfLoadingDotsSize } from "./components/pf-loading-dots/pf-loading-dots";
 import { PfMetricTrend } from "./components/pf-metric-card/pf-metric-card";
 import { PfModalSize } from "./components/pf-modal/pf-modal";
+import { PfTabsSize, PfTabsVariant } from "./components/pf-tabs/pf-tabs";
+import { PfNavTabPlacement } from "./components/pf-nav-tab/pf-nav-tab";
 import { PfNotificationVariant } from "./components/pf-notification/pf-notification";
 import { PfProgressStepsOrientation } from "./components/pf-progress-steps/pf-progress-steps";
 import { PfProgressStepsOrientation as PfProgressStepsOrientation1 } from "./components/pf-progress-steps/pf-progress-steps";
@@ -37,7 +39,6 @@ import { PfScrollAreaOrientation } from "./components/pf-scroll-area/pf-scroll-a
 import { PfSectionHeaderAlign } from "./components/pf-section-header/pf-section-header";
 import { PfSectionHeaderAlign as PfSectionHeaderAlign1 } from "./components/pf-section-header/pf-section-header";
 import { PfSlideoutMenuPlacement, PfSlideoutMenuSize } from "./components/pf-slideout-menu/pf-slideout-menu";
-import { PfTabsSize, PfTabsVariant } from "./components/pf-tabs/pf-tabs";
 import { PfTabPlacement } from "./components/pf-tab/pf-tab";
 import { PfTableCellAlign } from "./components/pf-table-cell/pf-table-cell";
 import { PfTabsSize as PfTabsSize1, PfTabsVariant as PfTabsVariant1 } from "./components/pf-tabs/pf-tabs";
@@ -72,6 +73,8 @@ export { PfLinkVariant } from "./components/pf-link/pf-link";
 export { PfLoadingDotsSize } from "./components/pf-loading-dots/pf-loading-dots";
 export { PfMetricTrend } from "./components/pf-metric-card/pf-metric-card";
 export { PfModalSize } from "./components/pf-modal/pf-modal";
+export { PfTabsSize, PfTabsVariant } from "./components/pf-tabs/pf-tabs";
+export { PfNavTabPlacement } from "./components/pf-nav-tab/pf-nav-tab";
 export { PfNotificationVariant } from "./components/pf-notification/pf-notification";
 export { PfProgressStepsOrientation } from "./components/pf-progress-steps/pf-progress-steps";
 export { PfProgressStepsOrientation as PfProgressStepsOrientation1 } from "./components/pf-progress-steps/pf-progress-steps";
@@ -81,7 +84,6 @@ export { PfScrollAreaOrientation } from "./components/pf-scroll-area/pf-scroll-a
 export { PfSectionHeaderAlign } from "./components/pf-section-header/pf-section-header";
 export { PfSectionHeaderAlign as PfSectionHeaderAlign1 } from "./components/pf-section-header/pf-section-header";
 export { PfSlideoutMenuPlacement, PfSlideoutMenuSize } from "./components/pf-slideout-menu/pf-slideout-menu";
-export { PfTabsSize, PfTabsVariant } from "./components/pf-tabs/pf-tabs";
 export { PfTabPlacement } from "./components/pf-tab/pf-tab";
 export { PfTableCellAlign } from "./components/pf-table-cell/pf-table-cell";
 export { PfTabsSize as PfTabsSize1, PfTabsVariant as PfTabsVariant1 } from "./components/pf-tabs/pf-tabs";
@@ -2268,6 +2270,133 @@ export namespace Components {
     interface PfNavSection {
     }
     /**
+     * One link in a `pf-nav-tabs` strip.
+     * With an `href` it renders an anchor, marked `aria-current="page"` when the
+     * group resolves it as the current page. Without one it renders a box, which
+     * is how a framework's router is used: slot your router's own link in (an
+     * `<a routerLink>`, or the anchor a `<Link>` renders). The tab then marks
+     * that anchor `aria-current="page"` itself, and stretches it over the whole
+     * tab, so the tab is one click target and one tab stop either way.
+     * `currentPage`, `variant`, `size` and `fullWidth` are the group's to set. A
+     * consumer asks with `current`; the group resolves every tab with core's
+     * rule and writes the answer to `currentPage`. The two are kept apart for the
+     * reason `pf-nav-item` keeps them apart: a group that wrote its answer back
+     * to `current` would leave the mark behind on a tab the consumer had not
+     * marked.
+     * A disabled tab renders no anchor, because an anchor has no disabled state:
+     * `aria-disabled` alone leaves it focusable and clickable. That covers an
+     * `href` tab; a slotted router link is the consumer's own element, so leave
+     * it out rather than disabling the tab around it.
+     */
+    interface PfNavTab {
+        /**
+          * Which side of the label the count badge sits on.
+          * @default 'end'
+         */
+        "badgePlacement": PfNavTabPlacement;
+        /**
+          * A count rendered as a badge beside the label. It stays in the link's accessible name, so a screen reader announces it. `0` shows a zero; omitting the prop shows no badge.
+         */
+        "count"?: number;
+        /**
+          * Set it on the tab for the page being shown. The asking half: the group resolves it and writes the answer to `currentPage`, which is what renders `aria-current`.
+          * @default false
+         */
+        "current": boolean;
+        /**
+          * Set by the group: the resolved current page. Reflected for the stylesheet.
+          * @default false
+         */
+        "currentPage": boolean;
+        /**
+          * Takes the tab out of the navigation without removing it. Renders no anchor.
+          * @default false
+         */
+        "disabled": boolean;
+        /**
+          * Set by the group from its own `fullWidth`. Reflected for the stylesheet.
+          * @default false
+         */
+        "fullWidth": boolean;
+        /**
+          * Where the tab goes. Reflected; a consumer's stylesheet reads it.
+         */
+        "href"?: string;
+        /**
+          * A decorative icon's name, from the same registry as `pf-icon`.
+         */
+        "icon"?: string;
+        /**
+          * Which side of the label the icon sits on.
+          * @default 'start'
+         */
+        "iconPlacement": PfNavTabPlacement;
+        /**
+          * Goes on the anchor as-is. Ignored without an `href`.
+         */
+        "rel"?: string;
+        /**
+          * Set by the group from its own `size`. Reflected for the stylesheet.
+          * @default 'md'
+         */
+        "size": PfTabsSize;
+        /**
+          * Opens elsewhere, as on a plain anchor. Ignored without an `href`.
+         */
+        "target"?: string;
+        /**
+          * Set by the group from its own `variant`. Reflected for the stylesheet.
+          * @default 'underline'
+         */
+        "variant": PfTabsVariant;
+    }
+    /**
+     * Section navigation that looks like a tab strip: one `pf-nav-tab` link per
+     * page, with the current page marked.
+     * Use it where each tab is its own page: a landing page's peer views, or a
+     * record's sections, each with its own URL. Where the tabs switch panels on
+     * one page, use `pf-tabs` instead. The two look the same and behave
+     * differently, which is why they are two elements rather than a mode: a
+     * `tablist` takes one tab stop and moves between tabs with the arrow keys,
+     * and announces "tab, 2 of 4, selected"; a navigation is a list of links,
+     * every one a tab stop, announced as "link, current page". A mode would leave
+     * half of either element's API meaning nothing in the other state.
+     * The host renders a `<nav>` landmark named by `label`, so give each one on a
+     * page a different name. The group owns the one thing a tab cannot know,
+     * which of them is the current page: a consumer marks one with `current` and
+     * the group resolves it with core's rule, as the header and sidebar
+     * navigations do, so no strip ever claims two.
+     * There is no event for a change of page. The links navigate; a single-page
+     * app listens for `click` on a `pf-nav-tab` and routes, or slots its router's
+     * own link into the tab.
+     */
+    interface PfNavTabs {
+        /**
+          * Stretch the tabs to fill the strip. Reflected, and pushed down.
+          * @default false
+         */
+        "fullWidth": boolean;
+        /**
+          * The navigation's accessible name. Give each navigation on a page its own, because a reader lists landmarks by name.
+          * @default 'Sections'
+         */
+        "label": string;
+        /**
+          * Re-reads the tabs, for a consumer who changed something the group reads and has no event for, such as a tab's `disabled` set as a property.
+         */
+        "refresh": () => Promise<void>;
+        /**
+          * Tab padding and type scale. Reflected, and pushed down onto every tab.
+          * @default 'md'
+         */
+        "size": PfTabsSize;
+        /**
+          * Underline or pills, as on `pf-tabs`. Reflected, and pushed down onto every tab.
+          * @default 'underline'
+         */
+        "variant": PfTabsVariant;
+    }
+    /**
      * A notification: an icon, a heading, a body and an optional dismiss button.
      * The role comes from core's `liveRegionRole`, so `warning` and `danger`
      * announce assertively and `info` and `success` wait their turn. The React
@@ -4292,6 +4421,10 @@ export interface PfNavSectionCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLPfNavSectionElement;
 }
+export interface PfNavTabCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLPfNavTabElement;
+}
 export interface PfNotificationCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLPfNotificationElement;
@@ -5675,6 +5808,68 @@ declare global {
         prototype: HTMLPfNavSectionElement;
         new (): HTMLPfNavSectionElement;
     };
+    interface HTMLPfNavTabElementEventMap {
+        "pfNavTabStructure": void;
+    }
+    /**
+     * One link in a `pf-nav-tabs` strip.
+     * With an `href` it renders an anchor, marked `aria-current="page"` when the
+     * group resolves it as the current page. Without one it renders a box, which
+     * is how a framework's router is used: slot your router's own link in (an
+     * `<a routerLink>`, or the anchor a `<Link>` renders). The tab then marks
+     * that anchor `aria-current="page"` itself, and stretches it over the whole
+     * tab, so the tab is one click target and one tab stop either way.
+     * `currentPage`, `variant`, `size` and `fullWidth` are the group's to set. A
+     * consumer asks with `current`; the group resolves every tab with core's
+     * rule and writes the answer to `currentPage`. The two are kept apart for the
+     * reason `pf-nav-item` keeps them apart: a group that wrote its answer back
+     * to `current` would leave the mark behind on a tab the consumer had not
+     * marked.
+     * A disabled tab renders no anchor, because an anchor has no disabled state:
+     * `aria-disabled` alone leaves it focusable and clickable. That covers an
+     * `href` tab; a slotted router link is the consumer's own element, so leave
+     * it out rather than disabling the tab around it.
+     */
+    interface HTMLPfNavTabElement extends Components.PfNavTab, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLPfNavTabElementEventMap>(type: K, listener: (this: HTMLPfNavTabElement, ev: PfNavTabCustomEvent<HTMLPfNavTabElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLPfNavTabElementEventMap>(type: K, listener: (this: HTMLPfNavTabElement, ev: PfNavTabCustomEvent<HTMLPfNavTabElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLPfNavTabElement: {
+        prototype: HTMLPfNavTabElement;
+        new (): HTMLPfNavTabElement;
+    };
+    /**
+     * Section navigation that looks like a tab strip: one `pf-nav-tab` link per
+     * page, with the current page marked.
+     * Use it where each tab is its own page: a landing page's peer views, or a
+     * record's sections, each with its own URL. Where the tabs switch panels on
+     * one page, use `pf-tabs` instead. The two look the same and behave
+     * differently, which is why they are two elements rather than a mode: a
+     * `tablist` takes one tab stop and moves between tabs with the arrow keys,
+     * and announces "tab, 2 of 4, selected"; a navigation is a list of links,
+     * every one a tab stop, announced as "link, current page". A mode would leave
+     * half of either element's API meaning nothing in the other state.
+     * The host renders a `<nav>` landmark named by `label`, so give each one on a
+     * page a different name. The group owns the one thing a tab cannot know,
+     * which of them is the current page: a consumer marks one with `current` and
+     * the group resolves it with core's rule, as the header and sidebar
+     * navigations do, so no strip ever claims two.
+     * There is no event for a change of page. The links navigate; a single-page
+     * app listens for `click` on a `pf-nav-tab` and routes, or slots its router's
+     * own link into the tab.
+     */
+    interface HTMLPfNavTabsElement extends Components.PfNavTabs, HTMLStencilElement {
+    }
+    var HTMLPfNavTabsElement: {
+        prototype: HTMLPfNavTabsElement;
+        new (): HTMLPfNavTabsElement;
+    };
     interface HTMLPfNotificationElementEventMap {
         "pfDismiss": void;
     }
@@ -6778,6 +6973,8 @@ declare global {
         "pf-multi-select": HTMLPfMultiSelectElement;
         "pf-nav-item": HTMLPfNavItemElement;
         "pf-nav-section": HTMLPfNavSectionElement;
+        "pf-nav-tab": HTMLPfNavTabElement;
+        "pf-nav-tabs": HTMLPfNavTabsElement;
         "pf-notification": HTMLPfNotificationElement;
         "pf-number-input": HTMLPfNumberInputElement;
         "pf-option": HTMLPfOptionElement;
@@ -9007,6 +9204,133 @@ declare namespace LocalJSX {
           * Tells the navigation its items have moved.  `slotchange` is not composed, so the navigation never hears this section's own slot change — exactly the reason `pf-tree-item` emits `pfTreeStructure`. Without it an item appended to a section is never given an orientation or a place in the one-current resolution.
          */
         "onPfNavStructure"?: (event: PfNavSectionCustomEvent<void>) => void;
+    }
+    /**
+     * One link in a `pf-nav-tabs` strip.
+     * With an `href` it renders an anchor, marked `aria-current="page"` when the
+     * group resolves it as the current page. Without one it renders a box, which
+     * is how a framework's router is used: slot your router's own link in (an
+     * `<a routerLink>`, or the anchor a `<Link>` renders). The tab then marks
+     * that anchor `aria-current="page"` itself, and stretches it over the whole
+     * tab, so the tab is one click target and one tab stop either way.
+     * `currentPage`, `variant`, `size` and `fullWidth` are the group's to set. A
+     * consumer asks with `current`; the group resolves every tab with core's
+     * rule and writes the answer to `currentPage`. The two are kept apart for the
+     * reason `pf-nav-item` keeps them apart: a group that wrote its answer back
+     * to `current` would leave the mark behind on a tab the consumer had not
+     * marked.
+     * A disabled tab renders no anchor, because an anchor has no disabled state:
+     * `aria-disabled` alone leaves it focusable and clickable. That covers an
+     * `href` tab; a slotted router link is the consumer's own element, so leave
+     * it out rather than disabling the tab around it.
+     */
+    interface PfNavTab {
+        /**
+          * Which side of the label the count badge sits on.
+          * @default 'end'
+         */
+        "badgePlacement"?: PfNavTabPlacement;
+        /**
+          * A count rendered as a badge beside the label. It stays in the link's accessible name, so a screen reader announces it. `0` shows a zero; omitting the prop shows no badge.
+         */
+        "count"?: number;
+        /**
+          * Set it on the tab for the page being shown. The asking half: the group resolves it and writes the answer to `currentPage`, which is what renders `aria-current`.
+          * @default false
+         */
+        "current"?: boolean;
+        /**
+          * Set by the group: the resolved current page. Reflected for the stylesheet.
+          * @default false
+         */
+        "currentPage"?: boolean;
+        /**
+          * Takes the tab out of the navigation without removing it. Renders no anchor.
+          * @default false
+         */
+        "disabled"?: boolean;
+        /**
+          * Set by the group from its own `fullWidth`. Reflected for the stylesheet.
+          * @default false
+         */
+        "fullWidth"?: boolean;
+        /**
+          * Where the tab goes. Reflected; a consumer's stylesheet reads it.
+         */
+        "href"?: string;
+        /**
+          * A decorative icon's name, from the same registry as `pf-icon`.
+         */
+        "icon"?: string;
+        /**
+          * Which side of the label the icon sits on.
+          * @default 'start'
+         */
+        "iconPlacement"?: PfNavTabPlacement;
+        /**
+          * Tells the group the ask changed, so it can resolve again.  The generated bindings set `current` as a property, which makes no attribute change and no `slotchange`, so without this a strip resolves at load and its highlight never follows the router.
+         */
+        "onPfNavTabStructure"?: (event: PfNavTabCustomEvent<void>) => void;
+        /**
+          * Goes on the anchor as-is. Ignored without an `href`.
+         */
+        "rel"?: string;
+        /**
+          * Set by the group from its own `size`. Reflected for the stylesheet.
+          * @default 'md'
+         */
+        "size"?: PfTabsSize;
+        /**
+          * Opens elsewhere, as on a plain anchor. Ignored without an `href`.
+         */
+        "target"?: string;
+        /**
+          * Set by the group from its own `variant`. Reflected for the stylesheet.
+          * @default 'underline'
+         */
+        "variant"?: PfTabsVariant;
+    }
+    /**
+     * Section navigation that looks like a tab strip: one `pf-nav-tab` link per
+     * page, with the current page marked.
+     * Use it where each tab is its own page: a landing page's peer views, or a
+     * record's sections, each with its own URL. Where the tabs switch panels on
+     * one page, use `pf-tabs` instead. The two look the same and behave
+     * differently, which is why they are two elements rather than a mode: a
+     * `tablist` takes one tab stop and moves between tabs with the arrow keys,
+     * and announces "tab, 2 of 4, selected"; a navigation is a list of links,
+     * every one a tab stop, announced as "link, current page". A mode would leave
+     * half of either element's API meaning nothing in the other state.
+     * The host renders a `<nav>` landmark named by `label`, so give each one on a
+     * page a different name. The group owns the one thing a tab cannot know,
+     * which of them is the current page: a consumer marks one with `current` and
+     * the group resolves it with core's rule, as the header and sidebar
+     * navigations do, so no strip ever claims two.
+     * There is no event for a change of page. The links navigate; a single-page
+     * app listens for `click` on a `pf-nav-tab` and routes, or slots its router's
+     * own link into the tab.
+     */
+    interface PfNavTabs {
+        /**
+          * Stretch the tabs to fill the strip. Reflected, and pushed down.
+          * @default false
+         */
+        "fullWidth"?: boolean;
+        /**
+          * The navigation's accessible name. Give each navigation on a page its own, because a reader lists landmarks by name.
+          * @default 'Sections'
+         */
+        "label"?: string;
+        /**
+          * Tab padding and type scale. Reflected, and pushed down onto every tab.
+          * @default 'md'
+         */
+        "size"?: PfTabsSize;
+        /**
+          * Underline or pills, as on `pf-tabs`. Reflected, and pushed down onto every tab.
+          * @default 'underline'
+         */
+        "variant"?: PfTabsVariant;
     }
     /**
      * A notification: an icon, a heading, a body and an optional dismiss button.
@@ -11315,6 +11639,27 @@ declare namespace LocalJSX {
         "disabled": boolean;
         "orientation": 'horizontal' | 'vertical';
     }
+    interface PfNavTabAttributes {
+        "href": string;
+        "target": string;
+        "rel": string;
+        "current": boolean;
+        "currentPage": boolean;
+        "disabled": boolean;
+        "variant": PfTabsVariant;
+        "size": PfTabsSize;
+        "fullWidth": boolean;
+        "icon": string;
+        "iconPlacement": PfNavTabPlacement;
+        "count": number;
+        "badgePlacement": PfNavTabPlacement;
+    }
+    interface PfNavTabsAttributes {
+        "label": string;
+        "variant": PfTabsVariant;
+        "size": PfTabsSize;
+        "fullWidth": boolean;
+    }
     interface PfNotificationAttributes {
         "variant": PfNotificationVariant;
         "heading": string;
@@ -11740,6 +12085,8 @@ declare namespace LocalJSX {
         "pf-multi-select": Omit<PfMultiSelect, keyof PfMultiSelectAttributes> & { [K in keyof PfMultiSelect & keyof PfMultiSelectAttributes]?: PfMultiSelect[K] } & { [K in keyof PfMultiSelect & keyof PfMultiSelectAttributes as `attr:${K}`]?: PfMultiSelectAttributes[K] } & { [K in keyof PfMultiSelect & keyof PfMultiSelectAttributes as `prop:${K}`]?: PfMultiSelect[K] };
         "pf-nav-item": Omit<PfNavItem, keyof PfNavItemAttributes> & { [K in keyof PfNavItem & keyof PfNavItemAttributes]?: PfNavItem[K] } & { [K in keyof PfNavItem & keyof PfNavItemAttributes as `attr:${K}`]?: PfNavItemAttributes[K] } & { [K in keyof PfNavItem & keyof PfNavItemAttributes as `prop:${K}`]?: PfNavItem[K] };
         "pf-nav-section": PfNavSection;
+        "pf-nav-tab": Omit<PfNavTab, keyof PfNavTabAttributes> & { [K in keyof PfNavTab & keyof PfNavTabAttributes]?: PfNavTab[K] } & { [K in keyof PfNavTab & keyof PfNavTabAttributes as `attr:${K}`]?: PfNavTabAttributes[K] } & { [K in keyof PfNavTab & keyof PfNavTabAttributes as `prop:${K}`]?: PfNavTab[K] };
+        "pf-nav-tabs": Omit<PfNavTabs, keyof PfNavTabsAttributes> & { [K in keyof PfNavTabs & keyof PfNavTabsAttributes]?: PfNavTabs[K] } & { [K in keyof PfNavTabs & keyof PfNavTabsAttributes as `attr:${K}`]?: PfNavTabsAttributes[K] } & { [K in keyof PfNavTabs & keyof PfNavTabsAttributes as `prop:${K}`]?: PfNavTabs[K] };
         "pf-notification": Omit<PfNotification, keyof PfNotificationAttributes> & { [K in keyof PfNotification & keyof PfNotificationAttributes]?: PfNotification[K] } & { [K in keyof PfNotification & keyof PfNotificationAttributes as `attr:${K}`]?: PfNotificationAttributes[K] } & { [K in keyof PfNotification & keyof PfNotificationAttributes as `prop:${K}`]?: PfNotification[K] };
         "pf-number-input": Omit<PfNumberInput, keyof PfNumberInputAttributes> & { [K in keyof PfNumberInput & keyof PfNumberInputAttributes]?: PfNumberInput[K] } & { [K in keyof PfNumberInput & keyof PfNumberInputAttributes as `attr:${K}`]?: PfNumberInputAttributes[K] } & { [K in keyof PfNumberInput & keyof PfNumberInputAttributes as `prop:${K}`]?: PfNumberInput[K] };
         "pf-option": Omit<PfOption, keyof PfOptionAttributes> & { [K in keyof PfOption & keyof PfOptionAttributes]?: PfOption[K] } & { [K in keyof PfOption & keyof PfOptionAttributes as `attr:${K}`]?: PfOptionAttributes[K] } & { [K in keyof PfOption & keyof PfOptionAttributes as `prop:${K}`]?: PfOption[K] };
@@ -12465,6 +12812,47 @@ declare module "@stencil/core" {
              * `aria-labelledby` from the host could not point at either of them.
              */
             "pf-nav-section": LocalJSX.IntrinsicElements["pf-nav-section"] & JSXBase.HTMLAttributes<HTMLPfNavSectionElement>;
+            /**
+             * One link in a `pf-nav-tabs` strip.
+             * With an `href` it renders an anchor, marked `aria-current="page"` when the
+             * group resolves it as the current page. Without one it renders a box, which
+             * is how a framework's router is used: slot your router's own link in (an
+             * `<a routerLink>`, or the anchor a `<Link>` renders). The tab then marks
+             * that anchor `aria-current="page"` itself, and stretches it over the whole
+             * tab, so the tab is one click target and one tab stop either way.
+             * `currentPage`, `variant`, `size` and `fullWidth` are the group's to set. A
+             * consumer asks with `current`; the group resolves every tab with core's
+             * rule and writes the answer to `currentPage`. The two are kept apart for the
+             * reason `pf-nav-item` keeps them apart: a group that wrote its answer back
+             * to `current` would leave the mark behind on a tab the consumer had not
+             * marked.
+             * A disabled tab renders no anchor, because an anchor has no disabled state:
+             * `aria-disabled` alone leaves it focusable and clickable. That covers an
+             * `href` tab; a slotted router link is the consumer's own element, so leave
+             * it out rather than disabling the tab around it.
+             */
+            "pf-nav-tab": LocalJSX.IntrinsicElements["pf-nav-tab"] & JSXBase.HTMLAttributes<HTMLPfNavTabElement>;
+            /**
+             * Section navigation that looks like a tab strip: one `pf-nav-tab` link per
+             * page, with the current page marked.
+             * Use it where each tab is its own page: a landing page's peer views, or a
+             * record's sections, each with its own URL. Where the tabs switch panels on
+             * one page, use `pf-tabs` instead. The two look the same and behave
+             * differently, which is why they are two elements rather than a mode: a
+             * `tablist` takes one tab stop and moves between tabs with the arrow keys,
+             * and announces "tab, 2 of 4, selected"; a navigation is a list of links,
+             * every one a tab stop, announced as "link, current page". A mode would leave
+             * half of either element's API meaning nothing in the other state.
+             * The host renders a `<nav>` landmark named by `label`, so give each one on a
+             * page a different name. The group owns the one thing a tab cannot know,
+             * which of them is the current page: a consumer marks one with `current` and
+             * the group resolves it with core's rule, as the header and sidebar
+             * navigations do, so no strip ever claims two.
+             * There is no event for a change of page. The links navigate; a single-page
+             * app listens for `click` on a `pf-nav-tab` and routes, or slots its router's
+             * own link into the tab.
+             */
+            "pf-nav-tabs": LocalJSX.IntrinsicElements["pf-nav-tabs"] & JSXBase.HTMLAttributes<HTMLPfNavTabsElement>;
             /**
              * A notification: an icon, a heading, a body and an optional dismiss button.
              * The role comes from core's `liveRegionRole`, so `warning` and `danger`

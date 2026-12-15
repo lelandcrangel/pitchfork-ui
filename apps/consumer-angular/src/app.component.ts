@@ -53,6 +53,8 @@ import {
   PfMetricCard,
   PfMetricGrid,
   PfNavItem,
+  PfNavTab,
+  PfNavTabs,
   PfLineChart,
   PfModal,
   PfModalBody,
@@ -197,6 +199,8 @@ registerIconGlyphs({
     PfMetricCard,
     PfMetricGrid,
     PfNavItem,
+    PfNavTab,
+    PfNavTabs,
     PfLineChart,
     PfModal,
     PfModalBody,
@@ -750,6 +754,19 @@ registerIconGlyphs({
       </pf-tabs>
       <output data-testid="tabs-value">{{ tab() }}</output>
 
+      <!-- Tabs that are links; see the React consumer for what each tab exercises. -->
+      <pf-nav-tabs label="Record sections" data-testid="nav-tabs">
+        <pf-nav-tab href="#overview" [current]="section() === 'overview'">Overview</pf-nav-tab>
+        <pf-nav-tab href="#grades" [count]="3" [current]="section() === 'grades'"
+          >Grades</pf-nav-tab
+        >
+        <pf-nav-tab [current]="section() === 'notes'"><a href="#notes">Notes</a></pf-nav-tab>
+        <pf-nav-tab href="#archive" disabled>Archive</pf-nav-tab>
+      </pf-nav-tabs>
+      <button type="button" data-testid="nav-tabs-next" (click)="section.set('notes')">
+        Go to notes
+      </button>
+
       <!--
         One group, three self-contained sections; see the React consumer for
         the division of labour. The heading level is pushed down from the
@@ -1292,6 +1309,7 @@ export class AppComponent {
   slideoutOpen = signal(false);
   paletteOpen = signal(false);
   tab = signal('overview');
+  section = signal('grades');
   sections = signal('shipping');
   details = signal(false);
   range = signal('week');

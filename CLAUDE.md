@@ -1,6 +1,6 @@
 # Pitchfork UI — Claude Context
 
-Component library for lelandrangel.com. **112 standard custom elements** backed
+Component library for lelandrangel.com. **114 standard custom elements** backed
 by a Style Dictionary token system, with generated React, Angular and Vue
 bindings, documented with Storybook.
 
@@ -1071,6 +1071,24 @@ Things that differ from the React library, learned by porting the first two:
   its shadow root and carries no host role; a consumer who wants a banner puts
   it inside their own `<header>`. The same reasoning applies to `main` and
   `contentinfo`.
+- **Tabs that are pages are links, and a separate element.** `pf-nav-tabs`
+  looks like `pf-tabs` and shares its `--pf-tabs-*` aliases, but it is a
+  `<nav>` around a list of `pf-nav-tab` links, with `aria-current="page"` on
+  the current one: every link is a tab stop and the arrows do nothing, where a
+  `tablist` takes one tab stop and roves. A mode on `pf-tabs` would have left
+  half of either API meaning nothing. The list is a `div` with `role="list"`,
+  not a `ul`, because the indicator is a sibling of the tabs inside it.
+- **A slotted router link is stretched over its tab with
+  `::slotted(a)::after`.** A tab with no `href` holds the consumer's own
+  anchor (an `<a routerLink>`, or what `<Link>` renders), so the anchor is
+  only as big as its text, and the tab's padding and icon would not be part
+  of the click target. A pseudo-element after `::slotted()` is allowed, and
+  an absolutely positioned overlay on it covers the tab, which is
+  positioned. The tab also writes `aria-current` onto that anchor itself,
+  since the anchor is in the consumer's tree. The smoke hit-tests a point in
+  the padding; scroll the tab into view first, because `elementFromPoint`
+  returns `null` for a point outside the viewport, which reads as "the
+  overlay is missing".
 - **An anchor has no disabled state.** `aria-disabled` on an `<a href>` leaves
   it focusable and clickable, so a disabled `pf-nav-item` renders no anchor at
   all — a plain box with `aria-disabled="true"`, which is also what the React
@@ -1733,7 +1751,7 @@ to it with `<Meta of={PfAlertStories} />` rather than a title of its own. A
 title in both would make two sidebar entries instead of one with two children.
 
 `preview.ts` calls `defineCustomElements()` from `@pitchfork-ui/elements/loader`
-so all 112 are registered, and each page renders one through
+so all 114 are registered, and each page renders one through
 `ElementPreview`. The markup comes from `apps/docs/src/element-examples.ts`,
 keyed by tag — `docs.json` records every prop and slot and has no idea that
 `pf-select` needs `pf-option` children or what a sensible `data` array looks
@@ -1782,7 +1800,7 @@ judgement with no check behind it.
 
 `apps/docs/src/elements/` is in `eslint.config.js`'s ignores as well as
 `.prettierignore` now, for the same reason the generated bindings are — but it
-is still covered by `tsc -b`, which is what proves 112 generated stories
+is still covered by `tsc -b`, which is what proves 114 generated stories
 compile.
 
 Five things this settled, three of them the hard way:
@@ -1858,7 +1876,7 @@ Two things that bit while writing it:
   only because they are in `.prettierignore`.
 - **The generated pages are in `.prettierignore`**, because `--verify`
   compares the generator's own output. Formatting them afterwards would make
-  every build report 112 stale pages.
+  every build report 114 stale pages.
 - **Storybook's MDX runs remark with no GFM extension**, so a pipe table is a
   paragraph of pipe characters until `remark-gfm` is in addon-docs'
   `mdxCompileOptions`. These pages are almost entirely tables, so the whole
@@ -1984,7 +2002,7 @@ A pattern with wiring shows its `setup` source in the "Show code" panel through
 running it. That depends on `main.ts` setting `minify: false`, which it already
 does for other reasons.
 
-`check:examples` validates all seven against `elements.json` as well as the 112
+`check:examples` validates all seven against `elements.json` as well as the 114
 examples — each puts a dozen elements together, so a wrong attribute has a
 dozen places to hide. Probed with `variant="hero"` on a `pf-button`.
 
@@ -2011,7 +2029,7 @@ Keeping the two lists identical is deliberate: a control that models in one
 framework and not the other is a difference no test would report.
 
 **A binding is only tree-shakable while importing an element does nothing.**
-The Angular and Vue bindings each import all 112 element modules from one
+The Angular and Vue bindings each import all 114 element modules from one
 file. Every proxy is droppable — Vue's are `/*@__PURE__*/`, and the Angular
 CLI's optimizer wraps the decorated classes itself — but each element module
 used to register itself on import (`auto-define-custom-elements`), and a
@@ -2076,10 +2094,10 @@ instead of auditing every app in the workspace as production.
 
 ### Smoke-testing them
 
-`scripts/smoke-consumer.mjs` renders all 112 elements and asserts their
+`scripts/smoke-consumer.mjs` renders all 114 elements and asserts their
 computed styles; `consumer-react` and `consumer-angular` both run it.
 `scripts/smoke-vue.mjs` is deliberately a different script rather than
-`smoke-consumer.mjs --label vue`: rendering all 112 a third time would prove
+`smoke-consumer.mjs --label vue`: rendering all 114 a third time would prove
 nothing new about the _bindings_, which is what the package is. It renders ten
 elements and checks the three things only a Vue binding can get wrong:
 

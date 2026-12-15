@@ -1,0 +1,121 @@
+/*
+ * The host is the list item and the box the group measures for the
+ * indicator; the link inside it fills it and carries the padding, so the
+ * whole tab is the click target. The look follows `pf-tab`, from the same
+ * `--pf-tabs-*` aliases.
+ */
+:host {
+  display: inline-flex;
+  min-width: 0;
+  position: relative;
+  /* Above the shared indicator, which is a sibling inside the strip. */
+  z-index: 1;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+:host([full-width]) {
+  flex: 1;
+}
+
+/* The indicator draws the underline; the transparent border holds the space. */
+:host([variant='underline']) {
+  border-bottom: var(--pf-tabs-underline-width) solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab {
+  align-items: center;
+  border-radius: 0;
+  color: var(--pf-tabs-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 1;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  gap: var(--space-2);
+  min-width: 0;
+  position: relative;
+  text-decoration: none;
+  transition: color var(--pf-transition-medium);
+  white-space: nowrap;
+}
+
+:host([full-width]) .tab {
+  justify-content: center;
+}
+
+:host([size='sm']) .tab {
+  padding: var(--space-2) var(--space-3);
+}
+
+:host([size='md']) .tab {
+  padding: var(--pf-tabs-tab-padding-y-md) var(--pf-tabs-tab-padding-x-md);
+}
+
+:host([variant='pills']) .tab {
+  border-radius: var(--radius-sm);
+}
+
+:host(:hover:not([disabled])) .tab,
+:host([current-page]) .tab {
+  color: var(--pf-tabs-text);
+}
+
+.tab:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--pf-tabs-text) 32%, transparent);
+  outline-offset: 2px;
+}
+
+:host([disabled]) .tab {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/*
+ * A router's own link, slotted in. It takes the tab's colour and stretches an
+ * overlay across the whole tab, so the padding and the icon are part of the
+ * click target, and draws the focus ring on that overlay, around the tab
+ * rather than around the text. `::slotted()` can be followed by `::after`,
+ * which is what makes this possible without touching the consumer's markup.
+ */
+::slotted(a) {
+  color: inherit;
+  outline: none;
+  text-decoration: none;
+}
+
+::slotted(a)::after {
+  border-radius: inherit;
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+::slotted(a:focus-visible)::after {
+  outline: 2px solid color-mix(in srgb, var(--pf-tabs-text) 32%, transparent);
+  outline-offset: 2px;
+}
+
+/* Decorative, and inherits the tab's colour. */
+.icon {
+  flex-shrink: 0;
+  font-size: 1em;
+}
+
+/* Smaller than a default badge, and colour-neutral so it reads in both states. */
+.count {
+  flex-shrink: 0;
+  font-size: var(--font-size-xs);
+  min-height: 18px;
+  padding: 0 var(--space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+}
