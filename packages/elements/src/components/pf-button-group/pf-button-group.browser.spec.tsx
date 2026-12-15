@@ -340,6 +340,85 @@ test('an aria-label on the host names the group when there is no label', async (
   ]);
 });
 
+const groupNamed = async (name: string, description = '') => {
+  const deadline = Date.now() + 3000;
+  let nodes = await axNodesWithRole('group');
+  while (JSON.stringify(nodes) !== JSON.stringify([{ role: 'group', name, description }])) {
+    if (Date.now() > deadline) break;
+    await frame();
+    nodes = await axNodesWithRole('group');
+  }
+  expect(nodes).toEqual([{ role: 'group', name, description }]);
+};
+
+/*
+ * The host used to be the group, so its own aria-label named it live. The
+ * name is a copy now, and a copy has to follow the attribute: added, changed
+ * and removed after load, and while the element was out of the document.
+ */
+test('the group follows an aria-label changed on the host after load', async () => {
+  const el = await mount(FIXTURE());
+  await groupNamed('');
+
+  el.setAttribute('aria-label', 'View');
+  await groupNamed('View');
+  el.setAttribute('aria-label', 'Layout');
+  await groupNamed('Layout');
+  el.removeAttribute('aria-label');
+  await groupNamed('');
+
+  el.remove();
+  el.setAttribute('aria-label', 'Range');
+  document.body.append(el);
+  await groupNamed('Range');
+  el.setAttribute('aria-label', 'Period');
+  await groupNamed('Period');
+});
+
+/*
+ * A consumer's aria-labelledby and aria-describedby on the host point at their
+ * own elements, which an IDREF from the shadow row could never reach. An
+ * element reference can point out of a shadow root, so the row is given the
+ * elements, and the external description joins the field's own.
+ */
+test('aria-labelledby and aria-describedby on the host reach the group', async () => {
+  document.body.innerHTML = `
+    <span id="plan-name">Plan</span>
+    <span id="plan-note">Changes apply next month.</span>
+    <pf-button-group aria-labelledby="plan-name" aria-describedby="plan-note"
+      required description="Billed on the first.">
+      <pf-button-group-item value="monthly">Monthly</pf-button-group-item>
+    </pf-button-group>`;
+  await customElements.whenDefined('pf-button-group');
+  await frame();
+  await frame();
+  const el = document.querySelector('pf-button-group') as Group;
+
+  await groupNamed('Plan', 'Required Billed on the first. Changes apply next month.');
+
+  document.getElementById('plan-name')!.textContent = 'Billing plan';
+  await groupNamed('Billing plan', 'Required Billed on the first. Changes apply next month.');
+
+  el.removeAttribute('aria-describedby');
+  await groupNamed('Billing plan', 'Required Billed on the first.');
+  el.removeAttribute('aria-labelledby');
+  await groupNamed('', 'Required Billed on the first.');
+});
+
+/* A visible label is the name, whatever the host points at. */
+test('a label wins over aria-labelledby on the host', async () => {
+  document.body.innerHTML = `
+    <span id="other">Other</span>
+    <pf-button-group label="Billing cycle" aria-labelledby="other">
+      <pf-button-group-item value="monthly">Monthly</pf-button-group-item>
+    </pf-button-group>`;
+  await customElements.whenDefined('pf-button-group');
+  await frame();
+  await frame();
+
+  await groupNamed('Billing cycle');
+});
+
 test('draws no label, description or error it was not given', async () => {
   const el = await mount(FIXTURE());
 

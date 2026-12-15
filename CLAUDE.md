@@ -1457,6 +1457,14 @@ exceeded` pointing into the mock DOM's selector engine, which reads as a
   Chromium's tree reports "Required Billed on the first." for it, measured.
   The group's buttons are in each item's shadow root, so it has its own
   fieldset test instead of a place in that spec's `CONTROLS` loop.
+  Moving the role off the host also cut off the host's own `aria-label`,
+  `aria-labelledby` and `aria-describedby`. `src/host-references.ts` hands
+  them to the row, and watches them for changes and on reconnect. The rule
+  it follows: use an IDREF wherever one works, and an element reference only
+  for a list that reaches the consumer's nodes outside the root. Playwright's
+  `getByRole` and Testing Library follow IDREFs and not element references.
+  So naming the row's own label by element made the field nameless to every
+  locator, while Chromium's tree still read it correctly.
 - **Every form control sets a validation anchor.** A form-associated host is
   not focusable unless its shadow root delegates focus. So `requestSubmit()` on
   a form holding an invalid control refused the submit and then did nothing:

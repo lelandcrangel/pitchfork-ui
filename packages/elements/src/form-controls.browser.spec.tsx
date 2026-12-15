@@ -274,6 +274,68 @@ test("re-anchoring keeps pf-input's own type-mismatch message", async () => {
   expect(message).not.toBe('This field is required.');
 });
 
+/*
+ * `anchorValidity` skips a control that will not validate (disabled, or
+ * read-only). Re-anchoring one is pointless, since a refused submit never
+ * focuses it. It was also reported to throw, from a barred control whose
+ * `validationMessage` reads empty. Chromium returns the stored message there,
+ * as the spec's ElementInternals getter does, so these two pass with or
+ * without the guard in this project. They pin what matters on either side:
+ * nothing is logged and the starting value survives, and a control enabled
+ * after mounting still re-anchors once its next render lands.
+ */
+const quietly = async (run: () => Promise<void>) => {
+  const errors: unknown[] = [];
+  const original = console.error;
+  console.error = (...args: unknown[]) => errors.push(args);
+  try {
+    await run();
+  } finally {
+    console.error = original;
+  }
+  return errors;
+};
+
+test.each([
+  ['disabled', 'pf-textarea', 'textarea'],
+  ['readonly', 'pf-textarea', 'textarea'],
+  ['disabled', 'pf-input', 'input'],
+  ['readonly', 'pf-input', 'input'],
+])('a %s, invalid %s keeps its starting value', async (state, tag, inner) => {
+  const errors = await quietly(() =>
+    mount(
+      `<form><${tag} name="f" label="F" ${state} error="Too short." value="Start"></${tag}></form>`,
+    ),
+  );
+  const control = document.querySelector(tag)!.shadowRoot!.querySelector(inner) as
+    HTMLInputElement | HTMLTextAreaElement;
+  expect(errors).toEqual([]);
+  expect(control.value).toBe('Start');
+});
+
+test.each(ANCHORS)('%s mounted disabled re-anchors once enabled', async (tag, extra, path) => {
+  const children = extra.startsWith('<') ? extra : '';
+  const attrs = extra.startsWith('<') ? 'required' : extra || 'required';
+  await mount(
+    `<button id="before">before</button><form><fieldset disabled><${tag} name="f" label="F" legend="F" ${attrs}>${children}</${tag}></fieldset></form>`,
+  );
+  document.querySelector('fieldset')!.disabled = false;
+  await until(() => !document.querySelector(tag)!.matches(':disabled'), 'enabling');
+  for (let i = 0; i < 3; i += 1) await new Promise((resolve) => requestAnimationFrame(resolve));
+  (document.getElementById('before') as HTMLButtonElement).focus();
+  const form = document.querySelector('form')!;
+  let submitted = false;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitted = true;
+  });
+  form.requestSubmit();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+
+  expect(submitted).toBe(false);
+  expect(deep()).toBe(path);
+});
+
 test.each(['pf-button', 'pf-utility-button'])(
   '%s type="submit" submits the form around it, and type="reset" resets it',
   async (tag) => {

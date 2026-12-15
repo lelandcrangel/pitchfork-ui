@@ -34,7 +34,9 @@ The `group` role is on the outlined row inside the shadow root, not on the
 host, because the label, description and error live in that shadow root and
 an IDREF from the light-DOM host into it resolves to nothing. From the row
 all three references are same-root. Without a `label`, an `aria-label` on
-the host is copied onto the row.
+the host is copied onto the row, and an `aria-labelledby` on the host names
+it by element reference. An `aria-describedby` on the host joins the row's
+own description and error. All three follow the attribute when it changes.
 
 ## Example
 
