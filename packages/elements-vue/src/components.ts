@@ -67,6 +67,8 @@ import { defineCustomElement as definePfModalHeader } from '@pitchfork-ui/elemen
 import { defineCustomElement as definePfMultiSelect } from '@pitchfork-ui/elements/components/pf-multi-select.js';
 import { defineCustomElement as definePfNavItem } from '@pitchfork-ui/elements/components/pf-nav-item.js';
 import { defineCustomElement as definePfNavSection } from '@pitchfork-ui/elements/components/pf-nav-section.js';
+import { defineCustomElement as definePfNavTab } from '@pitchfork-ui/elements/components/pf-nav-tab.js';
+import { defineCustomElement as definePfNavTabs } from '@pitchfork-ui/elements/components/pf-nav-tabs.js';
 import { defineCustomElement as definePfNotification } from '@pitchfork-ui/elements/components/pf-notification.js';
 import { defineCustomElement as definePfNumberInput } from '@pitchfork-ui/elements/components/pf-number-input.js';
 import { defineCustomElement as definePfOption } from '@pitchfork-ui/elements/components/pf-option.js';
@@ -752,6 +754,34 @@ export const PfNavSection: StencilVueComponent<JSX.PfNavSection> = /*@__PURE__*/
   'pfNavStructure'
 ], [
   'pfNavStructure'
+]);
+
+
+export const PfNavTab: StencilVueComponent<JSX.PfNavTab> = /*@__PURE__*/ defineContainer<JSX.PfNavTab>('pf-nav-tab', definePfNavTab, [
+  'href',
+  'target',
+  'rel',
+  'current',
+  'currentPage',
+  'disabled',
+  'variant',
+  'size',
+  'fullWidth',
+  'icon',
+  'iconPlacement',
+  'count',
+  'badgePlacement',
+  'pfNavTabStructure'
+], [
+  'pfNavTabStructure'
+]);
+
+
+export const PfNavTabs: StencilVueComponent<JSX.PfNavTabs> = /*@__PURE__*/ defineContainer<JSX.PfNavTabs>('pf-nav-tabs', definePfNavTabs, [
+  'label',
+  'variant',
+  'size',
+  'fullWidth'
 ]);
 
 

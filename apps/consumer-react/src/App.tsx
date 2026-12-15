@@ -54,6 +54,8 @@ import {
   PfLineChart,
   PfModal,
   PfNavItem,
+  PfNavTab,
+  PfNavTabs,
   PfModalBody,
   PfModalFooter,
   PfModalHeader,
@@ -148,6 +150,7 @@ export function App() {
   const [slideoutOpen, setSlideoutOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [tab, setTab] = useState('overview');
+  const [section, setSection] = useState('grades');
   const [sections, setSections] = useState('shipping');
   const [details, setDetails] = useState(false);
   const [range, setRange] = useState('week');
@@ -835,6 +838,31 @@ export function App() {
         </PfTabPanel>
       </PfTabs>
       <output data-testid="tabs-value">{tab}</output>
+
+      {/*
+        Tabs that are links, for pages rather than panels. `current` is set
+        from state through the binding, which writes the property and leaves
+        no attribute: the case the element has to hear about by event. The
+        third tab slots a router-style link of its own, and the button moves
+        the current page the way a router would.
+      */}
+      <PfNavTabs label="Record sections" data-testid="nav-tabs">
+        <PfNavTab href="#overview" current={section === 'overview'}>
+          Overview
+        </PfNavTab>
+        <PfNavTab href="#grades" count={3} current={section === 'grades'}>
+          Grades
+        </PfNavTab>
+        <PfNavTab current={section === 'notes'}>
+          <a href="#notes">Notes</a>
+        </PfNavTab>
+        <PfNavTab href="#archive" disabled>
+          Archive
+        </PfNavTab>
+      </PfNavTabs>
+      <button type="button" data-testid="nav-tabs-next" onClick={() => setSection('notes')}>
+        Go to notes
+      </button>
 
       {/*
         Each section is self-contained — it owns its header, its panel and the

@@ -121,6 +121,8 @@ const EXPECTED = [
   'pf-tag-input',
   'pf-tabs',
   'pf-tab',
+  'pf-nav-tabs',
+  'pf-nav-tab',
   'pf-tab-panel',
   'pf-accordion',
   'pf-accordion-item',
@@ -2394,6 +2396,165 @@ try {
       }
       if (state.echo !== 'issues') {
         problems.push(`pf-tabs reported "${state.echo}" to the host framework, expected "issues"`);
+      }
+    }
+  }
+
+  /*
+   * pf-nav-tabs: tabs that are links. What only a real stylesheet shows:
+   *
+   * - the indicator painted under the current tab, from the same aliases as
+   *   pf-tabs, and following it when the host framework moves `current`
+   *   through the binding (a property, which leaves no attribute);
+   * - the current tab's text in a different colour from a plain one, and
+   *   neither left at black, which is what an unresolved var() computes to;
+   * - no UA underline on the links;
+   * - a slotted router link stretched over the whole tab: a point in the
+   *   tab's padding, outside the link's text, still hits the link. Without
+   *   the `::slotted(a)::after` overlay it hits the tab's own box.
+   */
+  {
+    const state = await page
+      .evaluate(async () => {
+        const strip = document.querySelector('pf-nav-tabs');
+        if (!strip) return { error: 'the consumer app has no pf-nav-tabs' };
+        const list = strip.shadowRoot.querySelector('[part="list"]');
+        const indicator = strip.shadowRoot.querySelector('[part="indicator"]');
+        const tabs = Array.from(strip.querySelectorAll('pf-nav-tab'));
+        const [overview, grades, notes, archive] = tabs;
+        const box = (tab) => tab.shadowRoot.querySelector('[part="tab"]');
+        const settle = async () => {
+          for (let i = 0; i < 4; i += 1) {
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+          }
+          await Promise.all(indicator.getAnimations().map((animation) => animation.finished));
+        };
+
+        await settle();
+        const routerLink = notes.querySelector('a');
+        // elementFromPoint only sees the viewport, and this strip is below the fold.
+        notes.scrollIntoView({ block: 'center' });
+        await settle();
+        const notesRect = notes.getBoundingClientRect();
+        const labelRect = routerLink.getBoundingClientRect();
+        // Inside the tab, left of the link's own text: the padding.
+        const paddingPoint = [notesRect.left + 2, notesRect.top + notesRect.height / 2];
+        const hit = document.elementFromPoint(...paddingPoint);
+
+        const read = {
+          indicatorBackground: getComputedStyle(indicator).backgroundColor,
+          stripBorder: getComputedStyle(list).borderBottomColor,
+          stripBorderWidth: getComputedStyle(list).borderBottomWidth,
+          indicatorLeft: indicator.getBoundingClientRect().left,
+          indicatorWidth: indicator.getBoundingClientRect().width,
+          currentLeft: grades.getBoundingClientRect().left,
+          currentWidth: grades.getBoundingClientRect().width,
+          currentMarked: box(grades).getAttribute('aria-current'),
+          currentColor: getComputedStyle(box(grades)).color,
+          plainColor: getComputedStyle(box(overview)).color,
+          linkDecoration: getComputedStyle(box(overview)).textDecorationLine,
+          routerDecoration: getComputedStyle(routerLink).textDecorationLine,
+          paddingIsOutsideLabel: paddingPoint[0] < labelRect.left,
+          paddingHit: hit === routerLink ? 'the link' : (hit?.tagName.toLowerCase() ?? 'nothing'),
+          disabledOpacity: getComputedStyle(box(archive)).opacity,
+          disabledTag: box(archive).tagName.toLowerCase(),
+        };
+
+        document.querySelector('[data-testid="nav-tabs-next"]').click();
+        const deadline = Date.now() + 3000;
+        while (routerLink.getAttribute('aria-current') !== 'page') {
+          if (Date.now() > deadline) return { ...read, error: 'the router link was never marked' };
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+        await settle();
+        return {
+          ...read,
+          movedIndicatorLeft: indicator.getBoundingClientRect().left,
+          movedCurrentLeft: notes.getBoundingClientRect().left,
+          movedIndicatorWidth: indicator.getBoundingClientRect().width,
+          movedCurrentWidth: notes.getBoundingClientRect().width,
+          oldStillMarked: box(grades).hasAttribute('aria-current'),
+        };
+      })
+      .catch((error) => ({ error: String(error) }));
+
+    if (state.error) {
+      problems.push(`pf-nav-tabs: ${state.error}`);
+    } else {
+      if (isTransparent(state.indicatorBackground)) {
+        problems.push(
+          'the pf-nav-tabs indicator has no background — a --pf-tabs-* alias is missing',
+        );
+      }
+      if (state.stripBorderWidth === '0px' || isTransparent(state.stripBorder)) {
+        problems.push('the pf-nav-tabs underline strip draws no rule');
+      }
+      for (const [label, left, width, tabLeft, tabWidth, tab] of [
+        [
+          'at rest',
+          state.indicatorLeft,
+          state.indicatorWidth,
+          state.currentLeft,
+          state.currentWidth,
+          'Grades',
+        ],
+        [
+          'after the framework moved it',
+          state.movedIndicatorLeft,
+          state.movedIndicatorWidth,
+          state.movedCurrentLeft,
+          state.movedCurrentWidth,
+          'Notes',
+        ],
+      ]) {
+        if (Math.abs(left - tabLeft) > 1 || Math.abs(width - tabWidth) > 1) {
+          problems.push(
+            `the pf-nav-tabs indicator ${label} is at ${left} (${width}px wide) ` +
+              `while the ${tab} tab is at ${tabLeft} (${tabWidth}px)`,
+          );
+        }
+      }
+      if (state.currentMarked !== 'page') {
+        problems.push('the current pf-nav-tab link is not marked aria-current="page"');
+      }
+      if (state.oldStillMarked) {
+        problems.push('the previous pf-nav-tab kept aria-current after the framework moved it');
+      }
+      if (state.currentColor === state.plainColor) {
+        problems.push(
+          `the current pf-nav-tab is the same colour as a plain one (${state.plainColor})`,
+        );
+      }
+      for (const [label, colour] of [
+        ['current', state.currentColor],
+        ['plain', state.plainColor],
+      ]) {
+        if (colour === 'rgb(0, 0, 0)') {
+          problems.push(`a ${label} pf-nav-tab is black — its --pf-tabs-* colour did not resolve`);
+        }
+      }
+      if (state.linkDecoration !== 'none' || state.routerDecoration !== 'none') {
+        problems.push(
+          `pf-nav-tab links are underlined (${state.linkDecoration}, slotted ${state.routerDecoration})`,
+        );
+      }
+      if (!state.paddingIsOutsideLabel) {
+        problems.push(
+          'the router-link probe point is not in the tab padding; the check is vacuous',
+        );
+      } else if (state.paddingHit !== 'the link') {
+        problems.push(
+          `a click in a routed pf-nav-tab's padding lands on ${state.paddingHit}, not on the ` +
+            'slotted link — the link is not stretched over the tab',
+        );
+      }
+      if (state.disabledTag !== 'span') {
+        problems.push(
+          `a disabled pf-nav-tab renders a ${state.disabledTag}, which stays clickable`,
+        );
+      }
+      if (state.disabledOpacity === '1') {
+        problems.push('a disabled pf-nav-tab looks the same as an enabled one');
       }
     }
   }

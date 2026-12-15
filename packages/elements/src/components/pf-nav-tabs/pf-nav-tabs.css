@@ -1,0 +1,87 @@
+/*
+ * The strip is `pf-tabs`' strip, read from the same `--pf-tabs-*` aliases, so
+ * a page that uses both shows one tab style. What differs is underneath:
+ * a navigation landmark and a list of links instead of a tablist.
+ */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.nav {
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  /*
+   * Scrolls sideways rather than wrapping or overflowing the page, as
+   * `pf-tabs` does. `overflow-y` is pinned because `overflow-x: auto` would
+   * otherwise make it compute to `auto` too, and a horizontal scrollbar would
+   * then trigger a phantom vertical one.
+   */
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  position: relative;
+  scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+:host([full-width]) .list {
+  width: 100%;
+}
+
+:host([variant='underline']) .list {
+  border-bottom: 1px solid var(--pf-tabs-border);
+  gap: var(--space-1);
+}
+
+:host([variant='pills']) .list {
+  background: var(--pf-tabs-bg-subtle);
+  border-radius: var(--radius-md);
+  gap: var(--space-1);
+  padding: var(--space-1);
+}
+
+/* Placed from measurements in `placeIndicator`; only the look is here. */
+.indicator {
+  pointer-events: none;
+  position: absolute;
+  transition:
+    left var(--pf-transition-medium),
+    width var(--pf-transition-medium),
+    top var(--pf-transition-medium),
+    height var(--pf-transition-medium);
+}
+
+.indicator[hidden] {
+  display: none;
+}
+
+:host([variant='underline']) .indicator {
+  background: var(--pf-tabs-text);
+  border-radius: var(--radius-full);
+  bottom: 0;
+  height: var(--pf-tabs-underline-width);
+}
+
+:host([variant='pills']) .indicator {
+  background: var(--pf-tabs-bg);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--pf-tabs-elevation-tab-active-shadow, var(--pf-elevation-tab-active-shadow));
+  z-index: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator {
+    transition: none;
+  }
+}

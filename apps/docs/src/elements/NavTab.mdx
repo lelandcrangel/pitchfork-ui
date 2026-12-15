@@ -1,0 +1,100 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { ElementPreview } from '../ElementPreview';
+import { elementExamples } from '../element-examples';
+import * as NavTabStories from './NavTab.stories';
+
+<Meta of={NavTabStories} />
+
+{/*
+  Generated from packages/elements/dist/docs.json by
+  scripts/build-elements-docs.mjs. Edit the component's doc comments, not
+  this file — CI fails if the two disagree. The example comes from
+  apps/docs/src/element-examples.ts; edit it there.
+*/}
+
+# `<pf-nav-tab>`
+
+
+One link in a `pf-nav-tabs` strip.
+
+With an `href` it renders an anchor, marked `aria-current="page"` when the
+group resolves it as the current page. Without one it renders a box, which
+is how a framework's router is used: slot your router's own link in (an
+`<a routerLink>`, or the anchor a `<Link>` renders). The tab then marks
+that anchor `aria-current="page"` itself, and stretches it over the whole
+tab, so the tab is one click target and one tab stop either way.
+
+`currentPage`, `variant`, `size` and `fullWidth` are the group's to set. A
+consumer asks with `current`; the group resolves every tab with core's
+rule and writes the answer to `currentPage`. The two are kept apart for the
+reason `pf-nav-item` keeps them apart: a group that wrote its answer back
+to `current` would leave the mark behind on a tab the consumer had not
+marked.
+
+A disabled tab renders no anchor, because an anchor has no disabled state:
+`aria-disabled` alone leaves it focusable and clickable. That covers an
+`href` tab; a slotted router link is the consumer's own element, so leave
+it out rather than disabling the tab around it.
+
+## Example
+
+<ElementPreview example={elementExamples['pf-nav-tab']} />
+
+## Properties
+
+| Property | Attribute | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `badgePlacement` | `badge-placement` | `"end" \| "start"` | `'end'` | Which side of the label the count badge sits on. |
+| `count` | `count` | `number \| undefined` | — | A count rendered as a badge beside the label. It stays in the link's accessible name, so a screen reader announces it. `0` shows a zero; omitting the prop shows no badge. |
+| `current` | `current` | `boolean` | `false` | Set it on the tab for the page being shown. The asking half: the group resolves it and writes the answer to `currentPage`, which is what renders `aria-current`. |
+| `currentPage` | `current-page` | `boolean` | `false` | Set by the group: the resolved current page. Reflected for the stylesheet. |
+| `disabled` | `disabled` | `boolean` | `false` | Takes the tab out of the navigation without removing it. Renders no anchor. |
+| `fullWidth` | `full-width` | `boolean` | `false` | Set by the group from its own `fullWidth`. Reflected for the stylesheet. |
+| `href` | `href` | `string \| undefined` | — | Where the tab goes. Reflected; a consumer's stylesheet reads it. |
+| `icon` | `icon` | `string \| undefined` | — | A decorative icon's name, from the same registry as `pf-icon`. |
+| `iconPlacement` | `icon-placement` | `"end" \| "start"` | `'start'` | Which side of the label the icon sits on. |
+| `rel` | `rel` | `string \| undefined` | — | Goes on the anchor as-is. Ignored without an `href`. |
+| `size` | `size` | `"md" \| "sm"` | `'md'` | Set by the group from its own `size`. Reflected for the stylesheet. |
+| `target` | `target` | `string \| undefined` | — | Opens elsewhere, as on a plain anchor. Ignored without an `href`. |
+| `variant` | `variant` | `"pills" \| "underline"` | `'underline'` | Set by the group from its own `variant`. Reflected for the stylesheet. |
+
+## Events
+
+| Event | Detail | Bubbles | Description |
+| --- | --- | --- | --- |
+| `pfNavTabStructure` | `void` | Yes | Tells the group the ask changed, so it can resolve again. The generated bindings set `current` as a property, which makes no attribute change and no `slotchange`, so without this a strip resolves at load and its highlight never follows the router. |
+
+## Slots
+
+| Slot | Description |
+| --- | --- |
+| _(default)_ | the tab's label, or your router's link holding it. |
+
+## Shadow parts
+
+| Part | Description |
+| --- | --- |
+| `count` | the count badge, when `count` is set. |
+| `icon` | the decorative icon, when `icon` is set. |
+| `label` | the label's box. |
+| `tab` | the link, or the box standing in for one. |
+
+## Usage
+
+```html
+<!-- Plain HTML, after `import '@pitchfork-ui/elements/loader'` -->
+<pf-nav-tab></pf-nav-tab>
+```
+
+```tsx
+// React, through the generated bindings
+import { NavTab } from '@pitchfork-ui/elements-react';
+
+<NavTab />;
+```
+
+```html
+<!-- Angular, through the generated standalone components -->
+<pf-nav-tab></pf-nav-tab>
+```
+

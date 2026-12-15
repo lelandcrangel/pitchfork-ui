@@ -2,7 +2,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server for
 [Pitchfork UI](https://lelandrangel.com/pitchfork-ui/). It gives a coding agent
-the real API of the library's 112 custom elements — attributes, events, slots,
+the real API of the library's 114 custom elements — attributes, events, slots,
 `::part()`s, design tokens and house conventions — and checks the markup it
 writes, so generated code uses the design system instead of guessing at it.
 
