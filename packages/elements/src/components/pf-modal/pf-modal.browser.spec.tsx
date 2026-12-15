@@ -431,3 +431,98 @@ test('a label names the dialog over the heading', async () => {
     { role: 'dialog', name: 'Rename', description: 'Links stop working.' },
   ]);
 });
+
+/*
+ * A named slot can hold several children, and the header draws them all, so
+ * the dialog has to be named and described by all of them, in order.
+ */
+test('a heading and a description split across several slotted children use all of them', async () => {
+  const el = await mount(
+    HEADED(
+      '',
+      `<pf-modal-header>
+        <span slot="heading">Rename the</span>
+        <span slot="heading">project</span>
+        <span slot="description">Links stop working.</span>
+        <span slot="description">Bookmarks too.</span>
+      </pf-modal-header>`,
+    ),
+  );
+  await openAndSettle(el);
+
+  expect(await axNodesWithRole('dialog')).toEqual([
+    {
+      role: 'dialog',
+      name: 'Rename the project',
+      description: 'Links stop working. Bookmarks too.',
+    },
+  ]);
+});
+
+/*
+ * Neither prop reflects, so the attribute a header was loaded with stays put
+ * after a framework clears the property. The property is the answer once the
+ * header has upgraded.
+ */
+test('clearing an attribute-given heading or description through its property clears it from the dialog', async () => {
+  const el = await mount(
+    HEADED(
+      '',
+      '<pf-modal-header heading="Rename the project" description="Old"></pf-modal-header>',
+    ),
+  );
+  await openAndSettle(el);
+  const header = el.querySelector('pf-modal-header') as HTMLElement & {
+    heading?: string;
+    description?: string;
+  };
+
+  header.description = undefined;
+  await settleTree();
+
+  expect(await axNodesWithRole('dialog')).toEqual([
+    { role: 'dialog', name: 'Rename the project', description: '' },
+  ]);
+});
+
+/*
+ * An alert whose header description is an attribute copies its body's text,
+ * and an edit inside the body fires no `slotchange` and no header event.
+ */
+test('an alert dialog follows an edit to its body while the description is copied', async () => {
+  const el = await mount(
+    HEADED(
+      'alert',
+      '<pf-modal-header heading="Delete the workspace" description="This cannot be undone."></pf-modal-header>',
+    ),
+  );
+  await openAndSettle(el);
+
+  el.querySelector('pf-modal-body')!.textContent = 'Its three projects go with it.';
+  await settleTree();
+
+  expect(await axNodesWithRole('alertdialog')).toEqual([
+    {
+      role: 'alertdialog',
+      name: 'Delete the workspace',
+      description: 'This cannot be undone. Its three projects go with it.',
+    },
+  ]);
+});
+
+test('removing an attribute-given header while open takes its copies off the dialog', async () => {
+  const el = await mount(
+    HEADED(
+      '',
+      '<pf-modal-header heading="Rename the project" description="Links stop working."></pf-modal-header>',
+    ),
+  );
+  await openAndSettle(el);
+
+  el.querySelector('pf-modal-header')!.remove();
+  await settleTree();
+
+  expect(await axNodesWithRole('dialog')).toEqual([{ role: 'dialog', name: '', description: '' }]);
+  expect(dialog(el).hasAttribute('aria-label')).toBe(false);
+  expect(dialog(el).hasAttribute('aria-description')).toBe(false);
+});

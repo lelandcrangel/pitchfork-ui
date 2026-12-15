@@ -654,7 +654,16 @@ Things that differ from the React library, learned by porting the first two:
   description copies its body's text too, rather than referencing the body
   and losing the description. The header announces a change with a bubbling
   `pfModalHeaderChange`, because a property set by a framework makes no
-  attribute change, and its `slotchange` is not composed.
+  attribute change, and its `slotchange` is not composed. A copy has three
+  more ways to go stale, each found in review and each with a browser test
+  now: a named slot holding two children (reference all of them, in order,
+  not the first); a cleared property (neither prop reflects, so the
+  attribute it loaded with is still there: read the property once the
+  header has upgraded); and an edit inside the body or a removed header,
+  which no `slotchange` or header event reports. The modal watches its own
+  light DOM with a `MutationObserver` and renders again when a copy would
+  change, and its own `slotchange` renders rather than only re-pointing the
+  references.
 - **Grouping slotted children has to be structural.** One `<slot>` renders
   every assigned child in source order, and a shadow root cannot wrap a subset
   of them in a box, so a `group` _name_ on each item — which is what the React
