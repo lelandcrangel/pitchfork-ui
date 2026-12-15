@@ -64,22 +64,41 @@ body {
   gap: 10px;
 }
 
-/* App-level Tabs — fills remaining height, zero gap, panel fills */
+/*
+ * App-level tabs: fill the height under the toolbar, so each view's two
+ * columns scroll on their own instead of the page.
+ *
+ * The strip and the panel box are in pf-tabs' shadow root, so they are
+ * reached through ::part(). These rules used to name the React `Tabs`
+ * classes (.pf-tabs__list, .pf-tabs__panel), which matched nothing once the
+ * app moved to the elements: the panel grew to its content, the tabs box
+ * clipped it, and neither column could scroll.
+ *
+ * Every box on the way down needs `min-height: 0`. A grid or flex item will
+ * not shrink below its content otherwise, and `1fr` alone grows the row to
+ * fit the panel.
+ */
 .app .app-tabs {
   flex: 1;
+  min-height: 0;
   overflow: hidden;
   gap: 0;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
-.app .app-tabs .pf-tabs__list {
+/* The underline variant already draws the rule under the strip. */
+.app .app-tabs::part(list) {
   padding: 0 20px;
-  border-bottom: 1px solid var(--color-semantic-border-default);
 }
 
-.app .app-tabs .pf-tabs__panel {
+.app .app-tabs::part(panels) {
+  display: grid;
+  min-height: 0;
+}
+
+.app .app-tabs > pf-tab-panel {
+  min-height: 0;
   overflow: hidden;
-  height: 100%;
 }
 
 /* Shared split layout for all views */
