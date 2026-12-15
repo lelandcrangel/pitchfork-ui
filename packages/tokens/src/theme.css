@@ -40,8 +40,8 @@
   --pf-control-padding-x-md: var(--space-3);
   --pf-control-padding-x-lg: var(--space-5);
   --pf-control-radius: var(--radius-md);
-  --pf-control-border: var(--color-semantic-border-default);
-  --pf-control-border-hover: var(--color-semantic-border-strong);
+  --pf-control-border: var(--color-semantic-border-control);
+  --pf-control-border-hover: var(--color-semantic-border-control-hover);
   --pf-control-border-focus: var(
     --color-semantic-border-focus,
     var(--color-semantic-action-primary)
@@ -432,6 +432,7 @@
   --pf-rte-bg: var(--color-semantic-background-default);
   --pf-rte-bg-subtle: var(--color-semantic-background-subtle);
   --pf-rte-border: var(--color-semantic-border-default);
+  --pf-rte-box-border: var(--pf-control-border);
   --pf-rte-text: var(--color-semantic-text-default);
   --pf-rte-text-muted: var(--color-semantic-text-muted);
   --pf-rte-focus-border: var(--color-semantic-action-primary);
@@ -500,8 +501,8 @@
   /* DatePicker aliases */
   --pf-datepicker-bg: var(--color-semantic-background-default);
   --pf-datepicker-bg-subtle: var(--color-semantic-background-subtle);
-  --pf-datepicker-border: var(--color-semantic-border-default);
-  --pf-datepicker-border-strong: var(--color-semantic-border-strong);
+  --pf-datepicker-border: var(--pf-control-border);
+  --pf-datepicker-border-strong: var(--pf-control-border-hover);
   --pf-datepicker-text: var(--color-semantic-text-default);
   --pf-datepicker-text-muted: var(--color-semantic-text-muted);
   --pf-datepicker-focus-border: var(--color-semantic-action-primary);
@@ -557,7 +558,7 @@
 
   /* Checkbox aliases */
   --pf-checkbox-bg: var(--color-semantic-background-default);
-  --pf-checkbox-border: var(--color-semantic-border-default);
+  --pf-checkbox-border: var(--pf-control-border);
   --pf-checkbox-checked-bg: var(--color-semantic-action-primary);
   --pf-checkbox-check-color: var(--color-semantic-action-primary-text);
   --pf-checkbox-label-text: var(--color-semantic-text-default);
@@ -612,7 +613,7 @@
 
   /* Textarea aliases */
   --pf-textarea-bg: var(--color-semantic-background-default);
-  --pf-textarea-border: var(--color-semantic-border-default);
+  --pf-textarea-border: var(--pf-control-border);
   --pf-textarea-text: var(--color-semantic-text-default);
   --pf-textarea-text-muted: var(--color-semantic-text-muted);
   --pf-textarea-focus-border: var(--color-semantic-action-primary);
@@ -692,7 +693,9 @@
   --pf-avatar-status-offline: var(--color-semantic-text-muted);
 
   /* Switch aliases */
-  --pf-switch-track-bg: var(--color-gray-300);
+  /* The off track is the control's only boundary, so it takes the control
+     border's colour: gray-300 was 1.48:1 on white. */
+  --pf-switch-track-bg: var(--color-semantic-border-control);
   --pf-switch-thumb-bg: var(--color-base-white);
   --pf-switch-track-checked-bg: var(--color-semantic-action-primary);
   --pf-switch-label-text: var(--color-semantic-text-default);
@@ -760,7 +763,7 @@
   /* MultiSelect aliases */
   --pf-multiselect-bg: var(--color-semantic-background-default);
   --pf-multiselect-bg-subtle: var(--color-semantic-background-subtle);
-  --pf-multiselect-border: var(--color-semantic-text-muted);
+  --pf-multiselect-border: var(--pf-control-border);
   --pf-multiselect-text: var(--color-semantic-text-default);
   --pf-multiselect-text-muted: var(--color-semantic-text-muted);
   --pf-multiselect-focus-border: var(--color-semantic-action-primary);
@@ -882,10 +885,6 @@
      complete: white on success-700 = 5.4:1; current: success-900 on success-300 = 6.4:1 */
   --pf-progress-steps-complete-text: var(--color-base-white);
   --pf-progress-steps-current-text: var(--color-success-900);
-
-  /* Switch — an off track stayed gray-300, 12.02:1 on gray-900, so off read as the
-     more prominent state. gray-500 is 3.75:1, and 4.76:1 under the white thumb. */
-  --pf-switch-track-bg: var(--color-gray-500);
 
   /* TreeView — border-default (gray-700) is 1.73:1 against gray-900, fails WCAG non-text contrast.
      border-strong (gray-500) gives 3.75:1. */
