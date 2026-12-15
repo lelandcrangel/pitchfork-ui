@@ -84,6 +84,12 @@ const DOCS_ANCHOR = {
 // but one element's own example can still be broken on its own page.
 const DOCS_SAMPLE = 5;
 
+// A page whose example slots text into an element, checked on every run
+// whatever the sample lands on. Its example slots seven spans, at three sizes
+// the element sets through `::slotted()` and its slot boxes — before the fix
+// below, Storybook drew all seven at its own 16px.
+const SLOTTED_ANCHOR = 'components-timeline--docs';
+
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -438,6 +444,7 @@ async function run(args, served) {
       docsSample.add(id);
     }
     docsSample.add(DOCS_ANCHOR.storyId);
+    docsSample.add(SLOTTED_ANCHOR);
 
     for (const id of docsSample) {
       const page = await browser.newPage({ viewport: { width: 1024, height: 900 } });
@@ -529,6 +536,114 @@ async function run(args, served) {
               `An example that sets \`open\` on a showModal() element covers the whole ` +
               `page — show it closed, with a trigger.`,
           );
+        }
+
+        // Slotted text in a preview has to be drawn as the element draws it.
+        //
+        // Storybook's docs CSS pins font, size and margins on every `span`,
+        // `p`, `div`, `a`, `li` and heading in the page, through
+        // `:where(span:not(.sb-anchor, .sb-unstyled, .sb-unstyled span))` and
+        // the same for each tag, and a rule from the document beats a
+        // `::slotted()` rule in a shadow root whatever its specificity. So a
+        // `<span slot="description">` was drawn at Storybook's 16px instead of
+        // the element's 14px — 53 slotted nodes on 25 of the 112 pages,
+        // measured — and the stage itself was in Storybook's Nunito Sans
+        // rather than the `--font-family-sans` a consumer's body has.
+        //
+        // The reference is not the slot. Many elements size slotted content
+        // with `::slotted()`, so a span legitimately differs from its slot's
+        // own size, and comparing the two flagged 16 nodes on a correct build.
+        // The reference is the same markup rendered again outside the docs
+        // container, where none of Storybook's rules reach and the page's
+        // `body` styles apply — which is what a consumer's page gives it.
+        // Each slotted node is compared with its twin there. Probed against
+        // the build from before the fix, where it fails.
+        if (docs.hosts > 0 && docs.unhydrated.length === 0) {
+          const leaked = await page.evaluate(async () => {
+            const stage = document.querySelector('.sbdocs-content [style*="border"] > div');
+            if (!stage) return { compared: 0, out: [] };
+            const twin = document.createElement('div');
+            twin.style.cssText = stage.style.cssText;
+            // Out of sight, at the stage's width, so a layout that wraps
+            // differently cannot change what is being compared.
+            twin.style.position = 'absolute';
+            twin.style.left = '-10000px';
+            twin.style.top = '0';
+            twin.style.width = `${stage.getBoundingClientRect().width}px`;
+            twin.innerHTML = stage.innerHTML;
+            document.body.append(twin);
+            try {
+              const deadline = Date.now() + 10000;
+              while (Date.now() < deadline) {
+                const hosts = [...twin.querySelectorAll('*')].filter((n) =>
+                  n.tagName.startsWith('PF-'),
+                );
+                if (hosts.every((h) => h.classList.contains('hydrated'))) break;
+                await new Promise((resolve) => requestAnimationFrame(resolve));
+              }
+              // A frame for the twins' first render to land after hydration.
+              await new Promise((resolve) => requestAnimationFrame(resolve));
+              const props = [
+                'fontFamily',
+                'fontSize',
+                'lineHeight',
+                'marginTop',
+                'marginRight',
+                'marginBottom',
+                'marginLeft',
+              ];
+              const shown = [...stage.querySelectorAll('*')];
+              const reference = [...twin.querySelectorAll('*')];
+              const out = [];
+              let compared = 0;
+              shown.forEach((node, i) => {
+                // Light-DOM content an element renders through one of its
+                // slots, and not an element of ours, which styles its own box.
+                if (!node.assignedSlot || node.tagName.includes('-')) return;
+                const other = reference[i];
+                if (!other || other.tagName !== node.tagName) return;
+                compared += 1;
+                const a = getComputedStyle(node);
+                const b = getComputedStyle(other);
+                const diff = props.filter((p) => a[p] !== b[p]);
+                if (diff.length === 0) return;
+                const name = `<${node.tagName.toLowerCase()}${node.slot ? ` slot="${node.slot}"` : ''}>`;
+                out.push(
+                  `${name} ` +
+                    diff
+                      .map((p) =>
+                        p === 'fontFamily'
+                          ? `font-family ${a[p].split(',')[0]} not ${b[p].split(',')[0]}`
+                          : `${p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)} ${a[p]} not ${b[p]}`,
+                      )
+                      .join(', '),
+                );
+              });
+              return { compared, out };
+            } finally {
+              twin.remove();
+            }
+          });
+
+          if (leaked.out.length > 0) {
+            problems.push(
+              `${id}: ${leaked.out.length} slotted node(s) in the preview are styled by Storybook's ` +
+                `docs CSS rather than by the element — ${leaked.out.slice(0, 3).join('; ')}` +
+                `${leaked.out.length > 3 ? '; …' : ''}. The ElementPreview stage needs ` +
+                `\`sb-unstyled\` and the body's font.`,
+            );
+          } else if (id === SLOTTED_ANCHOR && leaked.compared === 0) {
+            // A check over nothing passes; the anchor exists to have something.
+            problems.push(
+              `${id}: the example slots no text into its elements any more, so the ` +
+                `slotted-typography check compared nothing. Pick another SLOTTED_ANCHOR.`,
+            );
+          } else if (id === SLOTTED_ANCHOR) {
+            console.log(
+              `  ${SLOTTED_ANCHOR}: ${leaked.compared} slotted node(s) drawn as the element ` +
+                `draws them outside the docs CSS`,
+            );
+          }
         }
 
         // Only the anchor is checked for tables: pf-menu-separator has no

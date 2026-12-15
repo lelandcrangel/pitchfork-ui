@@ -1852,6 +1852,34 @@ The lesson is bigger than this page: **a `::part()` override sizes the part,
 and the part is not always what the text is in.** Whenever a slot is filled
 from MDX, measure the slotted node.
 
+**The same rules reached every example preview, not only MDX.** Storybook
+styles `span`, `p`, `div`, `a`, `li`, `ul`, `ol`, `dl`, `pre`, the headings and
+more anywhere in a docs page, each through
+`:where(span:not(.sb-anchor, .sb-unstyled, .sb-unstyled span))`, and a rule
+from the document beats a `::slotted()` rule in a shadow root whatever its
+specificity. `ElementPreview` writes the example into a plain `div` inside the
+page, so every `<span slot="…">` an example slotted was drawn at Storybook's
+16px: 53 slotted nodes on 25 of the 112 reference pages, measured by toggling
+the opt-out on each stage — timeline timestamps at 16px where the element
+draws 12, every section header's eyebrow the same size as its description.
+And the stage, being a `div`, was in Storybook's Nunito Sans, where a
+consumer's body and the element's own Interactive story have
+`--font-family-sans`. The stage carries `sb-unstyled` now — the class
+Storybook's own Canvas and Story blocks use, which the rules exclude along
+with everything inside it — and names the body's font, size and colour.
+
+Two things about measuring it. A slotted node is not meant to match its slot:
+elements size slotted content with `::slotted()`, so that comparison flags 16
+nodes on a correct build. The reference `smoke-storybook.mjs` uses is the same
+markup rendered again outside the docs container, where Storybook's rules do
+not reach. And the patterns needed nothing: they render as stories, where the
+docs CSS is not loaded, and a story inside a docs page sits in a block that is
+already `sb-unstyled`. The fix changes the five unslotted paragraphs and spans
+in three examples (`pf-link`, `pf-content-divider`, `pf-visually-hidden`) from
+Storybook's 14px grey prose to body text, which is what that markup gives a
+consumer; the page's own prose around the previews is unchanged, 1,096 nodes
+compared across eight pages.
+
 `scripts/smoke-storybook.mjs` asserts the hero against the page's own `<h2>`
 rather than against a pixel count, because the ratio is what a reader
 perceives and it separates the two states cleanly — 1.28x without the

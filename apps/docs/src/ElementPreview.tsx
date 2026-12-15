@@ -59,7 +59,31 @@ const frame: CSSProperties = {
   background: 'var(--color-semantic-background-default)',
 };
 
+/*
+ * The stage is where a consumer's page begins, so it is styled as their
+ * `body` is by `theme.css` and nothing else.
+ *
+ * Storybook's docs CSS pins font, size, line height and margins on every
+ * `span`, `p`, `div`, `a`, `li` and heading in the page, through
+ * `:where(span:not(.sb-anchor, .sb-unstyled, .sb-unstyled span))` and the same
+ * for each tag. A rule from the document beats a `::slotted()` rule inside an
+ * element's shadow root whatever its specificity, and a declared value beats
+ * inheritance through the flat tree — so a `<span slot="description">` was
+ * drawn at Storybook's 16px rather than the 14px its slot box gives it, on 25
+ * of the 112 reference pages and 53 slotted nodes, measured. Storybook's own
+ * Canvas and Story blocks escape this the same way, with `sb-unstyled`, which
+ * the rules exclude along with everything inside it.
+ *
+ * That leaves the stage inheriting Storybook's docs font, Nunito Sans, where a
+ * consumer's page and this element's own Interactive story both have
+ * `--font-family-sans`. So the stage names the body's font, colour and size
+ * itself, and the preview shows what the markup underneath it produces.
+ */
 const stage: CSSProperties = {
+  color: 'var(--color-semantic-text-default)',
+  fontFamily: 'var(--font-family-sans)',
+  fontSize: 'var(--font-size-md)',
+  lineHeight: 'normal',
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',
@@ -93,7 +117,7 @@ export function ElementPreview({ example }: { example: ElementExample }) {
 
   return (
     <div style={frame}>
-      <div ref={stageRef} style={stage} />
+      <div ref={stageRef} className="sb-unstyled" style={stage} />
       <pre style={source}>{example.html}</pre>
     </div>
   );
