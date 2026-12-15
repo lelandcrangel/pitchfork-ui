@@ -72,9 +72,9 @@ describe('pf-icon', () => {
 
   it('draws it once the consumer registers it', async () => {
     registerIconGlyphs({
-      'paper-plane': { icon: [512, 512, [], 'f1d8', 'M0 0h1v1H0z'] },
+      envelope: { icon: [512, 512, [], 'f0e0', 'M0 0h1v1H0z'] },
     });
-    const { root } = await render(`<pf-icon name="paper-plane"></pf-icon>`);
+    const { root } = await render(`<pf-icon name="envelope"></pf-icon>`);
 
     expect(svg(root)?.querySelector('path')?.getAttribute('d')).toBe('M0 0h1v1H0z');
   });

@@ -17,9 +17,11 @@ import {
 const glyphs: Record<string, CustomGlyph> = CUSTOM_GLYPHS;
 
 describe('custom glyphs', () => {
-  it('carries the fourteen glyphs Font Awesome regular does not', () => {
+  it('carries the nineteen glyphs Font Awesome regular does not', () => {
     expect(getCustomGlyphNames()).toEqual([
       'arrow-up-right-from-square',
+      'bars',
+      'check',
       'chevron-down',
       'chevron-left',
       'chevron-right',
@@ -29,16 +31,19 @@ describe('custom glyphs', () => {
       'ellipsis',
       'file-arrow-down',
       'file-arrow-up',
+      'lock',
       'magnifying-glass',
       'minus',
       'plus',
       'triangle-exclamation',
+      'users',
+      'xmark',
     ]);
   });
 
   it('resolves a name, and nothing for one it does not have', () => {
     expect(resolveCustomGlyph('chevron-down')?.shapes).toHaveLength(1);
-    expect(resolveCustomGlyph('paper-plane')).toBeUndefined();
+    expect(resolveCustomGlyph('envelope')).toBeUndefined();
   });
 
   /*
@@ -90,7 +95,7 @@ describe('custom glyphs', () => {
 
   it('lists the Font Awesome names both layers bundle', () => {
     expect([...BUNDLED_FA_ICON_NAMES]).toEqual([...BUNDLED_FA_ICON_NAMES].slice().sort());
-    expect(BUNDLED_FA_ICON_NAMES).toHaveLength(17);
+    expect(BUNDLED_FA_ICON_NAMES).toHaveLength(20);
     // A custom glyph and a bundled FA name must not claim the same name, or
     // which one draws depends on each layer's lookup order.
     for (const name of BUNDLED_FA_ICON_NAMES) {

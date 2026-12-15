@@ -653,7 +653,7 @@ function main() {
    * `IconName` widens to `string`, because `registerIcons()` can add names at
    * runtime, so nothing in the type tells a consumer -- or the MCP server's
    * `validate_usage` -- which names resolve out of the box. Without this list
-   * an unregistered name like `paper-plane` looks perfectly valid and silently
+   * an unregistered name like `envelope` looks perfectly valid and silently
    * renders nothing.
    *
    * Canonical names alone are not enough to check against: `Icon` also accepts

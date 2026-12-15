@@ -273,13 +273,13 @@ Breakpoints are defined in `packages/tokens/src/theme.css` and resolved at build
 
 Icons come from `@fortawesome/free-regular-svg-icons` only (the free **regular** set). Solid and brand sets are not installed.
 
-**`Icon` resolves an explicit registry, not the whole regular set.** Each icon is an individual import in `bundledRegularIcons` inside `Icon.tsx`, which is what keeps a consumer's bundle to the icons actually in use. A name outside the registry renders `null` and warns once on the console — `paper-plane` and `comments` are real FA regular icons and neither of them works out of the box.
+**`Icon` resolves an explicit registry, not the whole regular set.** Each icon is an individual import in `bundledRegularIcons` inside `Icon.tsx`, which is what keeps a consumer's bundle to the icons actually in use. A name outside the registry renders `null` and warns once on the console — `envelope` and `comments` are real FA regular icons and neither of them works out of the box.
 
 The built-in glyphs (chevrons, `triangle-exclamation`) live in core's
 `CUSTOM_GLYPHS` and are the **last** thing a name resolves to, not the first.
 Add new ones there when a needed icon isn't in the regular FA set.
 
-**The fourteen custom glyphs are data in core, not markup in either layer.**
+**The nineteen custom glyphs are data in core, not markup in either layer.**
 `packages/core/src/custom-glyphs.ts` holds each one as a viewBox, a stroke
 width and a list of `polyline`/`path`/`circle` shapes; `Icon` maps them to
 React's camelCase presentation attributes and `pf-icon` to the hyphenated
@@ -315,10 +315,10 @@ immediately rather than silently producing metadata with no custom icons in it.
 To add one this library doesn't bundle, register it once at startup from the peer dependency the consumer already installs:
 
 ```tsx
-import { faPaperPlane } from '@fortawesome/free-regular-svg-icons';
+import { faEnvelope } from '@fortawesome/free-regular-svg-icons';
 import { registerIcons } from '@pitchfork-ui/react';
 
-registerIcons({ 'paper-plane': faPaperPlane });
+registerIcons({ envelope: faEnvelope });
 ```
 
 `IconName` is the union of registered names widened with `string`, so editors complete the bundled names while a runtime registration is still accepted. Adding an icon the library's own components need goes in `bundledRegularIcons`, not in consumer code.
@@ -2060,7 +2060,7 @@ Two measurements worth keeping:
   13,438 now.
 - **`validate_usage` never checked an icon name in element markup.**
   `<pf-icon name="paper-plane">` — a real Font Awesome regular icon this
-  library does not bundle — validated as "No problems found" and renders
+  library did not bundle then — validated as "No problems found" and rendered
   nothing. `isIconProp` knew only `iconName` anywhere and `name` on `Icon`;
   `validateElements` had no icon check at all. The element rule is derived
   rather than listed: `name` on `pf-icon`, `icon` on any element.

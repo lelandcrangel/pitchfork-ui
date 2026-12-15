@@ -141,8 +141,8 @@ test('validate_usage still catches a bad enum on an element', async () => {
 });
 
 test('validate_usage still checks icon names', async () => {
-  const out = await call('validate_usage', { code: '<pf-icon name="paper-plane"></pf-icon>' });
-  assert.match(out, /paper-plane/);
+  const out = await call('validate_usage', { code: '<pf-icon name="envelope"></pf-icon>' });
+  assert.match(out, /envelope/);
 });
 
 /*
