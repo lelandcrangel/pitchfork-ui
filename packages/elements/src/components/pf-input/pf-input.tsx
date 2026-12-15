@@ -1,5 +1,10 @@
 import { composeDescribedBy } from '@pitchfork-ui/core';
-import { applyControlValidity, typeMismatchMessage } from '../../form-validity';
+import {
+  anchorValidity,
+  applyControlValidity,
+  setValidityWithAnchor,
+  typeMismatchMessage,
+} from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
 import {
   AttachInternals,
@@ -120,7 +125,13 @@ export class PfInput {
     // (A `readonly` host needs nothing here: the platform bars a read-only
     // form-associated element from constraint validation by itself.)
     this.internals.setFormValue(this.value ?? '');
-    applyControlValidity(this.internals, Boolean(this.value), this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      Boolean(this.value),
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
     if (this.error || !this.value) return;
 
     // The inner input sits in the shadow root and its own constraints reach no
@@ -129,7 +140,14 @@ export class PfInput {
     // where the rendered input still holds the previous one until the next
     // render.
     const mismatch = typeMismatchMessage(this.type, this.value);
-    if (mismatch) this.internals.setValidity({ typeMismatch: true }, mismatch);
+    if (mismatch) {
+      setValidityWithAnchor(
+        this.internals,
+        { typeMismatch: true },
+        mismatch,
+        this.validationAnchor,
+      );
+    }
   }
 
   /**
@@ -221,6 +239,15 @@ export class PfInput {
     event.preventDefault();
     form.requestSubmit();
   };
+
+  /** What the browser focuses, and points its message at, on a refused submit. */
+  private get validationAnchor() {
+    return this.el.shadowRoot?.querySelector<HTMLElement>('#input') ?? null;
+  }
+
+  componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
+  }
 
   render() {
     // IDs are scoped to this shadow root, so they can be literal -- the useId()

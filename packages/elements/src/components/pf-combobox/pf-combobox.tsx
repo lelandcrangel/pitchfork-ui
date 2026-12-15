@@ -9,7 +9,7 @@ import {
   type ListNavigationAction,
 } from '@pitchfork-ui/core';
 
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
 import { placePopover } from '../../place-popover';
 import {
@@ -128,6 +128,7 @@ export class PfCombobox {
   }
 
   componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
     this.syncActiveDescendant();
   }
 
@@ -140,7 +141,13 @@ export class PfCombobox {
   @Watch('required')
   syncFormState() {
     this.internals.setFormValue(this.value || null);
-    applyControlValidity(this.internals, Boolean(this.value), this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      Boolean(this.value),
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
   }
 
   /** A value set from outside puts its label in the field and marks the option. */
@@ -459,6 +466,11 @@ export class PfCombobox {
 
     // Escape is the browser's: `popover="auto"` closes, and `onToggle` reverts.
   };
+
+  /** What the browser focuses, and points its message at, on a refused submit. */
+  private get validationAnchor() {
+    return this.el.shadowRoot?.querySelector<HTMLElement>('#input') ?? null;
+  }
 
   render() {
     const describedBy = composeDescribedBy(

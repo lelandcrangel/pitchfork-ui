@@ -20,7 +20,7 @@ import {
 } from '@stencil/core';
 
 import { controlAriaLabel } from '../../control-label';
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity, groupAnchor } from '../../form-validity';
 
 /**
  * A row of joined toggle buttons: pick one, or several. With a `label` it is a
@@ -149,7 +149,13 @@ export class PfButtonGroup {
       this.internals.setFormValue(chosen[0]);
     }
 
-    applyControlValidity(this.internals, chosen.length > 0, this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      chosen.length > 0,
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
   }
 
   /** Re-reads the children, for a consumer who changed one through a property. */
@@ -222,6 +228,31 @@ export class PfButtonGroup {
        */
       node.groupDisabled = this.controlDisabled;
     }
+
+    // The children changed without this element rendering, so the anchor
+    // has to follow here as well as after a render.
+    anchorValidity(this.internals, this.validationAnchor);
+  }
+
+  /**
+   * What the browser focuses, and points its message at, on a refused
+   * submit: the pressed button, or the first enabled one. The host itself
+   * cannot take focus, and without an anchor the submit was refused in
+   * silence.
+   */
+  private get validationAnchor() {
+    const chosen = this.chosen;
+    return groupAnchor(
+      this.items,
+      (item) => chosen.includes(this.itemValue(item)),
+      (item) =>
+        this.controlDisabled || Boolean((item as HTMLElement & { disabled?: boolean }).disabled),
+      (item) => item.shadowRoot?.querySelector<HTMLElement>('button'),
+    );
+  }
+
+  componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
   }
 
   /**

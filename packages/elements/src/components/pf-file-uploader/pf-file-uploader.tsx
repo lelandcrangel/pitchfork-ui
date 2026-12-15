@@ -19,7 +19,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity } from '../../form-validity';
 
 /**
  * A form-associated file picker with a dropzone.
@@ -156,6 +156,7 @@ export class PfFileUploader {
       held.length > 0,
       this.required,
       this.error ?? this.rejection,
+      this.validationAnchor,
     );
   }
 
@@ -267,6 +268,15 @@ export class PfFileUploader {
     this.dragDepth = 0;
     this.addFiles(event.dataTransfer?.files ?? null);
   };
+
+  /** What the browser focuses, and points its message at, on a refused submit. */
+  private get validationAnchor() {
+    return this.el.shadowRoot?.querySelector<HTMLElement>('#dropzone') ?? null;
+  }
+
+  componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
+  }
 
   render() {
     const held = this.files ?? [];

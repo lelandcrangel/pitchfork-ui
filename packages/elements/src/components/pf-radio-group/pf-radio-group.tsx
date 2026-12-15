@@ -14,7 +14,7 @@ import {
   State,
 } from '@stencil/core';
 
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity, groupAnchor } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
 
 export type PfRadioGroupOrientation = 'vertical' | 'horizontal';
@@ -96,7 +96,13 @@ export class PfRadioGroup {
      * native radios with none checked is.
      */
     this.internals.setFormValue(this.value || null);
-    applyControlValidity(this.internals, Boolean(this.value), this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      Boolean(this.value),
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
   }
 
   /** A form-associated custom element does not inherit this. */
@@ -179,6 +185,28 @@ export class PfRadioGroup {
     for (const radio of radios) {
       if (this.isDisabled(radio)) radio.tabIndex = -1;
     }
+
+    // The children changed without this element rendering, so the anchor
+    // has to follow here as well as after a render.
+    anchorValidity(this.internals, this.validationAnchor);
+  }
+
+  /**
+   * What the browser focuses, and points its message at, on a refused
+   * submit: the checked choice, or the first enabled one -- where Tab would
+   * land. The host itself cannot take focus.
+   */
+  private get validationAnchor() {
+    return groupAnchor(
+      this.radios,
+      (radio) => (radio as HTMLElement & { value: string }).value === this.value,
+      (radio) => this.isDisabled(radio),
+      (radio) => radio.shadowRoot?.querySelector<HTMLElement>('input'),
+    );
+  }
+
+  componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
   }
 
   @Listen('pfRadioSelect')

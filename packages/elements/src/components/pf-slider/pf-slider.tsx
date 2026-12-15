@@ -18,7 +18,7 @@ import {
   State,
 } from '@stencil/core';
 
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
 
 /**
@@ -101,7 +101,7 @@ export class PfSlider {
      * can — so `required` would never fail and the element does not offer it.
      * Only an explicit error can make this control invalid.
      */
-    applyControlValidity(this.internals, true, false, this.error);
+    applyControlValidity(this.internals, true, false, this.error, this.validationAnchor);
   }
 
   /** A form-associated custom element does not inherit this. */
@@ -166,6 +166,15 @@ export class PfSlider {
   private onChange = () => {
     this.pfChange.emit({ value: this.current });
   };
+
+  /** What the browser focuses, and points its message at, on a refused submit. */
+  private get validationAnchor() {
+    return this.el.shadowRoot?.querySelector<HTMLElement>('#input') ?? null;
+  }
+
+  componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
+  }
 
   render() {
     const { min, max, step } = this.range;

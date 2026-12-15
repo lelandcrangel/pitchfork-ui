@@ -12,7 +12,7 @@ import {
   type ListNavigationAction,
 } from '@pitchfork-ui/core';
 
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
 import { placePopover } from '../../place-popover';
 import {
@@ -120,6 +120,7 @@ export class PfMultiSelect {
   }
 
   componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
     this.syncActiveDescendant();
   }
 
@@ -151,7 +152,13 @@ export class PfMultiSelect {
       this.internals.setFormValue(data);
     }
 
-    applyControlValidity(this.internals, values.length > 0, this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      values.length > 0,
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
   }
 
   /** The value changed, so the children's `selected` and the chips follow. */
@@ -389,6 +396,11 @@ export class PfMultiSelect {
       if (!this.open) this.open = true;
       else if (this.activeOption) this.toggle(this.activeOption);
     }
+  }
+
+  /** What the browser focuses, and points its message at, on a refused submit. */
+  private get validationAnchor() {
+    return this.el.shadowRoot?.querySelector<HTMLElement>('#trigger') ?? null;
   }
 
   render() {

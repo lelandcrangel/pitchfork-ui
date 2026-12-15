@@ -33,15 +33,87 @@ export function resolveControlValidity(
   return { flags: {}, message: '' };
 }
 
-/** Applies `resolveControlValidity` to an element's internals. */
+/**
+ * Applies `resolveControlValidity` to an element's internals.
+ *
+ * `anchor` is the element the browser focuses, and points its message at,
+ * when a form refuses to submit. A form-associated host is not focusable
+ * unless its shadow root delegates focus, so without one an invalid control
+ * blocked the submission and said nothing: focus stayed where it was and no
+ * message appeared -- measured on twelve of the eighteen controls here.
+ */
 export function applyControlValidity(
   internals: ElementInternals,
   hasValue: boolean,
   required: boolean,
   error: string | undefined,
+  anchor?: HTMLElement | null,
 ): void {
   const { flags, message } = resolveControlValidity(hasValue, required, error);
-  internals.setValidity(flags, message);
+  setValidityWithAnchor(internals, flags, message, anchor);
+}
+
+/**
+ * `setValidity`, passing the anchor only when it can be one: it must be in
+ * the document, or the platform throws. Before the first render it does not
+ * exist yet, which is why `anchorValidity` runs again after each render.
+ */
+export function setValidityWithAnchor(
+  internals: ElementInternals,
+  flags: ValidityStateFlags,
+  message: string,
+  anchor?: HTMLElement | null,
+): void {
+  if (anchor?.isConnected) internals.setValidity(flags, message, anchor);
+  else internals.setValidity(flags, message);
+}
+
+const VALIDITY_FLAGS = [
+  'badInput',
+  'customError',
+  'patternMismatch',
+  'rangeOverflow',
+  'rangeUnderflow',
+  'stepMismatch',
+  'tooLong',
+  'tooShort',
+  'typeMismatch',
+  'valueMissing',
+] as const;
+
+/**
+ * Re-applies the validity already set, with `anchor` added. Called after each
+ * render, and by a group after it re-syncs its children, because the anchor
+ * is a rendered node: it does not exist when validity is first set in
+ * `componentWillLoad`, and a re-render may replace it.
+ *
+ * It copies the flags back rather than recomputing them, so a rule a control
+ * applies on its own -- `pf-input`'s type mismatch -- keeps its message.
+ */
+export function anchorValidity(internals: ElementInternals, anchor?: HTMLElement | null): void {
+  const validity = internals.validity;
+  if (!validity || validity.valid || !anchor?.isConnected) return;
+
+  const flags: ValidityStateFlags = {};
+  for (const key of VALIDITY_FLAGS) if (validity[key]) flags[key] = true;
+  internals.setValidity(flags, internals.validationMessage, anchor);
+}
+
+/**
+ * The anchor for a group whose choices are its children: the chosen one if
+ * it can take focus, otherwise the first that can. `inner` finds the focusable
+ * node inside a child, which may be in that child's own shadow root -- still a
+ * shadow-including descendant of the group, which is what the platform asks.
+ */
+export function groupAnchor<T extends HTMLElement>(
+  children: T[],
+  isChosen: (child: T) => boolean,
+  isDisabled: (child: T) => boolean,
+  inner: (child: T) => HTMLElement | null | undefined,
+): HTMLElement | null {
+  const enabled = children.filter((child) => !isDisabled(child));
+  const pick = enabled.find(isChosen) ?? enabled[0];
+  return (pick && inner(pick)) ?? null;
 }
 
 /**

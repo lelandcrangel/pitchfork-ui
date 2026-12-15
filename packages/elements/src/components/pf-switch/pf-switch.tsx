@@ -12,7 +12,7 @@ import {
   State,
 } from '@stencil/core';
 
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
 
 /**
@@ -91,7 +91,13 @@ export class PfSwitch {
      * on, and it is what a native checkbox does.
      */
     this.internals.setFormValue(this.checked ? this.value : null);
-    applyControlValidity(this.internals, this.checked, this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      this.checked,
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
   }
 
   /** A form-associated custom element does not inherit this. */
@@ -140,6 +146,15 @@ export class PfSwitch {
     this.checked = (event.target as HTMLInputElement).checked;
     this.pfChange.emit({ checked: this.checked, value: this.value });
   };
+
+  /** What the browser focuses, and points its message at, on a refused submit. */
+  private get validationAnchor() {
+    return this.el.shadowRoot?.querySelector<HTMLElement>('#input') ?? null;
+  }
+
+  componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
+  }
 
   render() {
     return (

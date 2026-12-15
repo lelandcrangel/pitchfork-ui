@@ -8,7 +8,7 @@ import {
   splitPastedTags,
 } from '@pitchfork-ui/core';
 
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
 import type { PfTagVariant } from '../pf-tag/pf-tag';
 import {
@@ -127,7 +127,13 @@ export class PfTagInput {
       this.internals.setFormValue(data);
     }
 
-    applyControlValidity(this.internals, tags.length > 0, this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      tags.length > 0,
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
   }
 
   @Method()
@@ -249,6 +255,15 @@ export class PfTagInput {
     const field = this.input;
     if (field) field.value = '';
   };
+
+  /** What the browser focuses, and points its message at, on a refused submit. */
+  private get validationAnchor() {
+    return this.el.shadowRoot?.querySelector<HTMLElement>('#input') ?? null;
+  }
+
+  componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
+  }
 
   render() {
     const describedBy = composeDescribedBy(

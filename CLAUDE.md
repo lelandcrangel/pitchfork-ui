@@ -1432,6 +1432,19 @@ exceeded` pointing into the mock DOM's selector engine, which reads as a
   Chromium's tree reports "Required Billed on the first." for it, measured.
   The group's buttons are in each item's shadow root, so it has its own
   fieldset test instead of a place in that spec's `CONTROLS` loop.
+- **Every form control sets a validation anchor.** A form-associated host is
+  not focusable unless its shadow root delegates focus. So `requestSubmit()` on
+  a form holding an invalid control refused the submit and then did nothing:
+  focus stayed put and no message appeared. Measured on 12 of the 18
+  controls, and `pf-number-input`'s delegated focus landed on its decrement
+  button. `setValidity`'s third argument is the node the browser focuses and
+  points its message at. It must be connected, and it does not exist yet in
+  `componentWillLoad`, so `anchorValidity` in `src/form-validity.ts`
+  re-applies the current validity with the anchor from `componentDidRender`.
+  A group re-applies it from its child sync too, because its children change
+  without it rendering. A new control needs a `validationAnchor` getter, an
+  `anchorValidity` call after render, and a row in the `ANCHORS` table in
+  `form-controls.browser.spec.tsx`.
 - **A button in a shadow root has no form owner**, so `pf-button`'s
   `type="submit"` did nothing at all. The host is form-associated and calls
   `form.requestSubmit()` itself; the inner button is always `type="button"`.

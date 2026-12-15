@@ -10,6 +10,7 @@ import './components/pf-button/pf-button';
 import './components/pf-button-group/pf-button-group';
 import './components/pf-button-group-item/pf-button-group-item';
 import './components/pf-checkbox/pf-checkbox';
+import './components/pf-checkbox-group/pf-checkbox-group';
 import './components/pf-combobox/pf-combobox';
 import './components/pf-date-picker/pf-date-picker';
 import './components/pf-date-range-picker/pf-date-range-picker';
@@ -149,6 +150,128 @@ test('pf-button-group is disabled by a disabled fieldset, and refuses a pick', a
   await until(() => buttons().every((el) => !el.disabled), 'the fieldset to enable');
   buttons()[1].click();
   await until(() => group.value === 'yearly', 'the pick to take');
+});
+
+/*
+ * Where focus lands when a form refuses to submit. A form-associated host is
+ * not focusable unless its shadow root delegates focus, so without a
+ * validation anchor twelve of these blocked the submit and said nothing:
+ * focus stayed put and no message appeared. Each anchor is the node a person
+ * acts on, so the browser's message points at it too.
+ *
+ * `deep` follows `activeElement` down through each shadow root, because the
+ * document only ever reports the outermost host.
+ */
+const deep = () => {
+  const path: string[] = [];
+  let node: Element | null = document.activeElement;
+  while (node) {
+    path.push(node.localName + (node.id ? `#${node.id}` : ''));
+    node = node.shadowRoot?.activeElement ?? null;
+  }
+  return path.join(' > ');
+};
+
+const refuse = async (html: string) => {
+  await mount(`<button id="before">before</button><form>${html}</form>`);
+  (document.getElementById('before') as HTMLButtonElement).focus();
+  const form = document.querySelector('form')!;
+  let submitted = false;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitted = true;
+  });
+  form.requestSubmit();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  return submitted;
+};
+
+const ANCHORS: Array<[string, string, string]> = [
+  ['pf-checkbox', '', 'pf-checkbox > input#input'],
+  ['pf-combobox', '', 'pf-combobox > input#input'],
+  ['pf-date-picker', '', 'pf-date-picker > button#trigger'],
+  ['pf-date-range-picker', '', 'pf-date-range-picker > button#trigger'],
+  ['pf-file-uploader', '', 'pf-file-uploader > button#dropzone'],
+  ['pf-input', '', 'pf-input > input#input'],
+  ['pf-multi-select', '', 'pf-multi-select > button#trigger'],
+  // Delegated focus alone landed on the decrement button, the first in order.
+  ['pf-number-input', '', 'pf-number-input > input#input'],
+  ['pf-rich-text-editor', '', 'pf-rich-text-editor > div#editor'],
+  ['pf-select', '', 'pf-select > button#trigger'],
+  // Never empty, so it is refused for an error rather than for `required`.
+  ['pf-slider', 'error="Too high."', 'pf-slider > input#input'],
+  ['pf-switch', '', 'pf-switch > input#input'],
+  ['pf-tag-input', '', 'pf-tag-input > input#input'],
+  ['pf-textarea', '', 'pf-textarea > textarea#input'],
+  ['pf-time-picker', '', 'pf-time-picker > button#trigger'],
+  [
+    'pf-radio-group',
+    '<pf-radio-button value="a">A</pf-radio-button>',
+    'pf-radio-button > input#input',
+  ],
+  [
+    'pf-checkbox-group',
+    '<pf-checkbox value="a" label="A"></pf-checkbox>',
+    'pf-checkbox > input#input',
+  ],
+  [
+    'pf-button-group',
+    '<pf-button-group-item value="a">A</pf-button-group-item>',
+    'pf-button-group-item > button',
+  ],
+];
+
+test.each(ANCHORS)('a refused submit focuses %s at its own control', async (tag, extra, path) => {
+  const children = extra.startsWith('<') ? extra : '';
+  const attrs = extra.startsWith('<') ? 'required' : extra || 'required';
+  const submitted = await refuse(
+    `<${tag} name="f" label="F" legend="F" ${attrs}>${children}</${tag}>`,
+  );
+
+  expect(submitted).toBe(false);
+  expect(deep()).toBe(path);
+});
+
+/*
+ * A group anchors on the choice Tab would land on: the chosen one, else the
+ * first enabled one, never a disabled one the browser could not focus.
+ */
+test.each([
+  ['pf-radio-group', 'pf-radio-button', 'value="b"', 'b'],
+  ['pf-radio-group', 'pf-radio-button', '', 'b'],
+  ['pf-button-group', 'pf-button-group-item', 'value="b"', 'b'],
+  ['pf-button-group', 'pf-button-group-item', '', 'b'],
+])('%s anchors on the right child (%s, %s)', async (tag, child, value, expected) => {
+  // `value` set means invalid for its error; unset, for `required`, and the
+  // first child is disabled so the anchor must skip it.
+  const first = value ? '' : 'disabled';
+  await refuse(`
+    <${tag} name="f" legend="F" label="F" required ${value} ${value ? 'error="No."' : ''}>
+      <${child} value="a" ${first}>A</${child}>
+      <${child} value="b">B</${child}>
+      <${child} value="c">C</${child}>
+    </${tag}>`);
+
+  expect((document.activeElement as HTMLElement).getAttribute('value')).toBe(expected);
+});
+
+/*
+ * The anchor is re-applied by copying what is already set rather than by
+ * recomputing it, so the message of a rule a control applies itself survives
+ * every render. (The flags are copied too, but a host exposes no `validity`,
+ * so only the message can be observed from here.)
+ */
+test("re-anchoring keeps pf-input's own type-mismatch message", async () => {
+  const submitted = await refuse(`<pf-input name="e" type="email" value="foo"></pf-input>`);
+  const el = document.querySelector('pf-input') as HTMLElement & {
+    getValidationMessage(): Promise<string>;
+  };
+
+  expect(submitted).toBe(false);
+  expect(deep()).toBe('pf-input > input#input');
+  const message = await el.getValidationMessage();
+  expect(message).not.toBe('');
+  expect(message).not.toBe('This field is required.');
 });
 
 test.each(['pf-button', 'pf-utility-button'])(
