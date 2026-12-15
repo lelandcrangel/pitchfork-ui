@@ -9,12 +9,12 @@
 
 .title {
   color: var(--pf-sidebar-nav-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
+  font-size: var(--pf-text-caps-font-size);
+  font-weight: var(--pf-text-caps-font-weight);
+  letter-spacing: var(--pf-text-caps-letter-spacing);
   margin: 0;
   padding: 0 var(--space-2);
-  text-transform: uppercase;
+  text-transform: var(--pf-text-caps-text-transform);
 }
 
 /*

@@ -76,8 +76,8 @@
 .value {
   color: var(--pf-metric-text);
   font-size: clamp(var(--font-size-3xl), 3vw, var(--font-size-4xl));
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.02em;
+  font-weight: var(--pf-text-display-font-weight);
+  letter-spacing: var(--pf-text-display-letter-spacing);
   line-height: 1.05;
   margin: 0;
 }

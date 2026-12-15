@@ -22,6 +22,13 @@
       "tight": { "$value": "1.2", "$type": "number" },
       "normal": { "$value": "1.5", "$type": "number" }
     },
+    "letterSpacing": {
+      "tighter": { "$value": "-0.03em", "$type": "dimension" },
+      "tight": { "$value": "-0.02em", "$type": "dimension" },
+      "normal": { "$value": "0", "$type": "dimension" },
+      "wide": { "$value": "0.04em", "$type": "dimension" },
+      "wider": { "$value": "0.08em", "$type": "dimension" }
+    },
     "weight": {
       "regular": { "$value": "400", "$type": "fontWeight" },
       "medium": { "$value": "500", "$type": "fontWeight" },
