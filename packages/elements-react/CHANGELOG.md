@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.4](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-react-v0.3.3...elements-react-v0.3.4) (2026-12-15)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @pitchfork-ui/elements bumped from ^0.4.3 to ^0.5.0
+
 ## [0.3.3](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-react-v0.3.2...elements-react-v0.3.3) (2026-12-09)
 
 

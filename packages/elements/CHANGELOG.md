@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.5.0](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-v0.4.3...elements-v0.5.0) (2026-12-15)
+
+
+### Features
+
+* **core:** bundle eight more icons, and draw close as a plain cross ([9dee125](https://github.com/lelandcrangel/pitchfork-ui/commit/9dee125492b591c5d8142017609dfa32a2ad8449)), refs [#234](https://github.com/lelandcrangel/pitchfork-ui/issues/234)
+* **elements:** actions on the alert, a trailing nav slot, and header headings ([a4c887b](https://github.com/lelandcrangel/pitchfork-ui/commit/a4c887b270507dbd6c194035bcbda7a8d19ad653))
+* **elements:** make the button group a labelled form field ([3512da2](https://github.com/lelandcrangel/pitchfork-ui/commit/3512da2a0ccf4ace6e0db4f4e2e93dd424675138)), refs [#240](https://github.com/lelandcrangel/pitchfork-ui/issues/240)
+
+
+### Bug Fixes
+
+* **elements:** focus an invalid control when its form refuses to submit ([3a643d4](https://github.com/lelandcrangel/pitchfork-ui/commit/3a643d40c1ae098fab33f2190ebbb09349d564fe))
+* **elements:** give a button group's row the host's own naming attributes ([ffdbc46](https://github.com/lelandcrangel/pitchfork-ui/commit/ffdbc4612da5519d5345c82f00b2a43e77b1b75f))
+* **elements:** keep the modal's name and description current ([dad7d4d](https://github.com/lelandcrangel/pitchfork-ui/commit/dad7d4ddd95e77ab65f51cc7f8826570ed36082e))
+* **tokens:** give form control edges 3:1 contrast in light mode ([6357bc5](https://github.com/lelandcrangel/pitchfork-ui/commit/6357bc5e3391be57a9198029c6026cf88cf36e17)), refs [#233](https://github.com/lelandcrangel/pitchfork-ui/issues/233)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @pitchfork-ui/core bumped from ^0.4.0 to ^0.5.0
+    * @pitchfork-ui/tokens bumped from ^0.7.2 to ^0.8.0
+
 ## [0.4.3](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-v0.4.2...elements-v0.4.3) (2026-12-09)
 
 
