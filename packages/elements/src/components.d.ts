@@ -30,6 +30,7 @@ import { PfMetricTrend } from "./components/pf-metric-card/pf-metric-card";
 import { PfModalSize } from "./components/pf-modal/pf-modal";
 import { PfTabsSize, PfTabsVariant } from "./components/pf-tabs/pf-tabs";
 import { PfNavTabPlacement } from "./components/pf-nav-tab/pf-nav-tab";
+import { TabOverflowMode } from "./tab-overflow";
 import { PfNotificationVariant } from "./components/pf-notification/pf-notification";
 import { PfProgressStepsOrientation } from "./components/pf-progress-steps/pf-progress-steps";
 import { PfProgressStepsOrientation as PfProgressStepsOrientation1 } from "./components/pf-progress-steps/pf-progress-steps";
@@ -75,6 +76,7 @@ export { PfMetricTrend } from "./components/pf-metric-card/pf-metric-card";
 export { PfModalSize } from "./components/pf-modal/pf-modal";
 export { PfTabsSize, PfTabsVariant } from "./components/pf-tabs/pf-tabs";
 export { PfNavTabPlacement } from "./components/pf-nav-tab/pf-nav-tab";
+export { TabOverflowMode } from "./tab-overflow";
 export { PfNotificationVariant } from "./components/pf-notification/pf-notification";
 export { PfProgressStepsOrientation } from "./components/pf-progress-steps/pf-progress-steps";
 export { PfProgressStepsOrientation as PfProgressStepsOrientation1 } from "./components/pf-progress-steps/pf-progress-steps";
@@ -2369,6 +2371,12 @@ export namespace Components {
      * There is no event for a change of page. The links navigate; a single-page
      * app listens for `click` on a `pf-nav-tab` and routes, or slots its router's
      * own link into the tab.
+     * Overflow works as on `pf-tabs`: the strip scrolls and keeps the current tab
+     * in view, or `overflow="menu"` and `max-visible` move tabs into a More menu,
+     * always keeping the current page in the strip. Choosing a page from the menu
+     * follows that tab's own link, so a router link routes and a plain one
+     * navigates. The menu cannot offer "open in a new tab", which only a real link
+     * can; a page people often open that way belongs in the strip.
      */
     interface PfNavTabs {
         /**
@@ -2381,6 +2389,20 @@ export namespace Components {
           * @default 'Sections'
          */
         "label": string;
+        /**
+          * The most tabs to show in the strip; the rest go in the More menu. In `menu` mode the strip may show fewer, when fewer fit.
+         */
+        "maxVisible"?: number;
+        /**
+          * The More button's text, and the name of its menu.
+          * @default 'More'
+         */
+        "moreLabel": string;
+        /**
+          * What happens when the tabs do not fit: `scroll` moves the strip sideways, `menu` puts the ones that do not fit in a More menu. Reflected.
+          * @default 'scroll'
+         */
+        "overflow": TabOverflowMode;
         /**
           * Re-reads the tabs, for a consumer who changed something the group reads and has no event for, such as a tab's `disabled` set as a property.
          */
@@ -3733,6 +3755,14 @@ export namespace Components {
      * selected, the single tab stop, the id wiring in both directions, and the
      * sliding indicator. Each `pf-tab` only reports that it was chosen, as
      * `pf-radio-button` does to its group.
+     * With more tabs than fit, the strip scrolls sideways and keeps the selected
+     * tab in view. `overflow="menu"` moves the tabs that do not fit into a More
+     * menu at the end of the strip instead, and `max-visible` caps how many stay
+     * in the strip in either mode. The selected tab always stays: if it would land
+     * in the menu, it takes the last place in the strip. The menu sits outside the
+     * `tablist`, which may hold only tabs, and choosing from it selects that tab
+     * and returns focus to the More button, as a menu button does. The arrow keys
+     * move through the tabs in the strip.
      */
     interface PfTabs {
         /**
@@ -3740,6 +3770,20 @@ export namespace Components {
           * @default false
          */
         "fullWidth": boolean;
+        /**
+          * The most tabs to show in the strip; the rest go in the More menu. In `menu` mode the strip may show fewer, when fewer fit.
+         */
+        "maxVisible"?: number;
+        /**
+          * The More button's text, and the name of its menu.
+          * @default 'More'
+         */
+        "moreLabel": string;
+        /**
+          * What happens when the tabs do not fit: `scroll` moves the strip sideways, `menu` puts the ones that do not fit in a More menu. Reflected.
+          * @default 'scroll'
+         */
+        "overflow": TabOverflowMode;
         /**
           * Re-reads the children.  Needed because a consumer can change a tab through its *property* — `tab.disabled = true` — which leaves no attribute, moves no node and so fires neither `slotchange` nor any watcher here.
          */
@@ -5863,6 +5907,12 @@ declare global {
      * There is no event for a change of page. The links navigate; a single-page
      * app listens for `click` on a `pf-nav-tab` and routes, or slots its router's
      * own link into the tab.
+     * Overflow works as on `pf-tabs`: the strip scrolls and keeps the current tab
+     * in view, or `overflow="menu"` and `max-visible` move tabs into a More menu,
+     * always keeping the current page in the strip. Choosing a page from the menu
+     * follows that tab's own link, so a router link routes and a plain one
+     * navigates. The menu cannot offer "open in a new tab", which only a real link
+     * can; a page people often open that way belongs in the strip.
      */
     interface HTMLPfNavTabsElement extends Components.PfNavTabs, HTMLStencilElement {
     }
@@ -6583,6 +6633,14 @@ declare global {
      * selected, the single tab stop, the id wiring in both directions, and the
      * sliding indicator. Each `pf-tab` only reports that it was chosen, as
      * `pf-radio-button` does to its group.
+     * With more tabs than fit, the strip scrolls sideways and keeps the selected
+     * tab in view. `overflow="menu"` moves the tabs that do not fit into a More
+     * menu at the end of the strip instead, and `max-visible` caps how many stay
+     * in the strip in either mode. The selected tab always stays: if it would land
+     * in the menu, it takes the last place in the strip. The menu sits outside the
+     * `tablist`, which may hold only tabs, and choosing from it selects that tab
+     * and returns focus to the More button, as a menu button does. The arrow keys
+     * move through the tabs in the strip.
      */
     interface HTMLPfTabsElement extends Components.PfTabs, HTMLStencilElement {
         addEventListener<K extends keyof HTMLPfTabsElementEventMap>(type: K, listener: (this: HTMLPfTabsElement, ev: PfTabsCustomEvent<HTMLPfTabsElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -9309,6 +9367,12 @@ declare namespace LocalJSX {
      * There is no event for a change of page. The links navigate; a single-page
      * app listens for `click` on a `pf-nav-tab` and routes, or slots its router's
      * own link into the tab.
+     * Overflow works as on `pf-tabs`: the strip scrolls and keeps the current tab
+     * in view, or `overflow="menu"` and `max-visible` move tabs into a More menu,
+     * always keeping the current page in the strip. Choosing a page from the menu
+     * follows that tab's own link, so a router link routes and a plain one
+     * navigates. The menu cannot offer "open in a new tab", which only a real link
+     * can; a page people often open that way belongs in the strip.
      */
     interface PfNavTabs {
         /**
@@ -9321,6 +9385,20 @@ declare namespace LocalJSX {
           * @default 'Sections'
          */
         "label"?: string;
+        /**
+          * The most tabs to show in the strip; the rest go in the More menu. In `menu` mode the strip may show fewer, when fewer fit.
+         */
+        "maxVisible"?: number;
+        /**
+          * The More button's text, and the name of its menu.
+          * @default 'More'
+         */
+        "moreLabel"?: string;
+        /**
+          * What happens when the tabs do not fit: `scroll` moves the strip sideways, `menu` puts the ones that do not fit in a More menu. Reflected.
+          * @default 'scroll'
+         */
+        "overflow"?: TabOverflowMode;
         /**
           * Tab padding and type scale. Reflected, and pushed down onto every tab.
           * @default 'md'
@@ -10657,6 +10735,14 @@ declare namespace LocalJSX {
      * selected, the single tab stop, the id wiring in both directions, and the
      * sliding indicator. Each `pf-tab` only reports that it was chosen, as
      * `pf-radio-button` does to its group.
+     * With more tabs than fit, the strip scrolls sideways and keeps the selected
+     * tab in view. `overflow="menu"` moves the tabs that do not fit into a More
+     * menu at the end of the strip instead, and `max-visible` caps how many stay
+     * in the strip in either mode. The selected tab always stays: if it would land
+     * in the menu, it takes the last place in the strip. The menu sits outside the
+     * `tablist`, which may hold only tabs, and choosing from it selects that tab
+     * and returns focus to the More button, as a menu button does. The arrow keys
+     * move through the tabs in the strip.
      */
     interface PfTabs {
         /**
@@ -10665,9 +10751,23 @@ declare namespace LocalJSX {
          */
         "fullWidth"?: boolean;
         /**
+          * The most tabs to show in the strip; the rest go in the More menu. In `menu` mode the strip may show fewer, when fewer fit.
+         */
+        "maxVisible"?: number;
+        /**
+          * The More button's text, and the name of its menu.
+          * @default 'More'
+         */
+        "moreLabel"?: string;
+        /**
           * Fires when the selected tab changes, however it was chosen.
          */
         "onPfTabChange"?: (event: PfTabsCustomEvent<{ value: string }>) => void;
+        /**
+          * What happens when the tabs do not fit: `scroll` moves the strip sideways, `menu` puts the ones that do not fit in a More menu. Reflected.
+          * @default 'scroll'
+         */
+        "overflow"?: TabOverflowMode;
         /**
           * Tab padding and type scale. Reflected, and pushed down onto every tab.
           * @default 'md'
@@ -11659,6 +11759,9 @@ declare namespace LocalJSX {
         "variant": PfTabsVariant;
         "size": PfTabsSize;
         "fullWidth": boolean;
+        "overflow": TabOverflowMode;
+        "maxVisible": number;
+        "moreLabel": string;
     }
     interface PfNotificationAttributes {
         "variant": PfNotificationVariant;
@@ -11915,6 +12018,9 @@ declare namespace LocalJSX {
         "variant": PfTabsVariant;
         "size": PfTabsSize;
         "fullWidth": boolean;
+        "overflow": TabOverflowMode;
+        "maxVisible": number;
+        "moreLabel": string;
     }
     interface PfTagAttributes {
         "variant": PfTagVariant;
@@ -12851,6 +12957,12 @@ declare module "@stencil/core" {
              * There is no event for a change of page. The links navigate; a single-page
              * app listens for `click` on a `pf-nav-tab` and routes, or slots its router's
              * own link into the tab.
+             * Overflow works as on `pf-tabs`: the strip scrolls and keeps the current tab
+             * in view, or `overflow="menu"` and `max-visible` move tabs into a More menu,
+             * always keeping the current page in the strip. Choosing a page from the menu
+             * follows that tab's own link, so a router link routes and a plain one
+             * navigates. The menu cannot offer "open in a new tab", which only a real link
+             * can; a page people often open that way belongs in the strip.
              */
             "pf-nav-tabs": LocalJSX.IntrinsicElements["pf-nav-tabs"] & JSXBase.HTMLAttributes<HTMLPfNavTabsElement>;
             /**
@@ -13215,6 +13327,14 @@ declare module "@stencil/core" {
              * selected, the single tab stop, the id wiring in both directions, and the
              * sliding indicator. Each `pf-tab` only reports that it was chosen, as
              * `pf-radio-button` does to its group.
+             * With more tabs than fit, the strip scrolls sideways and keeps the selected
+             * tab in view. `overflow="menu"` moves the tabs that do not fit into a More
+             * menu at the end of the strip instead, and `max-visible` caps how many stay
+             * in the strip in either mode. The selected tab always stays: if it would land
+             * in the menu, it takes the last place in the strip. The menu sits outside the
+             * `tablist`, which may hold only tabs, and choosing from it selects that tab
+             * and returns focus to the More button, as a menu button does. The arrow keys
+             * move through the tabs in the strip.
              */
             "pf-tabs": LocalJSX.IntrinsicElements["pf-tabs"] & JSXBase.HTMLAttributes<HTMLPfTabsElement>;
             /**

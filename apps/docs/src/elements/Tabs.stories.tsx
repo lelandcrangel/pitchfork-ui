@@ -10,9 +10,19 @@ const example = elementExamples['pf-tabs'];
 
 const meta = {
   title: 'Components/Tabs',
-  args: { fullWidth: false, size: 'md', value: 'pill-one', variant: 'pills' },
+  args: {
+    fullWidth: false,
+    moreLabel: 'More',
+    overflow: 'scroll',
+    size: 'md',
+    value: 'pill-one',
+    variant: 'pills',
+  },
   argTypes: {
     fullWidth: { control: 'boolean' },
+    maxVisible: { control: 'number' },
+    moreLabel: { control: 'text' },
+    overflow: { control: 'select', options: ['menu', 'scroll'] },
     size: { control: 'select', options: ['md', 'sm'] },
     value: { control: 'text' },
     variant: { control: 'select', options: ['pills', 'underline'] },

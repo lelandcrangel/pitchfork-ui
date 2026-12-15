@@ -335,22 +335,49 @@ if (existsSync(docsJson)) {
       ),
     );
 
-  for (const parent of parents) {
-    const entry = join(elementsDist, 'esm', `${parent.tag}.entry.js`);
-    const imports = existsSync(entry) ? importsOf(await readFile(entry, 'utf8')) : new Set();
-    for (const child of parent.dependencies) {
-      if (!imports.has(`${child}.entry.js`)) missing.push(`dist/esm: ${parent.tag} -> ${child}`);
+  /*
+   * Which entry each element is in, read from a loader's bundle map. Stencil
+   * merges components that are mostly rendered by the same parents into one
+   * entry -- `pf-dropdown` and `pf-menu-item` share one -- so a bundle lists
+   * every component in it, and each tag in it maps to that bundle. The named
+   * build's map is a JSON string, so its quotes arrive escaped.
+   */
+  const bundleMap = (loader, bundlePattern) => {
+    const text = loader.replace(/\\"/g, '"');
+    const starts = [...text.matchAll(new RegExp(`\\["(${bundlePattern})",\\[\\[`, 'g'))];
+    const map = new Map();
+    starts.forEach((start, index) => {
+      const end = starts[index + 1]?.index ?? text.length;
+      for (const [, tag] of text.slice(start.index, end).matchAll(/\[\d+,"(pf-[a-z0-9-]+)"/g)) {
+        map.set(tag, start[1]);
+      }
+    });
+    return map;
+  };
+
+  const namedLoader = join(elementsDist, 'esm/loader.js');
+  const entryOf = existsSync(namedLoader)
+    ? bundleMap(await readFile(namedLoader, 'utf8'), 'pf-[a-z0-9_-]+')
+    : new Map();
+  if (entryOf.size === 0) {
+    missing.push('dist/esm: no bundle map found in loader.js');
+  } else {
+    for (const parent of parents) {
+      const entry = join(elementsDist, 'esm', `${entryOf.get(parent.tag)}.entry.js`);
+      const imports = existsSync(entry) ? importsOf(await readFile(entry, 'utf8')) : new Set();
+      for (const child of parent.dependencies) {
+        if (entryOf.get(child) === entryOf.get(parent.tag)) continue;
+        if (!imports.has(`${entryOf.get(child)}.entry.js`)) {
+          missing.push(`dist/esm: ${parent.tag} -> ${child}`);
+        }
+      }
     }
   }
 
   const browserLoader = join(elementsDist, 'pitchfork/pitchfork.esm.js');
-  const bundleOf = new Map();
-  if (existsSync(browserLoader)) {
-    const loader = await readFile(browserLoader, 'utf8');
-    for (const [, bundle, tag] of loader.matchAll(/\["(p-[a-z0-9]+)",\[\[\d+,"(pf-[a-z0-9-]+)"/g)) {
-      bundleOf.set(tag, bundle);
-    }
-  }
+  const bundleOf = existsSync(browserLoader)
+    ? bundleMap(await readFile(browserLoader, 'utf8'), 'p-[a-z0-9]+')
+    : new Map();
   if (bundleOf.size === 0) {
     missing.push('dist/pitchfork: no bundle map found in pitchfork.esm.js');
   } else {
@@ -358,6 +385,7 @@ if (existsSync(docsJson)) {
       const entry = join(elementsDist, 'pitchfork', `${bundleOf.get(parent.tag)}.entry.js`);
       const imports = existsSync(entry) ? importsOf(await readFile(entry, 'utf8')) : new Set();
       for (const child of parent.dependencies) {
+        if (bundleOf.get(child) === bundleOf.get(parent.tag)) continue;
         if (!imports.has(`${bundleOf.get(child)}.entry.js`)) {
           missing.push(`dist/pitchfork: ${parent.tag} -> ${child}`);
         }

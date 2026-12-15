@@ -2418,7 +2418,6 @@ try {
       .evaluate(async () => {
         const strip = document.querySelector('pf-nav-tabs');
         if (!strip) return { error: 'the consumer app has no pf-nav-tabs' };
-        const list = strip.shadowRoot.querySelector('[part="list"]');
         const indicator = strip.shadowRoot.querySelector('[part="indicator"]');
         const tabs = Array.from(strip.querySelectorAll('pf-nav-tab'));
         const [overview, grades, notes, archive] = tabs;
@@ -2443,8 +2442,11 @@ try {
 
         const read = {
           indicatorBackground: getComputedStyle(indicator).backgroundColor,
-          stripBorder: getComputedStyle(list).borderBottomColor,
-          stripBorderWidth: getComputedStyle(list).borderBottomWidth,
+          // The rule is on the row holding the list and the More button.
+          stripBorder: getComputedStyle(strip.shadowRoot.querySelector('[part="strip"]'))
+            .borderBottomColor,
+          stripBorderWidth: getComputedStyle(strip.shadowRoot.querySelector('[part="strip"]'))
+            .borderBottomWidth,
           indicatorLeft: indicator.getBoundingClientRect().left,
           indicatorWidth: indicator.getBoundingClientRect().width,
           currentLeft: grades.getBoundingClientRect().left,
@@ -2555,6 +2557,99 @@ try {
       }
       if (state.disabledOpacity === '1') {
         problems.push('a disabled pf-nav-tab looks the same as an enabled one');
+      }
+    }
+  }
+
+  /*
+   * Tab overflow, both modes, on two 320px strips of six tabs. What only a
+   * real stylesheet shows:
+   *
+   * - scroll: the strip scrolls, and the selected last tab has been scrolled
+   *   into view rather than left past the edge;
+   * - menu: the strip does not scroll, the tabs that did not fit have no box,
+   *   and the More button sits in the strip's row, on the rule, in a plain
+   *   tab's colour (black would mean an alias did not resolve).
+   */
+  {
+    const state = await page
+      .evaluate(async () => {
+        const scroll = document.querySelector('[data-testid="tabs-scroll"]');
+        const menu = document.querySelector('[data-testid="tabs-menu"]');
+        if (!scroll || !menu) return { error: 'the consumer app has no overflowing pf-tabs' };
+        // Layout settles a frame after a resize, so give it a few.
+        for (let i = 0; i < 6; i += 1) await new Promise((r) => requestAnimationFrame(r));
+
+        const part = (host, name) => host.shadowRoot.querySelector(`[part="${name}"]`);
+        const scrollList = part(scroll, 'list');
+        const selected = scroll.querySelector('pf-tab[value="notes"]').getBoundingClientRect();
+        const scrollBox = scrollList.getBoundingClientRect();
+
+        const menuList = part(menu, 'list');
+        const strip = part(menu, 'strip');
+        const more = part(menu, 'more');
+        const moreBox = more.getBoundingClientRect();
+        const stripBox = strip.getBoundingClientRect();
+        const tabs = Array.from(menu.querySelectorAll('pf-tab'));
+        const overflowed = tabs.filter((tab) => tab.getAttribute('slot') === 'overflow');
+        const plain = tabs.find((tab) => tab.getAttribute('slot') === 'tab' && !tab.selected);
+
+        return {
+          scrollScrolls: scrollList.scrollWidth > scrollList.clientWidth,
+          scrollLeft: scrollList.scrollLeft,
+          selectedInView:
+            selected.left >= scrollBox.left - 1 && selected.right <= scrollBox.right + 1,
+          menuScrolls: menuList.scrollWidth > menuList.clientWidth + 1,
+          overflowedCount: overflowed.length,
+          overflowedBoxes: overflowed.filter((tab) => tab.getClientRects().length > 0).length,
+          moreShown: moreBox.width > 0,
+          moreInRow: moreBox.top >= stripBox.top - 1 && moreBox.bottom <= stripBox.bottom + 1,
+          moreRightOfTabs:
+            moreBox.left >= menuList.getBoundingClientRect().right - 1 &&
+            moreBox.right <= stripBox.right + 1,
+          moreColor: getComputedStyle(more).color,
+          plainColor: plain ? getComputedStyle(plain).color : null,
+          moreDecoration: getComputedStyle(more).backgroundColor,
+          stripRule: getComputedStyle(strip).borderBottomWidth,
+        };
+      })
+      .catch((error) => ({ error: String(error) }));
+
+    if (state.error) {
+      problems.push(`pf-tabs overflow: ${state.error}`);
+    } else {
+      if (!state.scrollScrolls) {
+        problems.push('the 320px pf-tabs strip does not scroll — its tabs were not too wide?');
+      } else if (state.scrollLeft === 0 || !state.selectedInView) {
+        problems.push(
+          `a scrolling pf-tabs left its selected last tab out of view (scrollLeft ${state.scrollLeft})`,
+        );
+      }
+      if (state.overflowedCount === 0) {
+        problems.push('pf-tabs overflow="menu" moved no tab into the More menu at 320px');
+      }
+      if (state.menuScrolls) {
+        problems.push('pf-tabs overflow="menu" still scrolls — the tabs did not fit the strip');
+      }
+      if (state.overflowedBoxes > 0) {
+        problems.push(`${state.overflowedBoxes} pf-tab(s) in the More menu still have a box`);
+      }
+      if (!state.moreShown || !state.moreInRow || !state.moreRightOfTabs) {
+        problems.push(
+          'the pf-tabs More button is not in the strip after the tabs ' +
+            `(shown ${state.moreShown}, in row ${state.moreInRow}, after ${state.moreRightOfTabs})`,
+        );
+      }
+      if (state.moreColor === 'rgb(0, 0, 0)' || state.moreColor !== state.plainColor) {
+        problems.push(
+          `the pf-tabs More button is ${state.moreColor}, where a plain tab is ${state.plainColor}`,
+        );
+      }
+      if (!isTransparent(state.moreDecoration)) {
+        problems.push(`the pf-tabs More button has a background (${state.moreDecoration})`);
+      }
+      if (state.stripRule !== '1px') {
+        problems.push(`the pf-tabs strip draws a ${state.stripRule} rule, not 1px`);
       }
     }
   }

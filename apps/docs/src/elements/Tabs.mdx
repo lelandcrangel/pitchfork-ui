@@ -32,6 +32,15 @@ selected, the single tab stop, the id wiring in both directions, and the
 sliding indicator. Each `pf-tab` only reports that it was chosen, as
 `pf-radio-button` does to its group.
 
+With more tabs than fit, the strip scrolls sideways and keeps the selected
+tab in view. `overflow="menu"` moves the tabs that do not fit into a More
+menu at the end of the strip instead, and `max-visible` caps how many stay
+in the strip in either mode. The selected tab always stays: if it would land
+in the menu, it takes the last place in the strip. The menu sits outside the
+`tablist`, which may hold only tabs, and choosing from it selects that tab
+and returns focus to the More button, as a menu button does. The arrow keys
+move through the tabs in the strip.
+
 ## Example
 
 <ElementPreview example={elementExamples['pf-tabs']} />
@@ -41,6 +50,9 @@ sliding indicator. Each `pf-tab` only reports that it was chosen, as
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `fullWidth` | `full-width` | `boolean` | `false` | Stretch the tabs to fill the strip. Reflected, and pushed down. |
+| `maxVisible` | `max-visible` | `number \| undefined` | — | The most tabs to show in the strip; the rest go in the More menu. In `menu` mode the strip may show fewer, when fewer fit. |
+| `moreLabel` | `more-label` | `string` | `'More'` | The More button's text, and the name of its menu. |
+| `overflow` | `overflow` | `"menu" \| "scroll"` | `'scroll'` | What happens when the tabs do not fit: `scroll` moves the strip sideways, `menu` puts the ones that do not fit in a More menu. Reflected. |
 | `size` | `size` | `"md" \| "sm"` | `'md'` | Tab padding and type scale. Reflected, and pushed down onto every tab. |
 | `value` | `value` | `string` | `''` | The selected tab's value. Left exactly as the consumer set it, as the React component leaves its state: a value no tab carries still *shows* the first enabled tab, but it is not silently rewritten here, so a consumer holding `value` sees only the changes they made. |
 | `variant` | `variant` | `"pills" \| "underline"` | `'underline'` | Underline or pills. Reflected, and pushed down onto every tab. |
@@ -62,6 +74,7 @@ sliding indicator. Each `pf-tab` only reports that it was chosen, as
 | Slot | Description |
 | --- | --- |
 | _(default)_ | the `pf-tab-panel` children. |
+| `overflow` | the tabs in the More menu. The group moves them here; it is never drawn. |
 | `tab` | the `pf-tab` children. They assign themselves to it. |
 
 ## Shadow parts
@@ -70,7 +83,9 @@ sliding indicator. Each `pf-tab` only reports that it was chosen, as
 | --- | --- |
 | `indicator` | the bar or pill that slides to the selected tab. |
 | `list` | the tab strip, which is the `tablist`. |
+| `more` | the More button. |
 | `panels` | the box the panels are slotted into. |
+| `strip` | the row holding the tab strip and the More button. It draws the underline rule, or the pill track. |
 
 ## Usage
 

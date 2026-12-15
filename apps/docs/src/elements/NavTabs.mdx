@@ -37,6 +37,13 @@ There is no event for a change of page. The links navigate; a single-page
 app listens for `click` on a `pf-nav-tab` and routes, or slots its router's
 own link into the tab.
 
+Overflow works as on `pf-tabs`: the strip scrolls and keeps the current tab
+in view, or `overflow="menu"` and `max-visible` move tabs into a More menu,
+always keeping the current page in the strip. Choosing a page from the menu
+follows that tab's own link, so a router link routes and a plain one
+navigates. The menu cannot offer "open in a new tab", which only a real link
+can; a page people often open that way belongs in the strip.
+
 ## Example
 
 <ElementPreview example={elementExamples['pf-nav-tabs']} />
@@ -47,6 +54,9 @@ own link into the tab.
 | --- | --- | --- | --- | --- |
 | `fullWidth` | `full-width` | `boolean` | `false` | Stretch the tabs to fill the strip. Reflected, and pushed down. |
 | `label` | `label` | `string` | `'Sections'` | The navigation's accessible name. Give each navigation on a page its own, because a reader lists landmarks by name. |
+| `maxVisible` | `max-visible` | `number \| undefined` | — | The most tabs to show in the strip; the rest go in the More menu. In `menu` mode the strip may show fewer, when fewer fit. |
+| `moreLabel` | `more-label` | `string` | `'More'` | The More button's text, and the name of its menu. |
+| `overflow` | `overflow` | `"menu" \| "scroll"` | `'scroll'` | What happens when the tabs do not fit: `scroll` moves the strip sideways, `menu` puts the ones that do not fit in a More menu. Reflected. |
 | `size` | `size` | `"md" \| "sm"` | `'md'` | Tab padding and type scale. Reflected, and pushed down onto every tab. |
 | `variant` | `variant` | `"pills" \| "underline"` | `'underline'` | Underline or pills, as on `pf-tabs`. Reflected, and pushed down onto every tab. |
 
@@ -61,6 +71,7 @@ own link into the tab.
 | Slot | Description |
 | --- | --- |
 | _(default)_ | the `pf-nav-tab` children. |
+| `overflow` | the tabs in the More menu. The group moves them here; it is never drawn. |
 
 ## Shadow parts
 
@@ -68,7 +79,9 @@ own link into the tab.
 | --- | --- |
 | `indicator` | the bar or pill under the current tab. |
 | `list` | the strip, which is the list of links. |
+| `more` | the More button. |
 | `nav` | the navigation landmark. |
+| `strip` | the row holding the list and the More button. It draws the underline rule, or the pill track. |
 
 ## Usage
 

@@ -767,6 +767,38 @@ registerIconGlyphs({
         Go to notes
       </button>
 
+      <!-- Overflow, both ways; see the React consumer. -->
+      <div style="width: 320px">
+        <pf-tabs value="notes" data-testid="tabs-scroll">
+          <pf-tab value="overview">Overview</pf-tab>
+          <pf-tab-panel value="overview">Overview content</pf-tab-panel>
+          <pf-tab value="grades">Grades</pf-tab>
+          <pf-tab-panel value="grades">Grades content</pf-tab-panel>
+          <pf-tab value="attendance">Attendance</pf-tab>
+          <pf-tab-panel value="attendance">Attendance content</pf-tab-panel>
+          <pf-tab value="schedule">Schedule</pf-tab>
+          <pf-tab-panel value="schedule">Schedule content</pf-tab-panel>
+          <pf-tab value="documents">Documents</pf-tab>
+          <pf-tab-panel value="documents">Documents content</pf-tab-panel>
+          <pf-tab value="notes">Notes</pf-tab>
+          <pf-tab-panel value="notes">Notes content</pf-tab-panel>
+        </pf-tabs>
+        <pf-tabs overflow="menu" data-testid="tabs-menu">
+          <pf-tab value="overview">Overview</pf-tab>
+          <pf-tab-panel value="overview">Overview content</pf-tab-panel>
+          <pf-tab value="grades">Grades</pf-tab>
+          <pf-tab-panel value="grades">Grades content</pf-tab-panel>
+          <pf-tab value="attendance">Attendance</pf-tab>
+          <pf-tab-panel value="attendance">Attendance content</pf-tab-panel>
+          <pf-tab value="schedule">Schedule</pf-tab>
+          <pf-tab-panel value="schedule">Schedule content</pf-tab-panel>
+          <pf-tab value="documents">Documents</pf-tab>
+          <pf-tab-panel value="documents">Documents content</pf-tab-panel>
+          <pf-tab value="notes">Notes</pf-tab>
+          <pf-tab-panel value="notes">Notes content</pf-tab-panel>
+        </pf-tabs>
+      </div>
+
       <!--
         One group, three self-contained sections; see the React consumer for
         the division of labour. The heading level is pushed down from the

@@ -63,7 +63,7 @@ shadowRootReset.postcss = true;
  * which is also what makes its first open not wait on the network.
  *
  * Stencil's lazy entries are virtual modules named `<tag>.entry`, each
- * re-exporting one component. This reads the component's compiled module for
+ * re-exporting one component (or several, merged; see `entryOf` below). This reads the component's compiled module for
  * the `h('pf-…')` calls that render another element and gives the entry a
  * bare `import '<that tag>.entry'`, so Rollup emits a static import between
  * the two entry chunks: the browser fetches the child as soon as it parses
@@ -79,55 +79,74 @@ shadowRootReset.postcss = true;
  * `scripts/check-built-packages.mjs` asserts every dependency in `docs.json`
  * is imported by its parent's entry.
  */
-const preloadRenderedElements = () => ({
-  name: 'pitchfork-preload-rendered-elements',
+const preloadRenderedElements = () => {
   /*
-   * `allow-extension`, in the lazy build only, so the child's own entry chunk
-   * stays the one the parent imports. Once 25 entries import `pf-icon.entry`,
-   * core's icon helpers are needed by exactly the entries that need pf-icon,
-   * so Rollup puts them in its chunk -- and under Stencil's `strict` it may
-   * not export them from an entry, so it moved pf-icon into a shared chunk
-   * behind a one-line facade, and the facade was a serial request of its own.
-   * The loader reads an entry's component by name, so an extra export is
-   * harmless.
+   * The entry each element is in, from the build's input. Stencil gives a
+   * component an entry of its own unless several are mostly rendered by the
+   * same parents, and then it merges them into one whose key is their tags
+   * joined with dots: `pf-dropdown.pf-menu-item.entry`, because `pf-tabs` and
+   * `pf-nav-tabs` render both. The file comes out as `pf-dropdown_2.entry.js`
+   * later. A child in a merged entry has no `<tag>.entry`, so importing that
+   * name left an unresolved import and preloaded nothing.
    */
-  options(options: { input?: unknown; preserveEntrySignatures?: unknown }) {
-    const input = options.input;
-    const keys =
-      input && typeof input === 'object' && !Array.isArray(input)
-        ? Object.keys(input)
-        : Array.isArray(input)
-          ? input.map(String)
-          : [];
-    if (!keys.some((key) => key.endsWith('.entry'))) return null;
-    return { ...options, preserveEntrySignatures: 'allow-extension' };
-  },
-  async transform(
-    this: {
-      resolve: (source: string, importer: string) => Promise<{ id: string } | null>;
-      load: (options: { id: string }) => Promise<{ code: string | null }>;
-    },
-    code: string,
-    id: string,
-  ) {
-    const match = /^(pf-[a-z0-9-]+)\.entry$/.exec(id);
-    if (!match) return null;
+  const entryOf = new Map<string, string>();
+  const tagsOf = (key: string) => key.slice(0, -'.entry'.length).split('.');
 
-    const own = match[1];
-    const rendered = new Set<string>();
-    for (const [, source] of code.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
-      const resolved = await this.resolve(source, id);
-      if (!resolved) continue;
-      const module = await this.load({ id: resolved.id });
-      for (const [, tag] of (module.code ?? '').matchAll(/\bh\(\s*["'](pf-[a-z0-9-]+)["']/g)) {
-        if (tag !== own) rendered.add(tag);
+  return {
+    name: 'pitchfork-preload-rendered-elements',
+    /*
+     * `allow-extension`, in the lazy build only, so the child's own entry chunk
+     * stays the one the parent imports. Once 25 entries import `pf-icon.entry`,
+     * core's icon helpers are needed by exactly the entries that need pf-icon,
+     * so Rollup puts them in its chunk -- and under Stencil's `strict` it may
+     * not export them from an entry, so it moved pf-icon into a shared chunk
+     * behind a one-line facade, and the facade was a serial request of its own.
+     * The loader reads an entry's component by name, so an extra export is
+     * harmless.
+     */
+    options(options: { input?: unknown; preserveEntrySignatures?: unknown }) {
+      const input = options.input;
+      const keys =
+        input && typeof input === 'object' && !Array.isArray(input)
+          ? Object.keys(input)
+          : Array.isArray(input)
+            ? input.map(String)
+            : [];
+      if (!keys.some((key) => key.endsWith('.entry'))) return null;
+      entryOf.clear();
+      for (const key of keys.filter((candidate) => candidate.endsWith('.entry'))) {
+        for (const tag of tagsOf(key)) entryOf.set(tag, key);
       }
-    }
+      return { ...options, preserveEntrySignatures: 'allow-extension' };
+    },
+    async transform(
+      this: {
+        resolve: (source: string, importer: string) => Promise<{ id: string } | null>;
+        load: (options: { id: string }) => Promise<{ code: string | null }>;
+      },
+      code: string,
+      id: string,
+    ) {
+      if (!/^(pf-[a-z0-9-]+\.)+entry$/.test(id)) return null;
 
-    const imports = [...rendered].sort().map((tag) => `import '${tag}.entry';`);
-    return { code: [code, ...imports].join('\n'), map: null, moduleSideEffects: 'no-treeshake' };
-  },
-});
+      const own = new Set(tagsOf(id));
+      const rendered = new Set<string>();
+      for (const [, source] of code.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
+        const resolved = await this.resolve(source, id);
+        if (!resolved) continue;
+        const module = await this.load({ id: resolved.id });
+        for (const [, tag] of (module.code ?? '').matchAll(/\bh\(\s*["'](pf-[a-z0-9-]+)["']/g)) {
+          if (!own.has(tag)) rendered.add(tag);
+        }
+      }
+
+      const entries = new Set([...rendered].map((tag) => entryOf.get(tag) ?? `${tag}.entry`));
+      entries.delete(id);
+      const imports = [...entries].sort().map((entry) => `import '${entry}';`);
+      return { code: [code, ...imports].join('\n'), map: null, moduleSideEffects: 'no-treeshake' };
+    },
+  };
+};
 
 export const config: Config = {
   namespace: 'pitchfork',
