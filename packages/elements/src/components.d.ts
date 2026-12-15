@@ -456,7 +456,8 @@ export namespace Components {
         "variant": PfButtonVariant;
     }
     /**
-     * A row of joined toggle buttons: pick one, or several.
+     * A row of joined toggle buttons: pick one, or several. With a `label` it is a
+     * form field like `pf-select`, and with a `name` it submits like one.
      * The group owns the selection, because "one at a time" is not a thing a
      * button can decide for itself — the same division as `pf-radio-group`. Each
      * `pf-button-group-item` renders a real `<button>` in its own shadow root, so
@@ -464,23 +465,63 @@ export namespace Components {
      * a roving-tabindex pattern, unlike a toolbar or a tab strip.
      * `value` is one comma-separated string, because that is what an attribute
      * can carry; `pfSelectionChange` also reports the parsed array, which is what a
-     * framework consumer usually wants.
+     * framework consumer usually wants. In `multiple` mode the form receives one
+     * entry per chosen value under the one `name`, as a native `multiple` select
+     * submits.
+     * The `group` role is on the outlined row inside the shadow root, not on the
+     * host, because the label, description and error live in that shadow root and
+     * an IDREF from the light-DOM host into it resolves to nothing. From the row
+     * all three references are same-root. Without a `label`, an `aria-label` on
+     * the host is copied onto the row.
      */
     interface PfButtonGroup {
+        /**
+          * A form-associated custom element does not inherit this.
+         */
+        "checkValidity": () => Promise<boolean>;
+        /**
+          * A hint below the buttons, read out as the group's description.
+         */
+        "description"?: string;
         /**
           * Disable every button. Reflected, and pushed down.
           * @default false
          */
         "disabled": boolean;
         /**
+          * Error message. Its presence is what marks the field invalid.
+         */
+        "error"?: string;
+        /**
+          * The message explaining why the field is invalid, or an empty string.
+         */
+        "getValidationMessage": () => Promise<string>;
+        /**
+          * The field's label, which also names the group.
+         */
+        "label"?: string;
+        /**
           * Allow several at once. Reflected for the stylesheet.
           * @default false
          */
         "multiple": boolean;
         /**
+          * Submitted under this name. Reflected, because a form-associated element takes a plain value's submission name from the attribute.
+         */
+        "name"?: string;
+        /**
           * Re-reads the children, for a consumer who changed one through a property.
          */
         "refresh": () => Promise<void>;
+        /**
+          * As `checkValidity`, but also shows the browser's validation message.
+         */
+        "reportValidity": () => Promise<boolean>;
+        /**
+          * Nothing chosen is a constraint failure. Reflected for the stylesheet.
+          * @default false
+         */
+        "required": boolean;
         /**
           * The chosen value, or values, as one comma-separated string.
           * @default ''
@@ -4480,7 +4521,8 @@ declare global {
         "pfSelectionChange": { value: string; values: string[] };
     }
     /**
-     * A row of joined toggle buttons: pick one, or several.
+     * A row of joined toggle buttons: pick one, or several. With a `label` it is a
+     * form field like `pf-select`, and with a `name` it submits like one.
      * The group owns the selection, because "one at a time" is not a thing a
      * button can decide for itself — the same division as `pf-radio-group`. Each
      * `pf-button-group-item` renders a real `<button>` in its own shadow root, so
@@ -4488,7 +4530,14 @@ declare global {
      * a roving-tabindex pattern, unlike a toolbar or a tab strip.
      * `value` is one comma-separated string, because that is what an attribute
      * can carry; `pfSelectionChange` also reports the parsed array, which is what a
-     * framework consumer usually wants.
+     * framework consumer usually wants. In `multiple` mode the form receives one
+     * entry per chosen value under the one `name`, as a native `multiple` select
+     * submits.
+     * The `group` role is on the outlined row inside the shadow root, not on the
+     * host, because the label, description and error live in that shadow root and
+     * an IDREF from the light-DOM host into it resolves to nothing. From the row
+     * all three references are same-root. Without a `label`, an `aria-label` on
+     * the host is copied onto the row.
      */
     interface HTMLPfButtonGroupElement extends Components.PfButtonGroup, HTMLStencilElement {
         addEventListener<K extends keyof HTMLPfButtonGroupElementEventMap>(type: K, listener: (this: HTMLPfButtonGroupElement, ev: PfButtonGroupCustomEvent<HTMLPfButtonGroupElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -7023,7 +7072,8 @@ declare namespace LocalJSX {
         "variant"?: PfButtonVariant;
     }
     /**
-     * A row of joined toggle buttons: pick one, or several.
+     * A row of joined toggle buttons: pick one, or several. With a `label` it is a
+     * form field like `pf-select`, and with a `name` it submits like one.
      * The group owns the selection, because "one at a time" is not a thing a
      * button can decide for itself — the same division as `pf-radio-group`. Each
      * `pf-button-group-item` renders a real `<button>` in its own shadow root, so
@@ -7031,23 +7081,55 @@ declare namespace LocalJSX {
      * a roving-tabindex pattern, unlike a toolbar or a tab strip.
      * `value` is one comma-separated string, because that is what an attribute
      * can carry; `pfSelectionChange` also reports the parsed array, which is what a
-     * framework consumer usually wants.
+     * framework consumer usually wants. In `multiple` mode the form receives one
+     * entry per chosen value under the one `name`, as a native `multiple` select
+     * submits.
+     * The `group` role is on the outlined row inside the shadow root, not on the
+     * host, because the label, description and error live in that shadow root and
+     * an IDREF from the light-DOM host into it resolves to nothing. From the row
+     * all three references are same-root. Without a `label`, an `aria-label` on
+     * the host is copied onto the row.
      */
     interface PfButtonGroup {
+        /**
+          * A hint below the buttons, read out as the group's description.
+         */
+        "description"?: string;
         /**
           * Disable every button. Reflected, and pushed down.
           * @default false
          */
         "disabled"?: boolean;
         /**
+          * Error message. Its presence is what marks the field invalid.
+         */
+        "error"?: string;
+        /**
+          * The `id` of a `<form>` element to associate this element with.
+         */
+        "form"?: string;
+        /**
+          * The field's label, which also names the group.
+         */
+        "label"?: string;
+        /**
           * Allow several at once. Reflected for the stylesheet.
           * @default false
          */
         "multiple"?: boolean;
         /**
+          * Submitted under this name. Reflected, because a form-associated element takes a plain value's submission name from the attribute.
+         */
+        "name"?: string;
+        /**
           * Fires when the selection changes, however it was changed.
          */
         "onPfSelectionChange"?: (event: PfButtonGroupCustomEvent<{ value: string; values: string[] }>) => void;
+        /**
+          * Nothing chosen is a constraint failure. Reflected for the stylesheet.
+          * @default false
+         */
+        "required"?: boolean;
         /**
           * The chosen value, or values, as one comma-separated string.
           * @default ''
@@ -10716,9 +10798,14 @@ declare namespace LocalJSX {
         "download": string;
     }
     interface PfButtonGroupAttributes {
+        "name": string;
         "value": string;
         "multiple": boolean;
         "disabled": boolean;
+        "label": string;
+        "description": string;
+        "error": string;
+        "required": boolean;
     }
     interface PfButtonGroupItemAttributes {
         "value": string;
@@ -11615,7 +11702,8 @@ declare module "@stencil/core" {
              */
             "pf-button": LocalJSX.IntrinsicElements["pf-button"] & JSXBase.HTMLAttributes<HTMLPfButtonElement>;
             /**
-             * A row of joined toggle buttons: pick one, or several.
+             * A row of joined toggle buttons: pick one, or several. With a `label` it is a
+             * form field like `pf-select`, and with a `name` it submits like one.
              * The group owns the selection, because "one at a time" is not a thing a
              * button can decide for itself — the same division as `pf-radio-group`. Each
              * `pf-button-group-item` renders a real `<button>` in its own shadow root, so
@@ -11623,7 +11711,14 @@ declare module "@stencil/core" {
              * a roving-tabindex pattern, unlike a toolbar or a tab strip.
              * `value` is one comma-separated string, because that is what an attribute
              * can carry; `pfSelectionChange` also reports the parsed array, which is what a
-             * framework consumer usually wants.
+             * framework consumer usually wants. In `multiple` mode the form receives one
+             * entry per chosen value under the one `name`, as a native `multiple` select
+             * submits.
+             * The `group` role is on the outlined row inside the shadow root, not on the
+             * host, because the label, description and error live in that shadow root and
+             * an IDREF from the light-DOM host into it resolves to nothing. From the row
+             * all three references are same-root. Without a `label`, an `aria-label` on
+             * the host is copied onto the row.
              */
             "pf-button-group": LocalJSX.IntrinsicElements["pf-button-group"] & JSXBase.HTMLAttributes<HTMLPfButtonGroupElement>;
             /**

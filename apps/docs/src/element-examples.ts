@@ -157,10 +157,40 @@ export const elementExamples: Record<string, ElementExample> = {
   },
 
   'pf-button-group': {
-    html: `<pf-button-group value="week">
+    html: `<pf-button-group value="week" aria-label="Range">
   <pf-button-group-item value="day">Day</pf-button-group-item>
   <pf-button-group-item value="week">Week</pf-button-group-item>
   <pf-button-group-item value="month">Month</pf-button-group-item>
+</pf-button-group>
+
+<pf-button-group
+  name="cycle"
+  label="Billing cycle"
+  description="Yearly saves two months."
+  value="yearly"
+>
+  <pf-button-group-item value="monthly">Monthly</pf-button-group-item>
+  <pf-button-group-item value="yearly">Yearly</pf-button-group-item>
+</pf-button-group>
+
+<pf-button-group
+  name="seats"
+  label="Seats"
+  required
+  error="Choose how many people will use it."
+>
+  <pf-button-group-item value="1">Just me</pf-button-group-item>
+  <pf-button-group-item value="5">Up to 5</pf-button-group-item>
+  <pf-button-group-item value="20">Up to 20</pf-button-group-item>
+</pf-button-group>`,
+    interactive: `<pf-button-group
+  name="cycle"
+  label="Billing cycle"
+  description="Yearly saves two months."
+  value="yearly"
+>
+  <pf-button-group-item value="monthly">Monthly</pf-button-group-item>
+  <pf-button-group-item value="yearly">Yearly</pf-button-group-item>
 </pf-button-group>`,
   },
 

@@ -3384,6 +3384,15 @@ try {
 
         const items = Array.from(group.querySelectorAll('pf-button-group-item'));
         if (items.length < 4) return { error: `only ${items.length} buttons in the fixture` };
+        // The outline is the shadow row the buttons are slotted into, not the
+        // host: the host is the field, with the label above and the hint below.
+        const outline = group.shadowRoot.querySelector('[part="group"]');
+        if (!outline) return { error: 'no [part="group"] in the shadow root' };
+        const part = (host, name) => host.shadowRoot.querySelector(`[part="${name}"]`);
+        const invalid = document.querySelector('[data-testid="button-group-invalid"]');
+        if (!invalid) return { error: 'the consumer app has no invalid pf-button-group' };
+        const invalidOutline = part(invalid, 'group');
+        const rect = (node) => node?.getBoundingClientRect();
         const button = (index) => items[index].shadowRoot.querySelector('[part="button"]');
         const box = (index) => button(index).getBoundingClientRect();
         const radius = (index) => getComputedStyle(button(index)).borderTopLeftRadius;
@@ -3401,10 +3410,10 @@ try {
            * colour. Measured against the group's padding box, which is its
            * border box less the border — the box a fill must stay within.
            */
-          groupBorder: parseFloat(getComputedStyle(group).borderTopWidth),
+          groupBorder: parseFloat(getComputedStyle(outline).borderTopWidth),
           outside: (() => {
-            const outer = group.getBoundingClientRect();
-            const edge = parseFloat(getComputedStyle(group).borderTopWidth);
+            const outer = outline.getBoundingClientRect();
+            const edge = parseFloat(getComputedStyle(outline).borderTopWidth);
             return items
               .map((_, index) => box(index))
               .filter(
@@ -3425,6 +3434,59 @@ try {
           plainOpacity: getComputedStyle(button(0)).opacity,
           dotBackground: getComputedStyle(items[2].shadowRoot.querySelector('[part="dot"]'))
             .backgroundColor,
+          /*
+           * The field, laid out like pf-input: label, row, hint, error, top to
+           * bottom. `color` is inherited, so an unresolved alias leaves the
+           * text the body's colour -- not black, measured -- which is the
+           * label's colour. So each of the other three is checked against the
+           * label. The label's own alias is the body colour today, and a
+           * check for it could not fail, so there is none.
+           */
+          field: (() => {
+            const label = rect(part(group, 'label'));
+            const description = rect(part(group, 'description'));
+            const row = rect(outline);
+            const invalidLabel = rect(part(invalid, 'label'));
+            const invalidRow = rect(invalidOutline);
+            const error = rect(part(invalid, 'error'));
+            const invalidButtons = Array.from(invalid.querySelectorAll('pf-button-group-item')).map(
+              (node) => rect(node.shadowRoot.querySelector('[part="button"]')),
+            );
+            const lastButton = invalidButtons.at(-1);
+            return {
+              present: Boolean(label && description && invalidLabel && error),
+              order:
+                label && description && invalidLabel && error
+                  ? [
+                      label.bottom <= row.top + 0.5,
+                      row.bottom <= description.top + 0.5,
+                      invalidLabel.bottom <= invalidRow.top + 0.5,
+                      invalidRow.bottom <= error.top + 0.5,
+                    ]
+                  : [],
+              // A long error widens the field; the outline must stay the
+              // width of its buttons rather than stretching under the text.
+              outlineOverhang:
+                invalidRow && lastButton ? invalidRow.right - lastButton.right : null,
+              // Against the buttons, not the outline: a stretched outline is as wide
+              // as the error, which would excuse the very defect being looked for.
+              errorWider:
+                error && lastButton
+                  ? error.width > lastButton.right - invalidButtons[0].left
+                  : null,
+              labelColor: getComputedStyle(part(group, 'label')).color,
+              descriptionColor: getComputedStyle(part(group, 'description')).color,
+              errorColor: getComputedStyle(part(invalid, 'error')).color,
+              asterisk: invalid.shadowRoot.querySelector('.required')
+                ? getComputedStyle(invalid.shadowRoot.querySelector('.required')).color
+                : null,
+              plainBorder: getComputedStyle(outline).borderTopColor,
+              invalidBorder: getComputedStyle(invalidOutline).borderTopColor,
+              // An unresolved border colour falls back to currentcolor, which
+              // differs from the plain border too -- so that is the fingerprint.
+              invalidCurrentColor: getComputedStyle(invalidOutline).color,
+            };
+          })(),
         };
 
         /*
@@ -3510,6 +3572,55 @@ try {
         problems.push(
           `pf-button-group reported "${state.echo}" to the host framework, expected day`,
         );
+      }
+
+      const field = state.field;
+      if (!field.present) {
+        problems.push('pf-button-group drew no label, description or error for a field');
+      } else {
+        if (!field.order.every(Boolean)) {
+          problems.push(
+            `pf-button-group's field is out of order ${JSON.stringify(field.order)} — ` +
+              'expected label, buttons, description, error from top to bottom',
+          );
+        }
+        if (!field.errorWider) {
+          problems.push(
+            "the invalid fixture's error is no wider than its buttons, so the outline " +
+              'width check below proves nothing',
+          );
+        }
+        if (field.outlineOverhang === null || Math.abs(field.outlineOverhang - 1) > 0.5) {
+          problems.push(
+            `the group's outline ends ${field.outlineOverhang}px past its last button, ` +
+              'expected its 1px border — it stretched under the error',
+          );
+        }
+        for (const [name, color] of [
+          ['description', field.descriptionColor],
+          ['error', field.errorColor],
+          ['required asterisk', field.asterisk],
+        ]) {
+          if (isTransparent(color) || color === field.labelColor) {
+            problems.push(
+              `pf-button-group's ${name} computes ${color}, the label's own colour — ` +
+                'its alias did not resolve',
+            );
+          }
+        }
+        if (field.errorColor === field.descriptionColor) {
+          problems.push(`pf-button-group's error looks like its description (${field.errorColor})`);
+        }
+        if (
+          isTransparent(field.invalidBorder) ||
+          field.invalidBorder === field.plainBorder ||
+          field.invalidBorder === field.invalidCurrentColor
+        ) {
+          problems.push(
+            `an invalid pf-button-group's outline is ${field.invalidBorder}, the same as a ` +
+              `valid one's (${field.plainBorder}) — --pf-buttongroup-invalid-border did not apply`,
+          );
+        }
       }
     }
   }

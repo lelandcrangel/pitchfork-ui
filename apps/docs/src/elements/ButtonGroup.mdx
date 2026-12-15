@@ -15,7 +15,8 @@ import * as ButtonGroupStories from './ButtonGroup.stories';
 # `<pf-button-group>`
 
 
-A row of joined toggle buttons: pick one, or several.
+A row of joined toggle buttons: pick one, or several. With a `label` it is a
+form field like `pf-select`, and with a `name` it submits like one.
 
 The group owns the selection, because "one at a time" is not a thing a
 button can decide for itself — the same division as `pf-radio-group`. Each
@@ -25,7 +26,15 @@ a roving-tabindex pattern, unlike a toolbar or a tab strip.
 
 `value` is one comma-separated string, because that is what an attribute
 can carry; `pfSelectionChange` also reports the parsed array, which is what a
-framework consumer usually wants.
+framework consumer usually wants. In `multiple` mode the form receives one
+entry per chosen value under the one `name`, as a native `multiple` select
+submits.
+
+The `group` role is on the outlined row inside the shadow root, not on the
+host, because the label, description and error live in that shadow root and
+an IDREF from the light-DOM host into it resolves to nothing. From the row
+all three references are same-root. Without a `label`, an `aria-label` on
+the host is copied onto the row.
 
 ## Example
 
@@ -35,8 +44,13 @@ framework consumer usually wants.
 
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
+| `description` | `description` | `string \| undefined` | — | A hint below the buttons, read out as the group's description. |
 | `disabled` | `disabled` | `boolean` | `false` | Disable every button. Reflected, and pushed down. |
+| `error` | `error` | `string \| undefined` | — | Error message. Its presence is what marks the field invalid. |
+| `label` | `label` | `string \| undefined` | — | The field's label, which also names the group. |
 | `multiple` | `multiple` | `boolean` | `false` | Allow several at once. Reflected for the stylesheet. |
+| `name` | `name` | `string \| undefined` | — | Submitted under this name. Reflected, because a form-associated element takes a plain value's submission name from the attribute. |
+| `required` | `required` | `boolean` | `false` | Nothing chosen is a constraint failure. Reflected for the stylesheet. |
 | `value` | `value` | `string` | `''` | The chosen value, or values, as one comma-separated string. |
 
 ## Events
@@ -49,13 +63,26 @@ framework consumer usually wants.
 
 | Method | Signature | Description |
 | --- | --- | --- |
+| `checkValidity()` | `checkValidity() => Promise<boolean>` | A form-associated custom element does not inherit this. |
+| `getValidationMessage()` | `getValidationMessage() => Promise<string>` | The message explaining why the field is invalid, or an empty string. |
 | `refresh()` | `refresh() => Promise<void>` | Re-reads the children, for a consumer who changed one through a property. |
+| `reportValidity()` | `reportValidity() => Promise<boolean>` | As `checkValidity`, but also shows the browser's validation message. |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
 | _(default)_ | the `pf-button-group-item` children. |
+
+## Shadow parts
+
+| Part | Description |
+| --- | --- |
+| `description` | the hint below the buttons. |
+| `error` | the error message below the buttons. |
+| `field` | the wrapper around label, buttons, description and error. |
+| `group` | the outlined row the buttons are slotted into. |
+| `label` | the field's label. |
 
 ## Usage
 

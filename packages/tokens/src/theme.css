@@ -317,6 +317,7 @@
   --pf-buttongroup-action-primary-hover: var(--color-semantic-action-primary-hover);
   --pf-buttongroup-action-primary-text: var(--color-semantic-action-primary-text);
   --pf-buttongroup-dot-selected: var(--color-base-white);
+  --pf-buttongroup-invalid-border: var(--color-semantic-status-danger-border);
 
   /* RadioButton aliases */
   --pf-radio-checked-color: var(--color-semantic-action-primary);

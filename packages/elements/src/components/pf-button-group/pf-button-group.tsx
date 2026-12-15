@@ -1,5 +1,11 @@
-import { formatValueList, parseValueList, toggleValueInList } from '@pitchfork-ui/core';
 import {
+  composeDescribedBy,
+  formatValueList,
+  parseValueList,
+  toggleValueInList,
+} from '@pitchfork-ui/core';
+import {
+  AttachInternals,
   Component,
   Element,
   Event,
@@ -9,11 +15,16 @@ import {
   Listen,
   Method,
   Prop,
+  State,
   Watch,
 } from '@stencil/core';
 
+import { controlAriaLabel } from '../../control-label';
+import { applyControlValidity } from '../../form-validity';
+
 /**
- * A row of joined toggle buttons: pick one, or several.
+ * A row of joined toggle buttons: pick one, or several. With a `label` it is a
+ * form field like `pf-select`, and with a `name` it submits like one.
  *
  * The group owns the selection, because "one at a time" is not a thing a
  * button can decide for itself — the same division as `pf-radio-group`. Each
@@ -23,17 +34,39 @@ import {
  *
  * `value` is one comma-separated string, because that is what an attribute
  * can carry; `pfSelectionChange` also reports the parsed array, which is what a
- * framework consumer usually wants.
+ * framework consumer usually wants. In `multiple` mode the form receives one
+ * entry per chosen value under the one `name`, as a native `multiple` select
+ * submits.
+ *
+ * The `group` role is on the outlined row inside the shadow root, not on the
+ * host, because the label, description and error live in that shadow root and
+ * an IDREF from the light-DOM host into it resolves to nothing. From the row
+ * all three references are same-root. Without a `label`, an `aria-label` on
+ * the host is copied onto the row.
  *
  * @slot - the `pf-button-group-item` children.
+ * @part field - the wrapper around label, buttons, description and error.
+ * @part label - the field's label.
+ * @part group - the outlined row the buttons are slotted into.
+ * @part description - the hint below the buttons.
+ * @part error - the error message below the buttons.
  */
 @Component({
   tag: 'pf-button-group',
   styleUrl: 'pf-button-group.css',
+  formAssociated: true,
   shadow: true,
 })
 export class PfButtonGroup {
   @Element() el!: HTMLElement;
+
+  @AttachInternals() internals!: ElementInternals;
+
+  /**
+   * Submitted under this name. Reflected, because a form-associated element
+   * takes a plain value's submission name from the attribute.
+   */
+  @Prop({ reflect: true }) name?: string;
 
   /** The chosen value, or values, as one comma-separated string. */
   @Prop({ mutable: true, reflect: true }) value = '';
@@ -44,12 +77,36 @@ export class PfButtonGroup {
   /** Disable every button. Reflected, and pushed down. */
   @Prop({ reflect: true }) disabled = false;
 
+  /** The field's label, which also names the group. */
+  @Prop() label?: string;
+
+  /** A hint below the buttons, read out as the group's description. */
+  @Prop() description?: string;
+
+  /** Error message. Its presence is what marks the field invalid. */
+  @Prop() error?: string;
+
+  /** Nothing chosen is a constraint failure. Reflected for the stylesheet. */
+  @Prop({ reflect: true }) required = false;
+
   /** Fires when the selection changes, however it was changed. */
   @Event({ bubbles: false }) pfSelectionChange!: EventEmitter<{ value: string; values: string[] }>;
 
+  /**
+   * Whether the platform says this control is disabled — by its own
+   * `disabled` or by an enclosing `<fieldset disabled>`. Without it the host
+   * drops out of the submission while every button inside stays usable.
+   */
+  @State() formDisabled = false;
+
+  /** The value a form reset restores, which is the initial attribute. */
+  private initialValue = '';
+
   /** The light DOM is readable here, so first paint is already right. */
   componentWillLoad() {
+    this.initialValue = this.value;
     this.sync();
+    this.syncFormState();
   }
 
   componentDidLoad() {
@@ -59,14 +116,77 @@ export class PfButtonGroup {
   @Watch('value')
   @Watch('multiple')
   @Watch('disabled')
+  @Watch('formDisabled')
   handleStateChange() {
     this.sync();
+  }
+
+  /*
+   * `name` is watched because in `multiple` mode it is built into a FormData,
+   * which ignores the attribute — so a name assigned after load would
+   * otherwise never reach the submission.
+   */
+  @Watch('name')
+  @Watch('value')
+  @Watch('multiple')
+  @Watch('error')
+  @Watch('required')
+  syncFormState() {
+    const chosen = this.chosen;
+
+    if (chosen.length === 0) {
+      // Absent from the submission, as a native control with nothing chosen.
+      this.internals.setFormValue(null);
+    } else if (this.multiple) {
+      if (this.name) {
+        const data = new FormData();
+        for (const value of chosen) data.append(this.name, value);
+        this.internals.setFormValue(data);
+      } else {
+        this.internals.setFormValue(null);
+      }
+    } else {
+      this.internals.setFormValue(chosen[0]);
+    }
+
+    applyControlValidity(this.internals, chosen.length > 0, this.required, this.error);
   }
 
   /** Re-reads the children, for a consumer who changed one through a property. */
   @Method()
   async refresh() {
     this.sync();
+  }
+
+  /** A form-associated custom element does not inherit this. */
+  @Method()
+  async checkValidity(): Promise<boolean> {
+    return this.internals.checkValidity();
+  }
+
+  /** As `checkValidity`, but also shows the browser's validation message. */
+  @Method()
+  async reportValidity(): Promise<boolean> {
+    return this.internals.reportValidity();
+  }
+
+  /** The message explaining why the field is invalid, or an empty string. */
+  @Method()
+  async getValidationMessage(): Promise<string> {
+    return this.internals.validationMessage;
+  }
+
+  /** A reset restores the choice the group started with. */
+  formResetCallback() {
+    this.value = this.initialValue;
+  }
+
+  formDisabledCallback(disabled: boolean) {
+    this.formDisabled = disabled;
+  }
+
+  private get controlDisabled() {
+    return this.disabled || this.formDisabled;
   }
 
   /** Direct children only: a nested group owns its own buttons. */
@@ -100,7 +220,7 @@ export class PfButtonGroup {
        * would lose a button they had disabled on its own — and un-disable it
        * the moment the group was enabled again.
        */
-      node.groupDisabled = this.disabled;
+      node.groupDisabled = this.controlDisabled;
     }
   }
 
@@ -111,7 +231,7 @@ export class PfButtonGroup {
   @Listen('pfButtonGroupSelect')
   handleSelect(event: CustomEvent<{ value: string }>) {
     event.stopPropagation();
-    if (this.disabled) return;
+    if (this.controlDisabled) return;
 
     const item = this.items.find((candidate) => this.itemValue(candidate) === event.detail.value);
     if (!item || (item as HTMLElement & { disabled?: boolean }).disabled) return;
@@ -126,9 +246,60 @@ export class PfButtonGroup {
   }
 
   render() {
+    // Literal IDs: they are scoped to this shadow root, which is also what
+    // makes every reference below a same-root one that resolves.
+    const describedBy = composeDescribedBy(
+      this.required && 'required',
+      this.description && 'description',
+      this.error && 'error',
+    );
+
     return (
-      <Host role="group">
-        <slot onSlotchange={() => this.refresh()} />
+      <Host>
+        <div class="field" part="field">
+          {this.label && (
+            <span class="label" part="label" id="label">
+              {this.label}
+              {this.required && (
+                <span class="required" aria-hidden="true">
+                  *
+                </span>
+              )}
+            </span>
+          )}
+          {/*
+           * `aria-required` and `aria-invalid` are not supported on the group
+           * role, so both reach a reader through the description instead: the
+           * error is in it, and so is this word. A hidden node still counts
+           * when it is referenced, so it needs no visually-hidden styling,
+           * and the asterisk beside the label stays aria-hidden.
+           */}
+          {this.required && (
+            <span id="required" hidden>
+              Required
+            </span>
+          )}
+          <div
+            class={{ group: true, 'group--invalid': Boolean(this.error) }}
+            part="group"
+            role="group"
+            aria-labelledby={this.label ? 'label' : null}
+            aria-label={controlAriaLabel(this.el, this.label)}
+            aria-describedby={describedBy}
+          >
+            <slot onSlotchange={() => this.refresh()} />
+          </div>
+          {this.description && (
+            <p class="description" part="description" id="description">
+              {this.description}
+            </p>
+          )}
+          {this.error && (
+            <p class="error" part="error" id="error">
+              {this.error}
+            </p>
+          )}
+        </div>
       </Host>
     );
   }
