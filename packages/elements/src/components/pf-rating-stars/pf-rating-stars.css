@@ -11,7 +11,7 @@
 
 .track {
   display: inline-flex;
-  gap: 2px;
+  gap: var(--space-0-5);
 }
 
 .star {

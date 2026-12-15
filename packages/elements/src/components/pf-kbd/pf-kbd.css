@@ -23,7 +23,7 @@ kbd {
 :host([size='md']) kbd {
   font-size: var(--font-size-xs);
   min-width: 1.5em;
-  padding: 3px 6px;
+  padding: var(--space-0-75) var(--space-1-5);
 }
 
 :host([size='sm']) kbd {

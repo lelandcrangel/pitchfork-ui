@@ -22,7 +22,7 @@
  * every row without the table walking them. The pf-option bridge again.
  */
 :host {
-  --pf-table-cell-padding-block: 14px;
+  --pf-table-cell-padding-block: var(--space-3-5);
   --pf-table-head-position: static;
   --pf-table-row-stripe: transparent;
   --pf-table-row-hover: transparent;
