@@ -7,6 +7,8 @@
  */
 import { expect, test } from 'vitest';
 import './components/pf-button/pf-button';
+import './components/pf-button-group/pf-button-group';
+import './components/pf-button-group-item/pf-button-group-item';
 import './components/pf-checkbox/pf-checkbox';
 import './components/pf-combobox/pf-combobox';
 import './components/pf-date-picker/pf-date-picker';
@@ -111,6 +113,42 @@ test('pf-radio-group refuses a pick inside a disabled fieldset', async () => {
   await new Promise((resolve) => requestAnimationFrame(resolve));
 
   expect(group.value).toBe('free');
+});
+
+/*
+ * Not in CONTROLS: its buttons are in each item's shadow root, not its own,
+ * so the loop above would find nothing to check.
+ */
+test('pf-button-group is disabled by a disabled fieldset, and refuses a pick', async () => {
+  await mount(`
+    <form><fieldset disabled>
+      <pf-button-group name="cycle" label="Cycle" value="monthly">
+        <pf-button-group-item value="monthly">Monthly</pf-button-group-item>
+        <pf-button-group-item value="yearly">Yearly</pf-button-group-item>
+      </pf-button-group>
+    </fieldset></form>`);
+  const group = document.querySelector('pf-button-group') as HTMLElement & { value: string };
+  const buttons = () =>
+    Array.from(document.querySelectorAll('pf-button-group-item')).map((item) =>
+      item.shadowRoot!.querySelector('button')!,
+    );
+  await until(() => buttons().every((el) => el.disabled), 'the fieldset to disable the buttons');
+
+  // Dispatched: a disabled button takes no click, and the group must refuse too.
+  document.querySelectorAll('pf-button-group-item')[1].dispatchEvent(
+    new CustomEvent('pfButtonGroupSelect', {
+      detail: { value: 'yearly' },
+      bubbles: true,
+      composed: true,
+    }),
+  );
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  expect(group.value).toBe('monthly');
+
+  document.querySelector('fieldset')!.disabled = false;
+  await until(() => buttons().every((el) => !el.disabled), 'the fieldset to enable');
+  buttons()[1].click();
+  await until(() => group.value === 'yearly', 'the pick to take');
 });
 
 test.each(['pf-button', 'pf-utility-button'])(

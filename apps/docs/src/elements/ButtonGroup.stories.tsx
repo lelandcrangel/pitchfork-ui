@@ -10,10 +10,23 @@ const example = elementExamples['pf-button-group'];
 
 const meta = {
   title: 'Components/ButtonGroup',
-  args: { disabled: false, multiple: false, value: 'week' },
+  args: {
+    disabled: false,
+    multiple: false,
+    required: false,
+    value: 'yearly',
+    name: 'cycle',
+    label: 'Billing cycle',
+    description: 'Yearly saves two months.',
+  },
   argTypes: {
+    description: { control: 'text' },
     disabled: { control: 'boolean' },
+    error: { control: 'text' },
+    label: { control: 'text' },
     multiple: { control: 'boolean' },
+    name: { control: 'text' },
+    required: { control: 'boolean' },
     value: { control: 'text' },
   },
   render: (args) => (

@@ -1049,6 +1049,8 @@ export function App() {
       <div className="row">
         <PfButtonGroup
           value={range}
+          label="Range"
+          description="Every chart on the page follows it."
           data-testid="button-group"
           onPfSelectionChange={(event) => setRange(event.detail.value)}
         >
@@ -1064,6 +1066,19 @@ export function App() {
           </PfButtonGroupItem>
         </PfButtonGroup>
         <output data-testid="button-group-value">{range}</output>
+      </div>
+      {/* The same group as a field in its error state: label, outline and message. */}
+      <div className="row">
+        <PfButtonGroup
+          name="seats"
+          label="Seats"
+          required
+          error="Choose how many people will use it, so we can size the workspace."
+          data-testid="button-group-invalid"
+        >
+          <PfButtonGroupItem value="1">Just me</PfButtonGroupItem>
+          <PfButtonGroupItem value="5">Up to 5</PfButtonGroupItem>
+        </PfButtonGroup>
       </div>
 
       {/*

@@ -224,9 +224,14 @@ export const PfButton: StencilVueComponent<JSX.PfButton> = /*@__PURE__*/ defineC
 
 
 export const PfButtonGroup: StencilVueComponent<JSX.PfButtonGroup> = /*@__PURE__*/ defineContainer<JSX.PfButtonGroup>('pf-button-group', definePfButtonGroup, [
+  'name',
   'value',
   'multiple',
   'disabled',
+  'label',
+  'description',
+  'error',
+  'required',
   'pfSelectionChange'
 ], [
   'pfSelectionChange'

@@ -1,23 +1,69 @@
 /*
- * The group draws the outline, and every button's fill sits inside it. The
- * buttons used to carry the outer border themselves, each lapping a pixel over
- * the last, which put a selected button's brand-coloured border -- and any
- * hover fill -- on top of the group's edge instead of within it.
+ * The host is the field; the outlined row inside it is the group. It stays
+ * inline, as the bare group always was, so a group in a toolbar or beside
+ * other controls keeps its place in the line.
  */
 :host {
-  align-items: stretch;
-  background: var(--pf-buttongroup-bg);
-  border: 1px solid var(--pf-buttongroup-border);
-  border-radius: var(--radius-md);
-  display: inline-flex;
-  flex-wrap: wrap;
+  display: inline-block;
+  vertical-align: middle;
 }
 
 :host([hidden]) {
   display: none;
 }
 
-/* The buttons have to be flex items of the host, not of a box inside it. */
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.label {
+  color: var(--pf-buttongroup-field-label, var(--pf-field-label));
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.required {
+  color: var(--pf-field-required);
+  margin-inline-start: var(--space-1);
+}
+
+/*
+ * The group draws the outline, and every button's fill sits inside it. The
+ * buttons used to carry the outer border themselves, each lapping a pixel over
+ * the last, which put a selected button's brand-coloured border -- and any
+ * hover fill -- on top of the group's edge instead of within it.
+ *
+ * `justify-self: start` keeps the outline to the buttons' own width when a
+ * long description makes the field wider than they are.
+ */
+.group {
+  align-items: stretch;
+  background: var(--pf-buttongroup-bg);
+  border: 1px solid var(--pf-buttongroup-border);
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+}
+
+.group--invalid {
+  border-color: var(--pf-buttongroup-invalid-border);
+}
+
+.description {
+  color: var(--pf-buttongroup-field-description, var(--pf-field-description));
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+.error {
+  color: var(--pf-buttongroup-field-error, var(--pf-field-error));
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+/* The buttons have to be flex items of the group, not of a box inside it. */
 slot {
   display: contents;
 }

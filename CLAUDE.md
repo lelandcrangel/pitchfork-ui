@@ -1421,6 +1421,17 @@ exceeded` pointing into the mock DOM's selector engine, which reads as a
   one thing unasked: a form-associated element with a `readonly` attribute is
   barred from constraint validation, measured — code to skip validation
   there is redundant.
+- **A group's name and description go on a box in its shadow root, and its
+  required state goes in the description.** `pf-button-group` used to carry
+  `role="group"` on the host, which is where an `aria-labelledby` pointing at
+  its own label could never resolve. The role is on the outlined row now,
+  the `pf-radio-group` arrangement. `aria-required` and `aria-invalid` are
+  not supported on the `group` role, so a required group references a
+  `hidden` node reading "Required" from `aria-describedby`. A referenced
+  node counts even while hidden, so it needs no visually-hidden styling.
+  Chromium's tree reports "Required Billed on the first." for it, measured.
+  The group's buttons are in each item's shadow root, so it has its own
+  fieldset test instead of a place in that spec's `CONTROLS` loop.
 - **A button in a shadow root has no form owner**, so `pf-button`'s
   `type="submit"` did nothing at all. The host is form-associated and calls
   `form.requestSubmit()` itself; the inner button is always `type="button"`.

@@ -907,6 +907,8 @@ registerIconGlyphs({
       <div class="row">
         <pf-button-group
           [value]="range()"
+          label="Range"
+          description="Every chart on the page follows it."
           data-testid="button-group"
           (pfSelectionChange)="range.set($event.detail.value)"
         >
@@ -916,6 +918,19 @@ registerIconGlyphs({
           <pf-button-group-item value="year" disabled>Year</pf-button-group-item>
         </pf-button-group>
         <output data-testid="button-group-value">{{ range() }}</output>
+      </div>
+      <!-- The same group as a field in its error state; see the React consumer. -->
+      <div class="row">
+        <pf-button-group
+          name="seats"
+          label="Seats"
+          required
+          error="Choose how many people will use it, so we can size the workspace."
+          data-testid="button-group-invalid"
+        >
+          <pf-button-group-item value="1">Just me</pf-button-group-item>
+          <pf-button-group-item value="5">Up to 5</pf-button-group-item>
+        </pf-button-group>
       </div>
 
       <!-- Dismissal waits on the animation, not a timeout; see the React consumer. -->
