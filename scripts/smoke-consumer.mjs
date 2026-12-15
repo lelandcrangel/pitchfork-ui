@@ -6124,7 +6124,7 @@ try {
   } else if (darkBorders.disabled !== darkBorders.enabled) {
     problems.push(
       `a disabled control border is ${darkBorders.disabled} in dark mode where an enabled one ` +
-        `is ${darkBorders.enabled}; they mirror each other in light mode and must in dark`,
+        `is ${darkBorders.enabled}; a disabled edge must never be the more prominent of the two`,
     );
   }
 
@@ -6136,7 +6136,9 @@ try {
    * beside them went dark. A destructive utility button hovered to the same
    * near-white pink in both modes, under pale-red dark-mode text. Each now
    * moves with the theme, so each has to read differently under
-   * [data-theme=dark] than without it. Probed by
+   * [data-theme=dark] than without it. The switch's off track left this list
+   * when it became border.control, which is gray-500 in both modes on purpose;
+   * the control-edge check measures it instead. Probed by
    * putting `var(--color-gray-100)` back on the neutral badge: it reads
    * #f1f5f9 in both modes and this names it.
    */
@@ -6156,7 +6158,6 @@ try {
       '--pf-rating-badge-text',
       '--pf-utility-btn-destructive-bg-hover',
       '--pf-mix-base',
-      '--pf-switch-track-bg',
       '--pf-subtle-hover-overlay',
       '--pf-slider-danger-fill',
       '--pf-dropdown-icon-danger',
@@ -6283,6 +6284,128 @@ try {
   for (const { name, theme, ratio } of mixed.measured ?? []) {
     if (ratio < 4.5) {
       problems.push(`${name} is ${ratio.toFixed(2)}:1 in ${theme} mode, under 4.5:1`);
+    }
+  }
+
+  /*
+   * A form control's edge is what tells a reader it is a control, so WCAG
+   * 1.4.11 asks 3:1 for it against what it sits on. Every control's resting
+   * border was `border.default`, gray-200, 1.23:1 on white, and the switch's
+   * off track gray-300, 1.48:1 -- and `check:contrast` cannot see either,
+   * because it pairs text tokens. So this draws each control and measures the
+   * edge as computed, in both modes, against the page background and against
+   * the control's own fill where it has one (the edge separates the two).
+   * Probed by pointing `--pf-control-border` back at border.default: every
+   * bordered control is named at 1.23:1 in light mode.
+   */
+  const controlEdges = await page
+    .evaluate(async () => {
+      const root = document.documentElement;
+      const before = root.getAttribute('data-theme');
+      const stage = document.createElement('div');
+      stage.style.cssText = 'position:absolute;left:0;top:0;width:400px;';
+      stage.innerHTML =
+        '<pf-input label="Input"></pf-input>' +
+        '<pf-textarea label="Textarea"></pf-textarea>' +
+        '<pf-select label="Select"><pf-option value="a">A</pf-option></pf-select>' +
+        '<pf-combobox label="Combobox"><pf-option value="a">A</pf-option></pf-combobox>' +
+        '<pf-multi-select label="Multi"><pf-option value="a">A</pf-option></pf-multi-select>' +
+        '<pf-date-picker label="Date"></pf-date-picker>' +
+        '<pf-rich-text-editor label="Rich text"></pf-rich-text-editor>' +
+        '<pf-checkbox label="Checkbox"></pf-checkbox>' +
+        '<pf-switch label="Switch"></pf-switch>';
+      document.body.append(stage);
+
+      // [element, selector, which property draws the edge]
+      const controls = [
+        ['pf-input', '.control', 'border'],
+        ['pf-textarea', '.textarea', 'border'],
+        ['pf-select', '.trigger', 'border'],
+        ['pf-combobox', '.control', 'border'],
+        ['pf-multi-select', '.trigger', 'border'],
+        ['pf-date-picker', '.trigger', 'border'],
+        ['pf-rich-text-editor', '.box', 'border'],
+        ['pf-checkbox', '.input', 'border'],
+        ['pf-switch', '.input', 'background'],
+      ];
+      const find = () =>
+        controls.map(([tag, selector, kind]) => [
+          tag,
+          stage.querySelector(tag)?.shadowRoot?.querySelector(selector),
+          kind,
+        ]);
+      const deadline = Date.now() + 3000;
+      while (find().some(([, node]) => !node)) {
+        if (Date.now() > deadline) {
+          stage.remove();
+          return { error: `${find().find(([, node]) => !node)[0]} never rendered` };
+        }
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+
+      const canvas = document
+        .createElement('canvas')
+        .getContext('2d', { willReadFrequently: true });
+      // Composites over the page, so a translucent fill reads as it is drawn.
+      const rgba = (color, under) => {
+        canvas.clearRect(0, 0, 1, 1);
+        if (under) {
+          canvas.fillStyle = under;
+          canvas.fillRect(0, 0, 1, 1);
+        }
+        canvas.fillStyle = color;
+        canvas.fillRect(0, 0, 1, 1);
+        return [...canvas.getImageData(0, 0, 1, 1).data];
+      };
+      const luminance = ([r, g, b]) => {
+        const [lr, lg, lb] = [r, g, b].map((byte) => {
+          const channel = byte / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+      };
+      const ratio = (a, b) => {
+        const [x, y] = [luminance(a), luminance(b)];
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+      };
+
+      const measured = [];
+      for (const theme of ['light', 'dark']) {
+        root.setAttribute('data-theme', theme);
+        const page = getComputedStyle(root).getPropertyValue('--color-semantic-background-default');
+        for (const [tag, node, kind] of find()) {
+          // The controls transition their border and fill, so straight after
+          // the theme flips the computed value is the *old* mode's colour.
+          // Finishing them reads the colour the mode actually draws; without
+          // it, dark mode measured light mode's colours again.
+          // A style flush first, so the transitions exist to be finished.
+          node.getBoundingClientRect();
+          for (const animation of node.getAnimations()) animation.finish();
+          const style = getComputedStyle(node);
+          const edge = rgba(kind === 'border' ? style.borderTopColor : style.backgroundColor, page);
+          const against = [['the page', rgba(page)]];
+          if (kind === 'border' && rgba(style.backgroundColor)[3] > 0) {
+            against.push(['its own fill', rgba(style.backgroundColor, page)]);
+          }
+          for (const [what, surface] of against) {
+            measured.push({ tag, theme, what, ratio: ratio(edge, surface) });
+          }
+        }
+      }
+      if (before === null) root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', before);
+      stage.remove();
+      return { measured };
+    })
+    .catch((error) => ({ error: String(error) }));
+
+  if (controlEdges.error) problems.push(`control edge contrast: ${controlEdges.error}`);
+  for (const { tag, theme, what, ratio } of controlEdges.measured ?? []) {
+    if (ratio < 3) {
+      problems.push(
+        `${tag}'s edge is ${ratio.toFixed(2)}:1 against ${what} in ${theme} mode, ` +
+          'under the 3:1 WCAG 1.4.11 asks of a control',
+      );
     }
   }
 

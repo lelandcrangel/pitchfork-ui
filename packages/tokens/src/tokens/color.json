@@ -314,7 +314,7 @@
         "default": {
           "$value": "{color.gray.200}",
           "$type": "color",
-          "$description": "Drives --pf-control-border and --pf-button-secondary-border, which are UI components under WCAG 1.4.11 and need 3:1. In dark mode gray-700 gave 1.72:1 on the default background and 1.41:1 on raised, and gray-600 only reaches 2.36:1, so gray-500 is the darkest step that passes.",
+          "$description": "Cards, dividers and the secondary button's border. Form controls read border.control instead, because their edge is what identifies them and gray-200 is 1.23:1 on white. In dark mode gray-700 gave 1.72:1 on the default background and 1.41:1 on raised, and gray-600 only reaches 2.36:1, so gray-500 is the darkest step that passes.",
           "$extensions": {
             "pitchfork.dark": "{color.gray.500}"
           }
@@ -323,6 +323,22 @@
           "$value": "{color.gray.300}",
           "$type": "color",
           "$description": "Moves with border.default in dark mode, because it is the hover state of those same borders and would otherwise be identical to their resting state.",
+          "$extensions": {
+            "pitchfork.dark": "{color.gray.400}"
+          }
+        },
+        "control": {
+          "$value": "{color.gray.500}",
+          "$type": "color",
+          "$description": "The resting boundary of a form control: input, select, textarea, checkbox and the rest. A control's border is what identifies it, so WCAG 1.4.11 asks for 3:1 against what it sits on. border.default is gray-200 in light mode, 1.23:1 on white, which is right for a card or a divider and fails for a control; gray-500 is 4.76:1 on white, 4.55:1 on background.subtle and 4.34:1 on background.disabled. The dark value is border.default's, which already passes on the backgrounds a control sits on: 3.75:1 on default and 3.07:1 on raised (it is 2.18:1 on the dark background.subtle).",
+          "$extensions": {
+            "pitchfork.dark": "{color.gray.500}"
+          }
+        },
+        "control-hover": {
+          "$value": "{color.gray.600}",
+          "$type": "color",
+          "$description": "The hover state of border.control, one step further from the background in each mode, so hovering never makes a control's edge fainter than at rest — border.strong is gray-300 in light mode and would have.",
           "$extensions": {
             "pitchfork.dark": "{color.gray.400}"
           }

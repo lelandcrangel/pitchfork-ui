@@ -36,7 +36,7 @@
 
 .box {
   background: var(--pf-rte-bg);
-  border: 1px solid var(--pf-rte-border);
+  border: 1px solid var(--pf-rte-box-border);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
