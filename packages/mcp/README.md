@@ -34,6 +34,14 @@ If the project you are working in has `@pitchfork-ui/elements` installed, the
 server answers from _that_ copy, so its answers match the version you are
 building against. Otherwise it answers from the copy bundled with the server.
 
+The bundled copy is the one from the elements release the server was published
+with, and the server is released again with every release of
+`@pitchfork-ui/elements` or `@pitchfork-ui/tokens`, so `npx` picks up the
+latest data the next time it fetches the server. `list_elements` names the
+version it is answering for. The elements and their React, Angular and Vue
+bindings are released together; each binding depends on the matching elements
+version, so installing a binding brings the right one.
+
 ## Tools
 
 | Tool              | What it does                                                                 |
