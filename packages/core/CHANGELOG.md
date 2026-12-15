@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/lelandcrangel/pitchfork-ui/compare/core-v0.4.0...core-v0.5.0) (2026-12-15)
+
+
+### Features
+
+* **core:** bundle eight more icons, and draw close as a plain cross ([9dee125](https://github.com/lelandcrangel/pitchfork-ui/commit/9dee125492b591c5d8142017609dfa32a2ad8449)), refs [#234](https://github.com/lelandcrangel/pitchfork-ui/issues/234)
+
 ## [0.4.0](https://github.com/lelandcrangel/pitchfork-ui/compare/core-v0.3.0...core-v0.4.0) (2026-11-19)
 
 

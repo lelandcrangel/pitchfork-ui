@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.0](https://github.com/lelandcrangel/pitchfork-ui/compare/tokens-v0.7.2...tokens-v0.8.0) (2026-12-15)
+
+
+### Features
+
+* **elements:** actions on the alert, a trailing nav slot, and header headings ([a4c887b](https://github.com/lelandcrangel/pitchfork-ui/commit/a4c887b270507dbd6c194035bcbda7a8d19ad653))
+* **elements:** make the button group a labelled form field ([3512da2](https://github.com/lelandcrangel/pitchfork-ui/commit/3512da2a0ccf4ace6e0db4f4e2e93dd424675138)), refs [#240](https://github.com/lelandcrangel/pitchfork-ui/issues/240)
+
+
+### Bug Fixes
+
+* **tokens:** give form control edges 3:1 contrast in light mode ([6357bc5](https://github.com/lelandcrangel/pitchfork-ui/commit/6357bc5e3391be57a9198029c6026cf88cf36e17)), refs [#233](https://github.com/lelandcrangel/pitchfork-ui/issues/233)
+* **tokens:** hold the dark control edge at 3:1 on background.subtle ([2b0673b](https://github.com/lelandcrangel/pitchfork-ui/commit/2b0673b2ebb04016cd5ecb958a19fc32b794b6b3))
+
 ## [0.7.2](https://github.com/lelandcrangel/pitchfork-ui/compare/tokens-v0.7.1...tokens-v0.7.2) (2026-11-30)
 
 

@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented below, grouped by date and feature area.
 
+## [0.20.0](https://github.com/lelandcrangel/pitchfork-ui/compare/react-v0.19.4...react-v0.20.0) (2026-12-15)
+
+
+### Features
+
+* **core:** bundle eight more icons, and draw close as a plain cross ([9dee125](https://github.com/lelandcrangel/pitchfork-ui/commit/9dee125492b591c5d8142017609dfa32a2ad8449)), refs [#234](https://github.com/lelandcrangel/pitchfork-ui/issues/234)
+
+
+### Bug Fixes
+
+* **tokens:** give form control edges 3:1 contrast in light mode ([6357bc5](https://github.com/lelandcrangel/pitchfork-ui/commit/6357bc5e3391be57a9198029c6026cf88cf36e17)), refs [#233](https://github.com/lelandcrangel/pitchfork-ui/issues/233)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @pitchfork-ui/core bumped from ^0.4.0 to ^0.5.0
+    * @pitchfork-ui/tokens bumped from ^0.7.2 to ^0.8.0
+
 ## [0.19.4](https://github.com/lelandcrangel/pitchfork-ui/compare/react-v0.19.3...react-v0.19.4) (2026-12-09)
 
 

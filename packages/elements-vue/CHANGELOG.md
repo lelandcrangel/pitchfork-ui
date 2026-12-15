@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-vue-v0.3.3...elements-vue-v0.4.0) (2026-12-15)
+
+
+### Features
+
+* **elements:** actions on the alert, a trailing nav slot, and header headings ([a4c887b](https://github.com/lelandcrangel/pitchfork-ui/commit/a4c887b270507dbd6c194035bcbda7a8d19ad653))
+* **elements:** make the button group a labelled form field ([3512da2](https://github.com/lelandcrangel/pitchfork-ui/commit/3512da2a0ccf4ace6e0db4f4e2e93dd424675138)), refs [#240](https://github.com/lelandcrangel/pitchfork-ui/issues/240)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @pitchfork-ui/elements bumped from ^0.4.3 to ^0.5.0
+
 ## [0.3.3](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-vue-v0.3.2...elements-vue-v0.3.3) (2026-12-09)
 
 

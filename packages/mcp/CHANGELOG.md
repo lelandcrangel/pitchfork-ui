@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/lelandcrangel/pitchfork-ui/compare/mcp-v0.6.1...mcp-v0.7.0) (2026-12-15)
+
+
+### Features
+
+* **core:** bundle eight more icons, and draw close as a plain cross ([9dee125](https://github.com/lelandcrangel/pitchfork-ui/commit/9dee125492b591c5d8142017609dfa32a2ad8449)), refs [#234](https://github.com/lelandcrangel/pitchfork-ui/issues/234)
+
 ## [0.6.1](https://github.com/lelandcrangel/pitchfork-ui/compare/mcp-v0.6.0...mcp-v0.6.1) (2026-11-19)
 
 
