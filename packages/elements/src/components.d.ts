@@ -172,6 +172,12 @@ export namespace Components {
      * both goes wrong.
      * The role comes from core's `liveRegionRole`, so `warning` and `danger`
      * announce assertively and `info` and `success` wait their turn.
+     * An alert that asks for something can say what to do next: slot buttons
+     * into `actions` and they sit in a row below the body, wrapping onto a second
+     * line when the alert is narrow, with the spacing set by the alert's
+     * `--pf-alert-actions-*` aliases. The row works beside `dismissible`, whose
+     * button keeps the top corner, and takes no room at all when nothing is
+     * slotted into it.
      */
     interface PfAlert {
         /**
@@ -650,8 +656,33 @@ export namespace Components {
     }
     /**
      * The top section of a `pf-card`, separated from what follows by a rule.
+     * Most card headers are a title and a muted line under it, so the element
+     * draws both: `heading` and `description` as attributes for plain text, or
+     * the `heading` and `description` slots when the text needs markup, such as
+     * a link or an icon. A slot wins over its attribute. Anything else goes in
+     * the default slot, below the two, exactly as it did before they existed.
+     * The heading is a real heading, at level 3 unless `heading-level` says
+     * otherwise, so a reader can move between cards by heading. Slot phrasing
+     * content into the `heading` slot, not another heading: it is already inside
+     * one.
+     * The heading and description take no room when they are empty, and the
+     * default slot has no box of its own, so a header written before they
+     * existed lays out exactly as it did.
      */
     interface PfCardHeader {
+        /**
+          * A muted line below the title. A slotted `description` is used instead.
+         */
+        "description"?: string;
+        /**
+          * The card's title, as plain text. A slotted `heading` is used instead.
+         */
+        "heading"?: string;
+        /**
+          * The heading's level. Written as an inline union rather than an imported alias, so Stencil turns `heading-level="2"` into the number 2.
+          * @default 3
+         */
+        "headingLevel": 2 | 3 | 4 | 5 | 6;
     }
     /**
      * A carousel over `pf-carousel-slide` children.
@@ -2016,6 +2047,10 @@ export namespace Components {
      * on the overlay, since a stray click should not answer the question. Escape
      * still cancels, which the ARIA pattern allows; add `dismissable="false"` to
      * insist on a choice.
+     * Give the `pf-modal-header` a `heading` and a `description` and the dialog
+     * is named by the first and described by the second, so a reader hears the
+     * title and then the question as it opens. An alert dialog is described by
+     * the header's description and its body together.
      */
     interface PfModal {
         /**
@@ -2033,7 +2068,7 @@ export namespace Components {
          */
         "hide": () => Promise<void>;
         /**
-          * Accessible name. Without it the dialog is named by its `pf-modal-header`: by element reference where the browser has ARIA element reflection, which can point out of a shadow root where an IDREF cannot, and by a copy of the header's text where it does not. With neither, the dialog is unnamed -- better than the old fallback, which was every word in the modal run together ("Delete project This cannot be undone. Cancel Delete") and which went stale when the content changed.
+          * Accessible name. Without it the dialog is named by its `pf-modal-header`'s heading, or by the whole header when it has none: by element reference where the browser has ARIA element reflection, which can point out of a shadow root where an IDREF cannot, and by a copy of the text where it does not or where the text is an attribute. With neither, the dialog is unnamed -- better than the old fallback, which was every word in the modal run together ("Delete project This cannot be undone. Cancel Delete") and which went stale when the content changed.
          */
         "label"?: string;
         /**
@@ -2077,8 +2112,31 @@ export namespace Components {
      * A separate element rather than a named slot, for the reason `pf-card` gives:
      * a named slot would need emptiness detection or leave a padded, bordered
      * strip when nothing was slotted into it.
+     * Most dialogs open with a title and a line saying what is being asked, so
+     * the element draws both: `heading` and `description` as attributes for
+     * plain text, or the `heading` and `description` slots when the text needs
+     * markup. A slot wins over its attribute. Anything else goes in the default
+     * slot, below the two, exactly as it did before they existed.
+     * The modal reads them too. The heading **names** the dialog and the
+     * description **describes** it, so a reader hears the title and then the
+     * question when the dialog opens — rather than the whole header run
+     * together as the name, which is what pointing at the header gives. Slotted
+     * content is referenced, so it stays current by itself; an attribute's text
+     * lives in this element's shadow root, which no reference from the modal can
+     * reach (measured: it reads back empty), so the modal copies it instead.
+     * Without either, the dialog is named by the whole header as before.
+     * The heading is an `h2`. Slot phrasing content into the `heading` slot, not
+     * another heading: it is already inside one.
      */
     interface PfModalHeader {
+        /**
+          * A muted line below the title. A slotted `description` is used instead.
+         */
+        "description"?: string;
+        /**
+          * The dialog's title, as plain text. A slotted `heading` is used instead.
+         */
+        "heading"?: string;
     }
     /**
      * A form-associated multi-choice select over `pf-option` children.
@@ -2153,6 +2211,12 @@ export namespace Components {
      * writes the answer to `currentPage`. Changing the ask tells the group, so
      * the answer follows a framework's re-render without the consumer calling
      * anything.
+     * The `trailing` slot is for an icon that says where the item goes rather
+     * than what it is: a chevron on an item that opens a submenu, or an
+     * external-link icon on one that leaves the site. It comes after the label
+     * and any badge, at the far edge of a sidebar, and like `icon` and `badge`
+     * it costs nothing when it is empty. Mark it `aria-hidden` unless it says
+     * something the label does not.
      */
     interface PfNavItem {
         /**
@@ -4210,6 +4274,10 @@ export interface PfModalCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLPfModalElement;
 }
+export interface PfModalHeaderCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLPfModalHeaderElement;
+}
 export interface PfMultiSelectCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLPfMultiSelectElement;
@@ -4391,6 +4459,12 @@ declare global {
      * both goes wrong.
      * The role comes from core's `liveRegionRole`, so `warning` and `danger`
      * announce assertively and `info` and `success` wait their turn.
+     * An alert that asks for something can say what to do next: slot buttons
+     * into `actions` and they sit in a row below the body, wrapping onto a second
+     * line when the alert is narrow, with the spacing set by the alert's
+     * `--pf-alert-actions-*` aliases. The row works beside `dismissible`, whose
+     * button keeps the top corner, and takes no room at all when nothing is
+     * slotted into it.
      */
     interface HTMLPfAlertElement extends Components.PfAlert, HTMLStencilElement {
         addEventListener<K extends keyof HTMLPfAlertElementEventMap>(type: K, listener: (this: HTMLPfAlertElement, ev: PfAlertCustomEvent<HTMLPfAlertElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -4646,6 +4720,18 @@ declare global {
     };
     /**
      * The top section of a `pf-card`, separated from what follows by a rule.
+     * Most card headers are a title and a muted line under it, so the element
+     * draws both: `heading` and `description` as attributes for plain text, or
+     * the `heading` and `description` slots when the text needs markup, such as
+     * a link or an icon. A slot wins over its attribute. Anything else goes in
+     * the default slot, below the two, exactly as it did before they existed.
+     * The heading is a real heading, at level 3 unless `heading-level` says
+     * otherwise, so a reader can move between cards by heading. Slot phrasing
+     * content into the `heading` slot, not another heading: it is already inside
+     * one.
+     * The heading and description take no room when they are empty, and the
+     * default slot has no box of its own, so a header written before they
+     * existed lays out exactly as it did.
      */
     interface HTMLPfCardHeaderElement extends Components.PfCardHeader, HTMLStencilElement {
     }
@@ -5405,6 +5491,10 @@ declare global {
      * on the overlay, since a stray click should not answer the question. Escape
      * still cancels, which the ARIA pattern allows; add `dismissable="false"` to
      * insist on a choice.
+     * Give the `pf-modal-header` a `heading` and a `description` and the dialog
+     * is named by the first and described by the second, so a reader hears the
+     * title and then the question as it opens. An alert dialog is described by
+     * the header's description and its body together.
      */
     interface HTMLPfModalElement extends Components.PfModal, HTMLStencilElement {
         addEventListener<K extends keyof HTMLPfModalElementEventMap>(type: K, listener: (this: HTMLPfModalElement, ev: PfModalCustomEvent<HTMLPfModalElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -5444,13 +5534,39 @@ declare global {
         prototype: HTMLPfModalFooterElement;
         new (): HTMLPfModalFooterElement;
     };
+    interface HTMLPfModalHeaderElementEventMap {
+        "pfModalHeaderChange": void;
+    }
     /**
      * The header section of a `pf-modal`.
      * A separate element rather than a named slot, for the reason `pf-card` gives:
      * a named slot would need emptiness detection or leave a padded, bordered
      * strip when nothing was slotted into it.
+     * Most dialogs open with a title and a line saying what is being asked, so
+     * the element draws both: `heading` and `description` as attributes for
+     * plain text, or the `heading` and `description` slots when the text needs
+     * markup. A slot wins over its attribute. Anything else goes in the default
+     * slot, below the two, exactly as it did before they existed.
+     * The modal reads them too. The heading **names** the dialog and the
+     * description **describes** it, so a reader hears the title and then the
+     * question when the dialog opens — rather than the whole header run
+     * together as the name, which is what pointing at the header gives. Slotted
+     * content is referenced, so it stays current by itself; an attribute's text
+     * lives in this element's shadow root, which no reference from the modal can
+     * reach (measured: it reads back empty), so the modal copies it instead.
+     * Without either, the dialog is named by the whole header as before.
+     * The heading is an `h2`. Slot phrasing content into the `heading` slot, not
+     * another heading: it is already inside one.
      */
     interface HTMLPfModalHeaderElement extends Components.PfModalHeader, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLPfModalHeaderElementEventMap>(type: K, listener: (this: HTMLPfModalHeaderElement, ev: PfModalHeaderCustomEvent<HTMLPfModalHeaderElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLPfModalHeaderElementEventMap>(type: K, listener: (this: HTMLPfModalHeaderElement, ev: PfModalHeaderCustomEvent<HTMLPfModalHeaderElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
     }
     var HTMLPfModalHeaderElement: {
         prototype: HTMLPfModalHeaderElement;
@@ -5506,6 +5622,12 @@ declare global {
      * writes the answer to `currentPage`. Changing the ask tells the group, so
      * the answer follows a framework's re-render without the consumer calling
      * anything.
+     * The `trailing` slot is for an icon that says where the item goes rather
+     * than what it is: a chevron on an item that opens a submenu, or an
+     * external-link icon on one that leaves the site. It comes after the label
+     * and any badge, at the far edge of a sidebar, and like `icon` and `badge`
+     * it costs nothing when it is empty. Mark it `aria-hidden` unless it says
+     * something the label does not.
      */
     interface HTMLPfNavItemElement extends Components.PfNavItem, HTMLStencilElement {
         addEventListener<K extends keyof HTMLPfNavItemElementEventMap>(type: K, listener: (this: HTMLPfNavItemElement, ev: PfNavItemCustomEvent<HTMLPfNavItemElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -6789,6 +6911,12 @@ declare namespace LocalJSX {
      * both goes wrong.
      * The role comes from core's `liveRegionRole`, so `warning` and `danger`
      * announce assertively and `info` and `success` wait their turn.
+     * An alert that asks for something can say what to do next: slot buttons
+     * into `actions` and they sit in a row below the body, wrapping onto a second
+     * line when the alert is narrow, with the spacing set by the alert's
+     * `--pf-alert-actions-*` aliases. The row works beside `dismissible`, whose
+     * button keeps the top corner, and takes no room at all when nothing is
+     * slotted into it.
      */
     interface PfAlert {
         /**
@@ -7258,8 +7386,33 @@ declare namespace LocalJSX {
     }
     /**
      * The top section of a `pf-card`, separated from what follows by a rule.
+     * Most card headers are a title and a muted line under it, so the element
+     * draws both: `heading` and `description` as attributes for plain text, or
+     * the `heading` and `description` slots when the text needs markup, such as
+     * a link or an icon. A slot wins over its attribute. Anything else goes in
+     * the default slot, below the two, exactly as it did before they existed.
+     * The heading is a real heading, at level 3 unless `heading-level` says
+     * otherwise, so a reader can move between cards by heading. Slot phrasing
+     * content into the `heading` slot, not another heading: it is already inside
+     * one.
+     * The heading and description take no room when they are empty, and the
+     * default slot has no box of its own, so a header written before they
+     * existed lays out exactly as it did.
      */
     interface PfCardHeader {
+        /**
+          * A muted line below the title. A slotted `description` is used instead.
+         */
+        "description"?: string;
+        /**
+          * The card's title, as plain text. A slotted `heading` is used instead.
+         */
+        "heading"?: string;
+        /**
+          * The heading's level. Written as an inline union rather than an imported alias, so Stencil turns `heading-level="2"` into the number 2.
+          * @default 3
+         */
+        "headingLevel"?: 2 | 3 | 4 | 5 | 6;
     }
     /**
      * A carousel over `pf-carousel-slide` children.
@@ -8620,6 +8773,10 @@ declare namespace LocalJSX {
      * on the overlay, since a stray click should not answer the question. Escape
      * still cancels, which the ARIA pattern allows; add `dismissable="false"` to
      * insist on a choice.
+     * Give the `pf-modal-header` a `heading` and a `description` and the dialog
+     * is named by the first and described by the second, so a reader hears the
+     * title and then the question as it opens. An alert dialog is described by
+     * the header's description and its body together.
      */
     interface PfModal {
         /**
@@ -8633,7 +8790,7 @@ declare namespace LocalJSX {
          */
         "dismissable"?: boolean;
         /**
-          * Accessible name. Without it the dialog is named by its `pf-modal-header`: by element reference where the browser has ARIA element reflection, which can point out of a shadow root where an IDREF cannot, and by a copy of the header's text where it does not. With neither, the dialog is unnamed -- better than the old fallback, which was every word in the modal run together ("Delete project This cannot be undone. Cancel Delete") and which went stale when the content changed.
+          * Accessible name. Without it the dialog is named by its `pf-modal-header`'s heading, or by the whole header when it has none: by element reference where the browser has ARIA element reflection, which can point out of a shadow root where an IDREF cannot, and by a copy of the text where it does not or where the text is an attribute. With neither, the dialog is unnamed -- better than the old fallback, which was every word in the modal run together ("Delete project This cannot be undone. Cancel Delete") and which went stale when the content changed.
          */
         "label"?: string;
         /**
@@ -8677,8 +8834,35 @@ declare namespace LocalJSX {
      * A separate element rather than a named slot, for the reason `pf-card` gives:
      * a named slot would need emptiness detection or leave a padded, bordered
      * strip when nothing was slotted into it.
+     * Most dialogs open with a title and a line saying what is being asked, so
+     * the element draws both: `heading` and `description` as attributes for
+     * plain text, or the `heading` and `description` slots when the text needs
+     * markup. A slot wins over its attribute. Anything else goes in the default
+     * slot, below the two, exactly as it did before they existed.
+     * The modal reads them too. The heading **names** the dialog and the
+     * description **describes** it, so a reader hears the title and then the
+     * question when the dialog opens — rather than the whole header run
+     * together as the name, which is what pointing at the header gives. Slotted
+     * content is referenced, so it stays current by itself; an attribute's text
+     * lives in this element's shadow root, which no reference from the modal can
+     * reach (measured: it reads back empty), so the modal copies it instead.
+     * Without either, the dialog is named by the whole header as before.
+     * The heading is an `h2`. Slot phrasing content into the `heading` slot, not
+     * another heading: it is already inside one.
      */
     interface PfModalHeader {
+        /**
+          * A muted line below the title. A slotted `description` is used instead.
+         */
+        "description"?: string;
+        /**
+          * The dialog's title, as plain text. A slotted `heading` is used instead.
+         */
+        "heading"?: string;
+        /**
+          * Tells the modal its name or description may have changed.  The modal reads the heading and description when it renders, and nothing else would tell it that a framework had set `heading` as a property or slotted a description later: a property change makes no attribute change, and a `slotchange` here is not composed, so the modal's own slot never hears it.
+         */
+        "onPfModalHeaderChange"?: (event: PfModalHeaderCustomEvent<void>) => void;
     }
     /**
      * A form-associated multi-choice select over `pf-option` children.
@@ -8756,6 +8940,12 @@ declare namespace LocalJSX {
      * writes the answer to `currentPage`. Changing the ask tells the group, so
      * the answer follows a framework's re-render without the consumer calling
      * anything.
+     * The `trailing` slot is for an icon that says where the item goes rather
+     * than what it is: a chevron on an item that opens a submenu, or an
+     * external-link icon on one that leaves the site. It comes after the label
+     * and any badge, at the far edge of a sidebar, and like `icon` and `badge`
+     * it costs nothing when it is empty. Mark it `aria-hidden` unless it says
+     * something the label does not.
      */
     interface PfNavItem {
         /**
@@ -10824,6 +11014,11 @@ declare namespace LocalJSX {
         "showOutsideDays": boolean;
         "label": string;
     }
+    interface PfCardHeaderAttributes {
+        "heading": string;
+        "description": string;
+        "headingLevel": 2 | 3 | 4 | 5 | 6;
+    }
     interface PfCarouselAttributes {
         "index": number;
         "loop": boolean;
@@ -11088,6 +11283,10 @@ declare namespace LocalJSX {
         "dismissable": boolean;
         "showCloseButton": boolean;
         "alert": boolean;
+    }
+    interface PfModalHeaderAttributes {
+        "heading": string;
+        "description": string;
     }
     interface PfMultiSelectAttributes {
         "name": string;
@@ -11490,7 +11689,7 @@ declare namespace LocalJSX {
         "pf-card": PfCard;
         "pf-card-content": PfCardContent;
         "pf-card-footer": PfCardFooter;
-        "pf-card-header": PfCardHeader;
+        "pf-card-header": Omit<PfCardHeader, keyof PfCardHeaderAttributes> & { [K in keyof PfCardHeader & keyof PfCardHeaderAttributes]?: PfCardHeader[K] } & { [K in keyof PfCardHeader & keyof PfCardHeaderAttributes as `attr:${K}`]?: PfCardHeaderAttributes[K] } & { [K in keyof PfCardHeader & keyof PfCardHeaderAttributes as `prop:${K}`]?: PfCardHeader[K] };
         "pf-carousel": Omit<PfCarousel, keyof PfCarouselAttributes> & { [K in keyof PfCarousel & keyof PfCarouselAttributes]?: PfCarousel[K] } & { [K in keyof PfCarousel & keyof PfCarouselAttributes as `attr:${K}`]?: PfCarouselAttributes[K] } & { [K in keyof PfCarousel & keyof PfCarouselAttributes as `prop:${K}`]?: PfCarousel[K] };
         "pf-carousel-slide": Omit<PfCarouselSlide, keyof PfCarouselSlideAttributes> & { [K in keyof PfCarouselSlide & keyof PfCarouselSlideAttributes]?: PfCarouselSlide[K] } & { [K in keyof PfCarouselSlide & keyof PfCarouselSlideAttributes as `attr:${K}`]?: PfCarouselSlideAttributes[K] } & { [K in keyof PfCarouselSlide & keyof PfCarouselSlideAttributes as `prop:${K}`]?: PfCarouselSlide[K] };
         "pf-chart-series": Omit<PfChartSeries, keyof PfChartSeriesAttributes> & { [K in keyof PfChartSeries & keyof PfChartSeriesAttributes]?: PfChartSeries[K] } & { [K in keyof PfChartSeries & keyof PfChartSeriesAttributes as `attr:${K}`]?: PfChartSeriesAttributes[K] } & { [K in keyof PfChartSeries & keyof PfChartSeriesAttributes as `prop:${K}`]?: PfChartSeries[K] };
@@ -11531,7 +11730,7 @@ declare namespace LocalJSX {
         "pf-modal": Omit<PfModal, keyof PfModalAttributes> & { [K in keyof PfModal & keyof PfModalAttributes]?: PfModal[K] } & { [K in keyof PfModal & keyof PfModalAttributes as `attr:${K}`]?: PfModalAttributes[K] } & { [K in keyof PfModal & keyof PfModalAttributes as `prop:${K}`]?: PfModal[K] };
         "pf-modal-body": PfModalBody;
         "pf-modal-footer": PfModalFooter;
-        "pf-modal-header": PfModalHeader;
+        "pf-modal-header": Omit<PfModalHeader, keyof PfModalHeaderAttributes> & { [K in keyof PfModalHeader & keyof PfModalHeaderAttributes]?: PfModalHeader[K] } & { [K in keyof PfModalHeader & keyof PfModalHeaderAttributes as `attr:${K}`]?: PfModalHeaderAttributes[K] } & { [K in keyof PfModalHeader & keyof PfModalHeaderAttributes as `prop:${K}`]?: PfModalHeader[K] };
         "pf-multi-select": Omit<PfMultiSelect, keyof PfMultiSelectAttributes> & { [K in keyof PfMultiSelect & keyof PfMultiSelectAttributes]?: PfMultiSelect[K] } & { [K in keyof PfMultiSelect & keyof PfMultiSelectAttributes as `attr:${K}`]?: PfMultiSelectAttributes[K] } & { [K in keyof PfMultiSelect & keyof PfMultiSelectAttributes as `prop:${K}`]?: PfMultiSelect[K] };
         "pf-nav-item": Omit<PfNavItem, keyof PfNavItemAttributes> & { [K in keyof PfNavItem & keyof PfNavItemAttributes]?: PfNavItem[K] } & { [K in keyof PfNavItem & keyof PfNavItemAttributes as `attr:${K}`]?: PfNavItemAttributes[K] } & { [K in keyof PfNavItem & keyof PfNavItemAttributes as `prop:${K}`]?: PfNavItem[K] };
         "pf-nav-section": PfNavSection;
@@ -11628,6 +11827,12 @@ declare module "@stencil/core" {
              * both goes wrong.
              * The role comes from core's `liveRegionRole`, so `warning` and `danger`
              * announce assertively and `info` and `success` wait their turn.
+             * An alert that asks for something can say what to do next: slot buttons
+             * into `actions` and they sit in a row below the body, wrapping onto a second
+             * line when the alert is narrow, with the spacing set by the alert's
+             * `--pf-alert-actions-*` aliases. The row works beside `dismissible`, whose
+             * button keeps the top corner, and takes no room at all when nothing is
+             * slotted into it.
              */
             "pf-alert": LocalJSX.IntrinsicElements["pf-alert"] & JSXBase.HTMLAttributes<HTMLPfAlertElement>;
             /**
@@ -11767,6 +11972,18 @@ declare module "@stencil/core" {
             "pf-card-footer": LocalJSX.IntrinsicElements["pf-card-footer"] & JSXBase.HTMLAttributes<HTMLPfCardFooterElement>;
             /**
              * The top section of a `pf-card`, separated from what follows by a rule.
+             * Most card headers are a title and a muted line under it, so the element
+             * draws both: `heading` and `description` as attributes for plain text, or
+             * the `heading` and `description` slots when the text needs markup, such as
+             * a link or an icon. A slot wins over its attribute. Anything else goes in
+             * the default slot, below the two, exactly as it did before they existed.
+             * The heading is a real heading, at level 3 unless `heading-level` says
+             * otherwise, so a reader can move between cards by heading. Slot phrasing
+             * content into the `heading` slot, not another heading: it is already inside
+             * one.
+             * The heading and description take no room when they are empty, and the
+             * default slot has no box of its own, so a header written before they
+             * existed lays out exactly as it did.
              */
             "pf-card-header": LocalJSX.IntrinsicElements["pf-card-header"] & JSXBase.HTMLAttributes<HTMLPfCardHeaderElement>;
             /**
@@ -12148,6 +12365,10 @@ declare module "@stencil/core" {
              * on the overlay, since a stray click should not answer the question. Escape
              * still cancels, which the ARIA pattern allows; add `dismissable="false"` to
              * insist on a choice.
+             * Give the `pf-modal-header` a `heading` and a `description` and the dialog
+             * is named by the first and described by the second, so a reader hears the
+             * title and then the question as it opens. An alert dialog is described by
+             * the header's description and its body together.
              */
             "pf-modal": LocalJSX.IntrinsicElements["pf-modal"] & JSXBase.HTMLAttributes<HTMLPfModalElement>;
             /**
@@ -12169,6 +12390,21 @@ declare module "@stencil/core" {
              * A separate element rather than a named slot, for the reason `pf-card` gives:
              * a named slot would need emptiness detection or leave a padded, bordered
              * strip when nothing was slotted into it.
+             * Most dialogs open with a title and a line saying what is being asked, so
+             * the element draws both: `heading` and `description` as attributes for
+             * plain text, or the `heading` and `description` slots when the text needs
+             * markup. A slot wins over its attribute. Anything else goes in the default
+             * slot, below the two, exactly as it did before they existed.
+             * The modal reads them too. The heading **names** the dialog and the
+             * description **describes** it, so a reader hears the title and then the
+             * question when the dialog opens — rather than the whole header run
+             * together as the name, which is what pointing at the header gives. Slotted
+             * content is referenced, so it stays current by itself; an attribute's text
+             * lives in this element's shadow root, which no reference from the modal can
+             * reach (measured: it reads back empty), so the modal copies it instead.
+             * Without either, the dialog is named by the whole header as before.
+             * The heading is an `h2`. Slot phrasing content into the `heading` slot, not
+             * another heading: it is already inside one.
              */
             "pf-modal-header": LocalJSX.IntrinsicElements["pf-modal-header"] & JSXBase.HTMLAttributes<HTMLPfModalHeaderElement>;
             /**
@@ -12201,6 +12437,12 @@ declare module "@stencil/core" {
              * writes the answer to `currentPage`. Changing the ask tells the group, so
              * the answer follows a framework's re-render without the consumer calling
              * anything.
+             * The `trailing` slot is for an icon that says where the item goes rather
+             * than what it is: a chevron on an item that opens a submenu, or an
+             * external-link icon on one that leaves the site. It comes after the label
+             * and any badge, at the far edge of a sidebar, and like `icon` and `badge`
+             * it costs nothing when it is empty. Mark it `aria-hidden` unless it says
+             * something the label does not.
              */
             "pf-nav-item": LocalJSX.IntrinsicElements["pf-nav-item"] & JSXBase.HTMLAttributes<HTMLPfNavItemElement>;
             /**

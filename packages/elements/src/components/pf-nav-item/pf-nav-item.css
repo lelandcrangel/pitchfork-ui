@@ -88,12 +88,13 @@ a.link:focus-visible {
 }
 
 /*
- * No wrapper around the icon and badge slots: an unassigned slot is
+ * No wrapper around the icon, badge and trailing slots: an unassigned slot is
  * `display: contents` and generates nothing, while a wrapper around one
  * cannot be collapsed from CSS and would cost a gap in front of every label
- * with no icon.
+ * with no icon, or after every label with no chevron.
  */
-::slotted([slot='icon']) {
+::slotted([slot='icon']),
+::slotted([slot='trailing']) {
   color: inherit;
   flex: 0 0 auto;
 }

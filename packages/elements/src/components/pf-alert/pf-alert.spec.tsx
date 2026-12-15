@@ -117,4 +117,38 @@ describe('pf-alert', () => {
 
     expect(heard).toBe(1);
   });
+
+  it('collapses the actions row when nothing is slotted into it', async () => {
+    const { root } = await render('<pf-alert heading="Saved">Done</pf-alert>');
+    const actions = part(root, 'actions');
+
+    expect(actions?.classList.contains('empty')).toBe(true);
+    // Kept in the tree, so a later `slotchange` can still arrive.
+    expect(actions?.querySelector('slot[name="actions"]')).toBeTruthy();
+  });
+
+  it('shows the actions row below the body when something is slotted into it', async () => {
+    const { root } = await render(`<pf-alert variant="danger" heading="Payment failed" dismissible>
+      We could not charge the card on file.
+      <button slot="actions">Update the card</button>
+    </pf-alert>`);
+    const actions = part(root, 'actions');
+
+    expect(actions?.classList.contains('empty')).toBe(false);
+    // Inside the content column, after the body: below it, and beside the dismiss button.
+    expect(actions?.parentElement?.classList.contains('content')).toBe(true);
+    expect(actions?.previousElementSibling?.getAttribute('part')).toBe('body');
+    expect(part(root, 'dismiss')).toBeTruthy();
+    // An action is not body text, so the body box does not count it.
+    expect(part(root, 'body')?.classList.contains('empty')).toBe(false);
+  });
+
+  it('does not count a lone action as a body', async () => {
+    const { root } = await render(
+      '<pf-alert heading="Restricted"><button slot="actions">Ask for access</button></pf-alert>',
+    );
+
+    expect(part(root, 'body')?.classList.contains('empty')).toBe(true);
+    expect(part(root, 'actions')?.classList.contains('empty')).toBe(false);
+  });
 });

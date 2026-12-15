@@ -57,7 +57,10 @@
 
 .content {
   display: grid;
+  /* Fills the row, so the actions wrap at the alert's width rather than the body's. */
+  flex: 1 1 auto;
   gap: var(--space-1);
+  min-width: 0;
 }
 
 .title {
@@ -73,11 +76,24 @@
 }
 
 /*
- * Two classes deep, because the ties break on source order. The slot stays
- * rendered inside the hidden box, or content added later never fires
- * `slotchange`.
+ * Below the body, and wrapping onto a second line when the alert is narrow.
+ * The extra space above sets the actions apart from the text they answer.
  */
-.body.empty {
+.actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pf-alert-actions-gap);
+  margin-top: var(--pf-alert-actions-offset);
+}
+
+/*
+ * Two classes deep, because the ties break on source order and both boxes set
+ * a `display` of their own. The slot stays rendered inside the hidden box, or
+ * content added later never fires `slotchange`.
+ */
+.body.empty,
+.actions.empty {
   display: none;
 }
 

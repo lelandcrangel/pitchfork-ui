@@ -68,6 +68,8 @@ export const elementExamples: Record<string, ElementExample> = {
 </pf-alert>
 <pf-alert variant="danger" heading="Payment failed" dismissible style="width: 100%">
   We could not charge the card on file.
+  <pf-button slot="actions" size="sm" variant="primary">Update the card</pf-button>
+  <pf-button slot="actions" size="sm" variant="secondary">Contact billing</pf-button>
 </pf-alert>`,
     interactive: `<pf-alert variant="info" heading="Scheduled maintenance" style="width: 100%">
   The API will be read-only on Sunday between 02:00 and 04:00 UTC.
@@ -212,7 +214,7 @@ export const elementExamples: Record<string, ElementExample> = {
 
   'pf-card': {
     html: `<pf-card style="max-width: 22rem">
-  <pf-card-header><strong>Monthly report</strong></pf-card-header>
+  <pf-card-header heading="Monthly report" description="Updated an hour ago"></pf-card-header>
   <pf-card-content>
     Three sections, each its own element. A card using only some of them still renders
     correctly.
@@ -239,7 +241,18 @@ export const elementExamples: Record<string, ElementExample> = {
 
   'pf-card-header': {
     html: `<pf-card style="max-width: 22rem">
-  <pf-card-header><strong>Heading</strong></pf-card-header>
+  <pf-card-header heading="Monthly report" description="Updated an hour ago"></pf-card-header>
+  <pf-card-content>The header carries the rule beneath it.</pf-card-content>
+</pf-card>
+<pf-card style="max-width: 22rem">
+  <pf-card-header heading-level="2">
+    <span slot="heading">Usage <pf-badge variant="brand">Beta</pf-badge></span>
+    <span slot="description">Counted since <a href="#">the last invoice</a>.</span>
+  </pf-card-header>
+  <pf-card-content>Slots take markup where the attributes take text.</pf-card-content>
+</pf-card>`,
+    interactive: `<pf-card style="max-width: 22rem">
+  <pf-card-header heading="Monthly report" description="Updated an hour ago"></pf-card-header>
   <pf-card-content>The header carries the rule beneath it.</pf-card-content>
 </pf-card>`,
   },
@@ -667,7 +680,7 @@ export const elementExamples: Record<string, ElementExample> = {
     // described by its body, that an overlay click cannot answer.
     html: `<pf-button data-open variant="primary">Delete the workspace</pf-button>
 <pf-modal alert>
-  <pf-modal-header><strong>Delete the workspace</strong></pf-modal-header>
+  <pf-modal-header heading="Delete the workspace"></pf-modal-header>
   <pf-modal-body>Everything in it goes with it. This cannot be undone.</pf-modal-body>
   <pf-modal-footer>
     <pf-button variant="secondary" data-close>Cancel</pf-button>
@@ -689,7 +702,7 @@ export const elementExamples: Record<string, ElementExample> = {
       }
     },
     interactive: `<pf-modal alert open>
-  <pf-modal-header><strong>Delete the workspace</strong></pf-modal-header>
+  <pf-modal-header heading="Delete the workspace"></pf-modal-header>
   <pf-modal-body>Everything in it goes with it. This cannot be undone.</pf-modal-body>
   <pf-modal-footer>
     <pf-button variant="secondary">Cancel</pf-button>
@@ -753,9 +766,12 @@ export const elementExamples: Record<string, ElementExample> = {
 
   'pf-modal-header': {
     html: `<pf-button data-open variant="secondary">Open the dialog</pf-button>
-<pf-modal label="With a header">
-  <pf-modal-header><strong>Rename the project</strong></pf-modal-header>
-  <pf-modal-body>The header sits above the rule and beside the close button.</pf-modal-body>
+<pf-modal>
+  <pf-modal-header
+    heading="Rename the project"
+    description="Links to the old name stop working."
+  ></pf-modal-header>
+  <pf-modal-body>The heading names the dialog and the description describes it.</pf-modal-body>
 </pf-modal>`,
     // Closed, with a trigger. `showModal()` promotes the dialog to the top
     // layer, so an `open` modal covers the whole docs page rather than
@@ -766,9 +782,12 @@ export const elementExamples: Record<string, ElementExample> = {
         if (modal) modal.open = true;
       });
     },
-    interactive: `<pf-modal label="With a header" open>
-  <pf-modal-header><strong>Rename the project</strong></pf-modal-header>
-  <pf-modal-body>The header sits above the rule and beside the close button.</pf-modal-body>
+    interactive: `<pf-modal open>
+  <pf-modal-header
+    heading="Rename the project"
+    description="Links to the old name stop working."
+  ></pf-modal-header>
+  <pf-modal-body>The heading names the dialog and the description describes it.</pf-modal-body>
 </pf-modal>`,
   },
 
@@ -797,8 +816,21 @@ export const elementExamples: Record<string, ElementExample> = {
     Inbox
     <pf-badge slot="badge" variant="brand">4</pf-badge>
   </pf-nav-item>
+  <pf-nav-item href="https://status.example.com" target="_blank" rel="noopener">
+    Status
+    <pf-icon slot="trailing" name="arrow-up-right-from-square" aria-hidden="true"></pf-icon>
+  </pf-nav-item>
   <pf-nav-item disabled>Billing</pf-nav-item>
-</pf-header-navigation>`,
+</pf-header-navigation>
+<pf-sidebar-navigation label="Vertical" style="min-width: 14rem">
+  <pf-nav-section>
+    <pf-nav-item href="#" current>Overview</pf-nav-item>
+    <pf-nav-item href="#">
+      Settings
+      <pf-icon slot="trailing" name="chevron-right" aria-hidden="true"></pf-icon>
+    </pf-nav-item>
+  </pf-nav-section>
+</pf-sidebar-navigation>`,
     interactive: `<pf-header-navigation label="Main" style="width: 100%">
   <pf-nav-item href="#" current>Docs</pf-nav-item>
   <pf-nav-item href="#">Components</pf-nav-item>

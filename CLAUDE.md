@@ -639,6 +639,22 @@ Things that differ from the React library, learned by porting the first two:
   involved. Feature-detect it: where element reflection is missing there is no
   cross-root equivalent, and the active option stops being announced while the
   arrows and Enter still work.
+- **A reference cannot reach into a _child's_ shadow root either, and
+  `aria-describedby` silences `aria-description`.** Both measured in
+  Chromium's tree for `pf-modal-header`'s `heading` and `description`. The
+  modal's dialog may reference the header and anything slotted into it,
+  because that is the modal's own light DOM, an ancestor scope. It may not
+  reference the `<h2>` the header draws from its `heading` attribute, because
+  that is in the header's shadow root: the reference reads back `[]` and the
+  dialog is unnamed. So an attribute's text is copied (`aria-label`,
+  `aria-description`) and slotted content is referenced. Pointing at the whole
+  header is no shortcut, because the name it gives includes the description.
+  And with both on one element, Chromium reports the `aria-describedby` text
+  and drops `aria-description`. That is why an alert dialog with an attribute
+  description copies its body's text too, rather than referencing the body
+  and losing the description. The header announces a change with a bubbling
+  `pfModalHeaderChange`, because a property set by a framework makes no
+  attribute change, and its `slotchange` is not composed.
 - **Grouping slotted children has to be structural.** One `<slot>` renders
   every assigned child in source order, and a shadow root cannot wrap a subset
   of them in a box, so a `group` _name_ on each item — which is what the React

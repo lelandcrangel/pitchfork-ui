@@ -19,9 +19,17 @@ import { Component, Event, EventEmitter, h, Host, Prop, Watch } from '@stencil/c
  * the answer follows a framework's re-render without the consumer calling
  * anything.
  *
+ * The `trailing` slot is for an icon that says where the item goes rather
+ * than what it is: a chevron on an item that opens a submenu, or an
+ * external-link icon on one that leaves the site. It comes after the label
+ * and any badge, at the far edge of a sidebar, and like `icon` and `badge`
+ * it costs nothing when it is empty. Mark it `aria-hidden` unless it says
+ * something the label does not.
+ *
  * @slot - the item's label.
  * @slot icon - a leading icon.
  * @slot badge - a trailing badge or count.
+ * @slot trailing - an icon after the label and badge, such as a chevron or an external-link icon.
  * @part link - the link, or the box standing in for one.
  */
 @Component({
@@ -99,6 +107,7 @@ export class PfNavItem {
         <slot />
       </span>,
       <slot name="badge" />,
+      <slot name="trailing" />,
     ];
 
     return (

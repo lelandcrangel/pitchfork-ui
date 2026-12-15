@@ -95,6 +95,54 @@ test('a body slotted later uncollapses its box', async () => {
   );
 });
 
+/*
+ * The actions row is a box with a margin and a gap, so it is collapsed by a
+ * class the element sets from what is slotted -- and the class has to follow
+ * an action that arrives, and one that leaves, after mount.
+ */
+test('actions slotted later uncollapse their row, and removing them collapses it', async () => {
+  const el = await mount('<pf-alert heading="Restricted">You need access.</pf-alert>');
+  const actions = () => part(el, 'actions');
+
+  expect(actions().classList.contains('empty')).toBe(true);
+
+  const button = document.createElement('button');
+  button.slot = 'actions';
+  button.textContent = 'Ask for access';
+  el.appendChild(button);
+
+  await until(() => !actions().classList.contains('empty'), 'the actions row to open');
+  expect(
+    (actions().querySelector('slot[name="actions"]') as HTMLSlotElement).assignedElements(),
+  ).toEqual([button]);
+
+  button.remove();
+  await until(() => actions().classList.contains('empty'), 'the actions row to close');
+});
+
+/* The dismiss button and the actions are separate controls, and both work. */
+test('an action and the dismiss button both work in a dismissible alert', async () => {
+  const el = await mount(`<pf-alert dismissible heading="Payment failed">
+    We could not charge the card on file.
+    <button slot="actions" id="retry">Retry</button>
+  </pf-alert>`);
+  let retried = 0;
+  let dismissed = 0;
+  document.getElementById('retry')!.addEventListener('click', () => {
+    retried += 1;
+  });
+  el.addEventListener('pfDismiss', () => {
+    dismissed += 1;
+  });
+
+  await userEvent.click(document.getElementById('retry')!);
+  expect(retried).toBe(1);
+  expect(dismissed).toBe(0);
+
+  await userEvent.click(part(el, 'dismiss'));
+  await until(() => dismissed === 1, 'the dismiss');
+});
+
 /* A consumer's own icon replaces the variant's. */
 test('a slotted icon replaces the one the variant chose', async () => {
   const el = await mount('<pf-alert variant="danger"><span slot="icon">!</span>Bad</pf-alert>');

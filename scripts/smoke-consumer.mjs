@@ -6188,6 +6188,290 @@ try {
   }
 
   /*
+   * Three slot additions, measured against the real stylesheets because
+   * neither test project applies them: the alert's `actions` row, the nav
+   * item's `trailing` slot, and the heading and description the card and
+   * modal headers draw. Each is mounted here rather than in the consumer apps,
+   * so all three apps measure the same markup, and removed afterwards.
+   *
+   * Every assertion below was reverted once and watched fail: the alert's
+   * wrap, gap, offset and empty collapse; the nav item's slot; each header's
+   * heading weight, description colour, title gap, body gap and the collapse
+   * that keeps a default-slot-only header where it was.
+   */
+  {
+    const probeId = 'smoke-slot-additions';
+    const state = await page
+      .evaluate(async (id) => {
+        const box = document.createElement('div');
+        box.id = id;
+        box.innerHTML = `
+          <pf-alert data-probe="actions" variant="danger" heading="Payment failed" dismissible
+            style="display: block; width: 220px">
+            We could not charge the card.
+            <pf-button slot="actions" size="sm" variant="primary">Update the card</pf-button>
+            <pf-button slot="actions" size="sm" variant="secondary">Contact billing</pf-button>
+          </pf-alert>
+          <pf-alert data-probe="no-actions" heading="Saved">Done.</pf-alert>
+          <pf-sidebar-navigation label="Probe sidebar" style="display: block; width: 240px">
+            <pf-nav-section>
+              <pf-nav-item data-probe="trailing" href="#settings">
+                Settings
+                <pf-badge slot="badge">2</pf-badge>
+                <pf-icon slot="trailing" name="chevron-right" aria-hidden="true"></pf-icon>
+              </pf-nav-item>
+            </pf-nav-section>
+          </pf-sidebar-navigation>
+          <pf-card style="display: block; width: 320px">
+            <pf-card-header data-probe="card" heading="Monthly report"
+              description="Updated an hour ago"><span data-probe="card-extra">Draft</span></pf-card-header>
+          </pf-card>
+          <pf-card style="display: block; width: 320px">
+            <pf-card-header data-probe="card-legacy"><strong data-probe="card-legacy-text">Legacy</strong></pf-card-header>
+          </pf-card>
+          <pf-modal data-probe="modal">
+            <pf-modal-header data-probe="modal-header" heading="Rename the project"
+              description="Links to the old name stop working."></pf-modal-header>
+            <pf-modal-body>The body.</pf-modal-body>
+          </pf-modal>`;
+        document.body.appendChild(box);
+
+        const tags = [
+          'pf-alert',
+          'pf-button',
+          'pf-sidebar-navigation',
+          'pf-nav-section',
+          'pf-nav-item',
+          'pf-icon',
+          'pf-badge',
+          'pf-card',
+          'pf-card-header',
+          'pf-modal',
+          'pf-modal-header',
+        ];
+        const deadline = Date.now() + 8000;
+        const hydrated = () =>
+          tags.every((tag) =>
+            [...box.querySelectorAll(tag)].every((el) => el.classList.contains('hydrated')),
+          );
+        while (!hydrated()) {
+          if (Date.now() > deadline) return { error: 'the probe elements never hydrated' };
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+        for (let i = 0; i < 4; i += 1) await new Promise((r) => requestAnimationFrame(r));
+
+        const probe = (name) => box.querySelector(`[data-probe="${name}"]`);
+        const part = (host, name) => host.shadowRoot.querySelector(`[part="${name}"]`);
+        const rect = (el) => el.getBoundingClientRect();
+
+        // The alert's actions: below the body, wrapping, with the alert's spacing.
+        const alert = probe('actions');
+        const [first, second] = alert.querySelectorAll('pf-button');
+        const actionsRow = part(alert, 'actions');
+        const read = {
+          actionsDisplay: getComputedStyle(actionsRow).display,
+          actionsGap: getComputedStyle(actionsRow).columnGap,
+          actionsOffset: getComputedStyle(actionsRow).marginTop,
+          actionsBelowBody: rect(actionsRow).top - rect(part(alert, 'body')).bottom,
+          wrapped: rect(second).top - rect(first).top,
+          dismissAbove: rect(actionsRow).top - rect(part(alert, 'dismiss')).bottom,
+          emptyActionsDisplay: getComputedStyle(part(probe('no-actions'), 'actions')).display,
+        };
+
+        // The nav item's trailing icon: after the badge, at the far edge.
+        const item = probe('trailing');
+        const icon = item.querySelector('pf-icon');
+        const badge = item.querySelector('pf-badge');
+        const link = part(item, 'link');
+        const linkStyle = getComputedStyle(link);
+        Object.assign(read, {
+          trailingWidth: rect(icon).width,
+          trailingAfterBadge: rect(icon).left - rect(badge).right,
+          trailingFromEdge:
+            rect(link).right - parseFloat(linkStyle.paddingRight) - rect(icon).right,
+          trailingCentred:
+            rect(icon).top + rect(icon).height / 2 - (rect(link).top + rect(link).height / 2),
+        });
+
+        // The card header: a title and a muted line, set apart from the rest.
+        const headerRead = (header) => {
+          const heading = part(header, 'heading');
+          const description = part(header, 'description');
+          return {
+            headingWeight: getComputedStyle(heading).fontWeight,
+            headingColor: getComputedStyle(heading).color,
+            headingMargin: getComputedStyle(heading).marginTop,
+            descriptionColor: getComputedStyle(description).color,
+            descriptionSize: getComputedStyle(description).fontSize,
+            titleGap: rect(description).top - rect(heading).bottom,
+          };
+        };
+        const card = probe('card');
+        Object.assign(read, {
+          card: {
+            ...headerRead(card),
+            bodyGap: rect(probe('card-extra')).top - rect(part(card, 'description')).bottom,
+          },
+          legacyOffset:
+            rect(probe('card-legacy-text')).top -
+            rect(probe('card-legacy')).top -
+            parseFloat(getComputedStyle(probe('card-legacy')).paddingTop),
+        });
+
+        // The modal header, laid out only while the modal is open.
+        const modal = probe('modal');
+        modal.open = true;
+        const openBy = Date.now() + 3000;
+        while (!modal.shadowRoot.querySelector('dialog')?.open) {
+          if (Date.now() > openBy) return { ...read, error: 'the probe modal never opened' };
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+        for (let i = 0; i < 6; i += 1) await new Promise((r) => requestAnimationFrame(r));
+        read.modal = headerRead(probe('modal-header'));
+        return read;
+      }, probeId)
+      .catch((error) => ({ error: String(error) }));
+
+    // The dialog's name and description, from Chromium's own tree.
+    let modalNode = null;
+    if (!state.error) {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Accessibility.enable');
+      const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+      modalNode = nodes.find(
+        (node) =>
+          !node.ignored &&
+          node.role?.value === 'dialog' &&
+          node.name?.value === 'Rename the project',
+      );
+      if (modalNode) {
+        state.modalDescription = modalNode.description?.value ?? '';
+      } else {
+        state.modalNames = nodes
+          .filter((node) => !node.ignored && node.role?.value === 'dialog')
+          .map((node) => node.name?.value);
+      }
+    }
+
+    await page.evaluate((id) => {
+      const box = document.getElementById(id);
+      const modal = box?.querySelector('pf-modal');
+      if (modal) modal.open = false;
+      box?.remove();
+    }, probeId);
+
+    const near = (value, expected, tolerance = 1) => Math.abs(value - expected) <= tolerance;
+    const isBlack = (value) => value === 'rgb(0, 0, 0)';
+
+    if (state.error) {
+      problems.push(`slot additions: ${state.error}`);
+    } else {
+      if (state.actionsDisplay !== 'flex') {
+        problems.push(`pf-alert's actions row is display "${state.actionsDisplay}", not flex`);
+      }
+      if (state.actionsGap !== '8px') {
+        problems.push(
+          `pf-alert's actions are ${state.actionsGap} apart — --pf-alert-actions-gap did not resolve`,
+        );
+      }
+      if (state.actionsOffset !== '8px') {
+        problems.push(
+          `pf-alert's actions sit ${state.actionsOffset} below the body — ` +
+            '--pf-alert-actions-offset did not resolve',
+        );
+      }
+      if (!(state.actionsBelowBody >= 0)) {
+        problems.push(
+          `pf-alert's actions start ${state.actionsBelowBody.toFixed(1)}px into the body`,
+        );
+      }
+      if (!(state.wrapped > 10)) {
+        problems.push(
+          "pf-alert's two actions share one line in a 220px alert — the row does not wrap",
+        );
+      }
+      if (!(state.dismissAbove >= 0)) {
+        problems.push("pf-alert's dismiss button overlaps the actions row");
+      }
+      if (state.emptyActionsDisplay !== 'none') {
+        problems.push(
+          `an alert with no actions draws its actions row (display "${state.emptyActionsDisplay}")`,
+        );
+      }
+
+      if (!(state.trailingWidth > 0)) {
+        problems.push("pf-nav-item's trailing icon measured nothing — the slot is not rendered");
+      } else {
+        if (!(state.trailingAfterBadge >= 0)) {
+          problems.push(
+            `pf-nav-item's trailing icon starts ${state.trailingAfterBadge.toFixed(1)}px ` +
+              'inside the badge — it should come after it',
+          );
+        }
+        if (!near(state.trailingFromEdge, 0)) {
+          problems.push(
+            `pf-nav-item's trailing icon stops ${state.trailingFromEdge.toFixed(1)}px short of ` +
+              'the item’s far edge',
+          );
+        }
+        if (!near(state.trailingCentred, 0, 1.5)) {
+          problems.push(
+            `pf-nav-item's trailing icon sits ${state.trailingCentred.toFixed(1)}px off the ` +
+              'item’s centre line',
+          );
+        }
+      }
+
+      for (const [name, header] of [
+        ['pf-card-header', state.card],
+        ['pf-modal-header', state.modal],
+      ]) {
+        if (header.headingWeight !== '600') {
+          problems.push(`${name}'s heading is weight ${header.headingWeight}, not semibold`);
+        }
+        if (header.headingMargin !== '0px') {
+          problems.push(`${name}'s heading keeps the UA margin (${header.headingMargin})`);
+        }
+        if (isBlack(header.descriptionColor) || header.descriptionColor === header.headingColor) {
+          problems.push(
+            `${name}'s description is ${header.descriptionColor} beside a ${header.headingColor} ` +
+              'heading — the muted alias did not resolve',
+          );
+        }
+        if (header.descriptionSize !== '14px') {
+          problems.push(`${name}'s description is ${header.descriptionSize}, not the small size`);
+        }
+        if (!near(header.titleGap, 4)) {
+          problems.push(
+            `${name}'s description sits ${header.titleGap.toFixed(1)}px below the heading, not 4px`,
+          );
+        }
+      }
+      if (!near(state.card.bodyGap, 12)) {
+        problems.push(
+          `pf-card-header's default slot sits ${state.card.bodyGap.toFixed(1)}px below the ` +
+            'description, not 12px',
+        );
+      }
+      if (!near(state.legacyOffset, 0)) {
+        problems.push(
+          `a pf-card-header with only its default slot moved its content ` +
+            `${state.legacyOffset.toFixed(1)}px down — the empty title block takes room`,
+        );
+      }
+
+      if (state.modalNames) {
+        problems.push(
+          `pf-modal was not named by its header's heading: dialogs named ` +
+            `${JSON.stringify(state.modalNames)}`,
+        );
+      } else if (state.modalDescription !== 'Links to the old name stop working.') {
+        problems.push(`pf-modal is described as "${state.modalDescription}"`);
+      }
+    }
+  }
+
+  /*
    * Dark mode is generated now, so the thing to check is that the generated
    * block reaches the page -- and the one pair it was added to fix.
    * `--pf-control-border-disabled` used to name the `--color-gray-200`

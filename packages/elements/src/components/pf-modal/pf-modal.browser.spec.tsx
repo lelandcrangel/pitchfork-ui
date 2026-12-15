@@ -49,6 +49,13 @@ const until = async (predicate: () => boolean, label = 'pf-modal') => {
   }
 };
 
+/** Opened, with the re-render that follows the open given time to land. */
+const openAndSettle = async (el: Modal) => {
+  await el.show();
+  await until(() => dialog(el).open);
+  for (let i = 0; i < 6; i += 1) await new Promise((resolve) => requestAnimationFrame(resolve));
+};
+
 const dialog = (el: Modal) => el.shadowRoot?.querySelector('dialog') as HTMLDialogElement;
 const closeButton = (el: Modal) =>
   el.shadowRoot?.querySelector('[part="close"]') as HTMLButtonElement;
@@ -81,13 +88,20 @@ test('names itself from the label prop', async () => {
 
 /*
  * `aria-labelledby` is not available: the heading is in the light DOM and the
- * dialog is in the shadow root, and an IDREF does not cross that. The slotted
- * text is copied instead.
+ * dialog is in the shadow root, and an IDREF does not cross that. An element
+ * reference does, so the dialog is named by its header with no copy at all --
+ * read from Chromium's tree, because the attribute is not where the name is.
+ * This used to read `aria-label` and passed on a copy the first render wrote
+ * before it could ask about reflection.
  */
-test('falls back to the slotted text for its accessible name', async () => {
+test('is named by its header when it has no label', async () => {
   const el = await mount(FIXTURE());
+  await openAndSettle(el);
 
-  expect(dialog(el).getAttribute('aria-label')).toContain('Confirm');
+  expect(dialog(el).hasAttribute('aria-label')).toBe(false);
+  expect(await axNodesWithRole('dialog')).toEqual([
+    { role: 'dialog', name: 'Confirm', description: '' },
+  ]);
 });
 
 /* Measured: showModal() moves focus inside and will not give it up. */
@@ -272,4 +286,148 @@ test('alert ignores an overlay click, and Escape still cancels', async () => {
 
   await userEvent.keyboard('{Escape}');
   await until(() => !el.open, 'Escape to close it');
+});
+
+/*
+ * The header's heading names the dialog and its description describes it.
+ * Pointing at the whole header would put the description into the name too
+ * -- measured -- so the modal reads the two apart.
+ *
+ * Every assertion here reads Chromium's own tree. An attribute's text is drawn
+ * in the header's shadow root, which no reference from the dialog can reach
+ * (measured: it reads back empty and the dialog is unnamed), so it is copied;
+ * slotted content is in the light DOM, which a reference can reach.
+ */
+const HEADED = (modalAttrs: string, header: string) => `
+  <pf-modal ${modalAttrs}>
+    ${header}
+    <pf-modal-body>Everything in it goes with it.</pf-modal-body>
+    <pf-modal-footer><button type="button">Cancel</button></pf-modal-footer>
+  </pf-modal>`;
+
+const settleTree = async () => {
+  for (let i = 0; i < 6; i += 1) await new Promise((resolve) => requestAnimationFrame(resolve));
+};
+
+test('a heading and a description given as attributes name and describe the dialog', async () => {
+  const el = await mount(
+    HEADED(
+      '',
+      '<pf-modal-header heading="Rename the project" description="Links to the old name stop working."></pf-modal-header>',
+    ),
+  );
+  await openAndSettle(el);
+
+  expect(await axNodesWithRole('dialog')).toEqual([
+    {
+      role: 'dialog',
+      name: 'Rename the project',
+      description: 'Links to the old name stop working.',
+    },
+  ]);
+});
+
+test('a slotted heading and description are referenced, and stay current', async () => {
+  const el = await mount(
+    HEADED(
+      '',
+      `<pf-modal-header>
+        <span slot="heading" id="heading">Rename the <em>project</em></span>
+        <span slot="description" id="description">Links stop working.</span>
+      </pf-modal-header>`,
+    ),
+  );
+  await openAndSettle(el);
+
+  expect(await axNodesWithRole('dialog')).toEqual([
+    { role: 'dialog', name: 'Rename the project', description: 'Links stop working.' },
+  ]);
+
+  // An edit inside slotted text fires no `slotchange`; a reference needs none.
+  document.getElementById('heading')!.textContent = 'Rename the workspace';
+  document.getElementById('description')!.textContent = 'Every link stops working.';
+  await settleTree();
+
+  expect(await axNodesWithRole('dialog')).toEqual([
+    { role: 'dialog', name: 'Rename the workspace', description: 'Every link stops working.' },
+  ]);
+});
+
+/*
+ * A framework sets `heading` as a property, which makes no attribute change
+ * the modal could see; the header announces it instead.
+ */
+test('a heading and a description set as properties later reach the dialog', async () => {
+  const el = await mount(HEADED('', '<pf-modal-header heading="Before"></pf-modal-header>'));
+  await openAndSettle(el);
+  const header = el.querySelector('pf-modal-header') as HTMLElement & {
+    heading: string;
+    description: string;
+  };
+
+  header.heading = 'After';
+  header.description = 'And a line below it.';
+  await settleTree();
+
+  expect(await axNodesWithRole('dialog')).toEqual([
+    { role: 'dialog', name: 'After', description: 'And a line below it.' },
+  ]);
+});
+
+/*
+ * Chromium uses `aria-describedby` instead of `aria-description` when both are
+ * present -- measured -- so an alert whose header description is an attribute
+ * copies its body alongside it rather than losing one of the two.
+ */
+test('an alert dialog is described by the header description and its body together', async () => {
+  const el = await mount(
+    HEADED(
+      'alert',
+      '<pf-modal-header heading="Delete the workspace" description="This cannot be undone."></pf-modal-header>',
+    ),
+  );
+  await openAndSettle(el);
+
+  expect(await axNodesWithRole('alertdialog')).toEqual([
+    {
+      role: 'alertdialog',
+      name: 'Delete the workspace',
+      description: 'This cannot be undone. Everything in it goes with it.',
+    },
+  ]);
+});
+
+test('an alert dialog with a slotted description references it and the body', async () => {
+  const el = await mount(
+    HEADED(
+      'alert',
+      `<pf-modal-header heading="Delete the workspace">
+        <span slot="description">This cannot be undone.</span>
+      </pf-modal-header>`,
+    ),
+  );
+  await openAndSettle(el);
+
+  expect(await axNodesWithRole('alertdialog')).toEqual([
+    {
+      role: 'alertdialog',
+      name: 'Delete the workspace',
+      description: 'This cannot be undone. Everything in it goes with it.',
+    },
+  ]);
+});
+
+/* A label still wins, and the description is still the header's. */
+test('a label names the dialog over the heading', async () => {
+  const el = await mount(
+    HEADED(
+      'label="Rename"',
+      '<pf-modal-header heading="Rename the project" description="Links stop working."></pf-modal-header>',
+    ),
+  );
+  await openAndSettle(el);
+
+  expect(await axNodesWithRole('dialog')).toEqual([
+    { role: 'dialog', name: 'Rename', description: 'Links stop working.' },
+  ]);
 });

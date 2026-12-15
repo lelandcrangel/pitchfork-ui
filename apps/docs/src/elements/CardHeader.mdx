@@ -17,15 +17,48 @@ import * as CardHeaderStories from './CardHeader.stories';
 
 The top section of a `pf-card`, separated from what follows by a rule.
 
+Most card headers are a title and a muted line under it, so the element
+draws both: `heading` and `description` as attributes for plain text, or
+the `heading` and `description` slots when the text needs markup, such as
+a link or an icon. A slot wins over its attribute. Anything else goes in
+the default slot, below the two, exactly as it did before they existed.
+
+The heading is a real heading, at level 3 unless `heading-level` says
+otherwise, so a reader can move between cards by heading. Slot phrasing
+content into the `heading` slot, not another heading: it is already inside
+one.
+
+The heading and description take no room when they are empty, and the
+default slot has no box of its own, so a header written before they
+existed lays out exactly as it did.
+
 ## Example
 
 <ElementPreview example={elementExamples['pf-card-header']} />
+
+## Properties
+
+| Property | Attribute | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `description` | `description` | `string \| undefined` | — | A muted line below the title. A slotted `description` is used instead. |
+| `heading` | `heading` | `string \| undefined` | — | The card's title, as plain text. A slotted `heading` is used instead. |
+| `headingLevel` | `heading-level` | `2 \| 3 \| 4 \| 5 \| 6` | `3` | The heading's level. Written as an inline union rather than an imported alias, so Stencil turns `heading-level="2"` into the number 2. |
 
 ## Slots
 
 | Slot | Description |
 | --- | --- |
-| _(default)_ | the header's content. |
+| _(default)_ | anything else, below the heading and description. |
+| `description` | the line below the title, used instead of the `description` attribute. |
+| `heading` | the title, used instead of the `heading` attribute. |
+
+## Shadow parts
+
+| Part | Description |
+| --- | --- |
+| `description` | the description's box. |
+| `heading` | the heading. |
+| `text` | the box holding the heading and the description. |
 
 ## Usage
 

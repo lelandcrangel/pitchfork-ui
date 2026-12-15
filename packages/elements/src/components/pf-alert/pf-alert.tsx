@@ -31,12 +31,21 @@ export type PfAlertVariant = LiveRegionVariant;
  * The role comes from core's `liveRegionRole`, so `warning` and `danger`
  * announce assertively and `info` and `success` wait their turn.
  *
+ * An alert that asks for something can say what to do next: slot buttons
+ * into `actions` and they sit in a row below the body, wrapping onto a second
+ * line when the alert is narrow, with the spacing set by the alert's
+ * `--pf-alert-actions-*` aliases. The row works beside `dismissible`, whose
+ * button keeps the top corner, and takes no room at all when nothing is
+ * slotted into it.
+ *
  * @slot - the body, used instead of the `description` prop when present.
  * @slot icon - replaces the icon the variant would choose.
+ * @slot actions - buttons or links for what to do next, below the body.
  * @part alert - the root box.
  * @part icon - the icon's box.
  * @part title - the heading.
  * @part body - the description's box.
+ * @part actions - the row holding the actions slot.
  * @part dismiss - the dismiss button.
  */
 @Component({
@@ -70,9 +79,13 @@ export class PfAlert {
   /** Whether anything was slotted into the default slot. */
   @State() hasSlottedBody = false;
 
+  /** Whether anything was slotted into `actions`, which decides if its row takes room. */
+  @State() hasActions = false;
+
   /** The light DOM is readable here, so first paint is already right. */
   componentWillLoad() {
     this.readBody();
+    this.readActions();
   }
 
   /**
@@ -98,6 +111,17 @@ export class PfAlert {
       node.nodeType === Node.ELEMENT_NODE
         ? !(node as Element).getAttribute('slot')
         : Boolean(node.textContent?.trim()),
+    );
+  }
+
+  /*
+   * Asked in JS rather than with `:has()`: the row is a box with a margin and
+   * a gap, and a wrapper around a `<slot>` cannot be collapsed from CSS,
+   * because the slot element is itself a child of it.
+   */
+  private readActions() {
+    this.hasActions = Array.from(this.el.children).some(
+      (child) => child.getAttribute('slot') === 'actions',
     );
   }
 
@@ -130,6 +154,10 @@ export class PfAlert {
             */}
             <div class={{ body: true, empty: !hasBody }} part="body">
               <slot onSlotchange={() => this.readBody()}>{this.description}</slot>
+            </div>
+            {/* Kept in the tree when empty, for the same reason as the body. */}
+            <div class={{ actions: true, empty: !this.hasActions }} part="actions">
+              <slot name="actions" onSlotchange={() => this.readActions()} />
             </div>
           </div>
 
