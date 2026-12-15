@@ -48,7 +48,7 @@
     "@vitest/browser-playwright": "^4.1.11",
     "ng-packagr": "^22.2.6",
     "vitest": "^4.1.11",
-    "zone.js": "^0.16.3"
+    "zone.js": "^0.16.4"
   },
   "module": "dist/fesm2022/pitchfork-ui-elements-angular.mjs",
   "types": "dist/types/pitchfork-ui-elements-angular.d.ts",
