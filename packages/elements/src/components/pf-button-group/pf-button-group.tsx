@@ -1,9 +1,4 @@
-import {
-  composeDescribedBy,
-  formatValueList,
-  parseValueList,
-  toggleValueInList,
-} from '@pitchfork-ui/core';
+import { formatValueList, parseValueList, toggleValueInList } from '@pitchfork-ui/core';
 import {
   AttachInternals,
   Component,
@@ -21,6 +16,7 @@ import {
 
 import { controlAriaLabel } from '../../control-label';
 import { anchorValidity, applyControlValidity, groupAnchor } from '../../form-validity';
+import { hostReferences, observeHostNaming, referTo } from '../../host-references';
 
 /**
  * A row of joined toggle buttons: pick one, or several. With a `label` it is a
@@ -42,7 +38,9 @@ import { anchorValidity, applyControlValidity, groupAnchor } from '../../form-va
  * host, because the label, description and error live in that shadow root and
  * an IDREF from the light-DOM host into it resolves to nothing. From the row
  * all three references are same-root. Without a `label`, an `aria-label` on
- * the host is copied onto the row.
+ * the host is copied onto the row, and an `aria-labelledby` on the host names
+ * it by element reference. An `aria-describedby` on the host joins the row's
+ * own description and error. All three follow the attribute when it changes.
  *
  * @slot - the `pf-button-group-item` children.
  * @part field - the wrapper around label, buttons, description and error.
@@ -99,8 +97,30 @@ export class PfButtonGroup {
    */
   @State() formDisabled = false;
 
+  /**
+   * Bumped when the host's `aria-label`, `aria-labelledby` or
+   * `aria-describedby` changes, or the host is reconnected, so the row
+   * re-renders with what they now say.
+   */
+  @State() hostNaming = 0;
+
   /** The value a form reset restores, which is the initial attribute. */
   private initialValue = '';
+
+  private stopObservingNaming?: () => void;
+
+  private loaded = false;
+
+  connectedCallback() {
+    this.stopObservingNaming = observeHostNaming(this.el, () => (this.hostNaming += 1));
+    // Attributes changed while it was out of the document went unobserved.
+    if (this.loaded) this.hostNaming += 1;
+  }
+
+  disconnectedCallback() {
+    this.stopObservingNaming?.();
+    this.stopObservingNaming = undefined;
+  }
 
   /** The light DOM is readable here, so first paint is already right. */
   componentWillLoad() {
@@ -110,6 +130,7 @@ export class PfButtonGroup {
   }
 
   componentDidLoad() {
+    this.loaded = true;
     this.sync();
   }
 
@@ -252,7 +273,29 @@ export class PfButtonGroup {
   }
 
   componentDidRender() {
+    this.referToNames();
     anchorValidity(this.internals, this.validationAnchor);
+  }
+
+  /**
+   * Names and describes the row by element, which is the only way it can
+   * reach a consumer's own nodes outside the shadow root. Its own nodes go the
+   * same way so the two lists cannot fight: an `aria-describedby` attribute
+   * rendered from JSX would clear the references each time it changed.
+   */
+  private referToNames() {
+    const root = this.el.shadowRoot;
+    const row = root?.querySelector<HTMLElement>('.group');
+    if (!root || !row) return;
+    const own = (ids: string[]) =>
+      ids.map((id) => root.getElementById(id)).filter((el): el is HTMLElement => el !== null);
+    const names = this.label ? own(['label']) : hostReferences(this.el, 'aria-labelledby');
+    const notes = [
+      ...own(['required', 'description']),
+      ...hostReferences(this.el, 'aria-describedby'),
+      ...own(['error']),
+    ];
+    referTo(row, names, notes);
   }
 
   /**
@@ -277,14 +320,6 @@ export class PfButtonGroup {
   }
 
   render() {
-    // Literal IDs: they are scoped to this shadow root, which is also what
-    // makes every reference below a same-root one that resolves.
-    const describedBy = composeDescribedBy(
-      this.required && 'required',
-      this.description && 'description',
-      this.error && 'error',
-    );
-
     return (
       <Host>
         <div class="field" part="field">
@@ -314,9 +349,7 @@ export class PfButtonGroup {
             class={{ group: true, 'group--invalid': Boolean(this.error) }}
             part="group"
             role="group"
-            aria-labelledby={this.label ? 'label' : null}
             aria-label={controlAriaLabel(this.el, this.label)}
-            aria-describedby={describedBy}
           >
             <slot onSlotchange={() => this.refresh()} />
           </div>

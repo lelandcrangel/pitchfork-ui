@@ -472,7 +472,9 @@ export namespace Components {
      * host, because the label, description and error live in that shadow root and
      * an IDREF from the light-DOM host into it resolves to nothing. From the row
      * all three references are same-root. Without a `label`, an `aria-label` on
-     * the host is copied onto the row.
+     * the host is copied onto the row, and an `aria-labelledby` on the host names
+     * it by element reference. An `aria-describedby` on the host joins the row's
+     * own description and error. All three follow the attribute when it changes.
      */
     interface PfButtonGroup {
         /**
@@ -4537,7 +4539,9 @@ declare global {
      * host, because the label, description and error live in that shadow root and
      * an IDREF from the light-DOM host into it resolves to nothing. From the row
      * all three references are same-root. Without a `label`, an `aria-label` on
-     * the host is copied onto the row.
+     * the host is copied onto the row, and an `aria-labelledby` on the host names
+     * it by element reference. An `aria-describedby` on the host joins the row's
+     * own description and error. All three follow the attribute when it changes.
      */
     interface HTMLPfButtonGroupElement extends Components.PfButtonGroup, HTMLStencilElement {
         addEventListener<K extends keyof HTMLPfButtonGroupElementEventMap>(type: K, listener: (this: HTMLPfButtonGroupElement, ev: PfButtonGroupCustomEvent<HTMLPfButtonGroupElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -7088,7 +7092,9 @@ declare namespace LocalJSX {
      * host, because the label, description and error live in that shadow root and
      * an IDREF from the light-DOM host into it resolves to nothing. From the row
      * all three references are same-root. Without a `label`, an `aria-label` on
-     * the host is copied onto the row.
+     * the host is copied onto the row, and an `aria-labelledby` on the host names
+     * it by element reference. An `aria-describedby` on the host joins the row's
+     * own description and error. All three follow the attribute when it changes.
      */
     interface PfButtonGroup {
         /**
@@ -11718,7 +11724,9 @@ declare module "@stencil/core" {
              * host, because the label, description and error live in that shadow root and
              * an IDREF from the light-DOM host into it resolves to nothing. From the row
              * all three references are same-root. Without a `label`, an `aria-label` on
-             * the host is copied onto the row.
+             * the host is copied onto the row, and an `aria-labelledby` on the host names
+             * it by element reference. An `aria-describedby` on the host joins the row's
+             * own description and error. All three follow the attribute when it changes.
              */
             "pf-button-group": LocalJSX.IntrinsicElements["pf-button-group"] & JSXBase.HTMLAttributes<HTMLPfButtonGroupElement>;
             /**
