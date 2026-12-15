@@ -6094,6 +6094,13 @@ try {
    * to the same primitive there whether the fix is in or not. Probed by
    * putting `var(--color-gray-200)` back: the disabled border reads #e2e8f0
    * against the enabled border's #64748b and this fails.
+   *
+   * The two are compared by contrast against the dark background, not for
+   * equality. They used to be the same colour, which was the easy way to say
+   * "not more prominent", but the enabled edge moved to gray-400 so that it
+   * holds 3:1 on background.subtle as well, and the disabled one rightly
+   * stayed at gray-500. What must hold is that disabled is never the stronger
+   * of the two.
    */
   const darkBorders = await page.evaluate(() => {
     const root = document.documentElement;
@@ -6105,7 +6112,33 @@ try {
       disabled: read('--pf-control-border-disabled'),
       semantic: read('--color-semantic-border-disabled'),
       light: read('--color-gray-200'),
+      background: read('--color-semantic-background-default'),
     };
+    // Resolve each value to rgb() through a probe, then take its WCAG
+    // contrast against the dark background.
+    const probe = document.createElement('div');
+    document.body.append(probe);
+    const luminance = (value) => {
+      probe.style.color = '';
+      probe.style.color = value;
+      const channels = getComputedStyle(probe)
+        .color.match(/[\d.]+/g)
+        .slice(0, 3);
+      const [r, g, b] = channels.map((channel) => {
+        const c = Number(channel) / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a, b) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    if (values.enabled && values.disabled && values.background) {
+      values.enabledContrast = contrast(values.enabled, values.background);
+      values.disabledContrast = contrast(values.disabled, values.background);
+    }
+    probe.remove();
     if (before === null) root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', before);
     return values;
@@ -6121,10 +6154,12 @@ try {
       `a disabled control border is still ${darkBorders.disabled} in dark mode, the light ` +
         "mode's own gray-200 — it is naming a primitive rather than the semantic token",
     );
-  } else if (darkBorders.disabled !== darkBorders.enabled) {
+  } else if (!(darkBorders.disabledContrast <= darkBorders.enabledContrast)) {
     problems.push(
-      `a disabled control border is ${darkBorders.disabled} in dark mode where an enabled one ` +
-        `is ${darkBorders.enabled}; a disabled edge must never be the more prominent of the two`,
+      `a disabled control border is ${darkBorders.disabled} in dark mode ` +
+        `(${darkBorders.disabledContrast?.toFixed(2)}:1 on the background) where an enabled one ` +
+        `is ${darkBorders.enabled} (${darkBorders.enabledContrast?.toFixed(2)}:1); a disabled edge ` +
+        'must never be the more prominent of the two',
     );
   }
 
@@ -6297,6 +6332,12 @@ try {
    * the control's own fill where it has one (the edge separates the two).
    * Probed by pointing `--pf-control-border` back at border.default: every
    * bordered control is named at 1.23:1 in light mode.
+   *
+   * background.subtle is measured too, because a control sits on it inside a
+   * filled section or a toolbar, and it is the tightest surface in dark mode:
+   * the first dark value, gray-500, was 3.75:1 on the page and 2.18:1 there.
+   * Probed by putting gray-500 back: every control is named at 2.18:1 against
+   * background.subtle in dark mode.
    */
   const controlEdges = await page
     .evaluate(async () => {
@@ -6373,6 +6414,9 @@ try {
       for (const theme of ['light', 'dark']) {
         root.setAttribute('data-theme', theme);
         const page = getComputedStyle(root).getPropertyValue('--color-semantic-background-default');
+        const subtle = getComputedStyle(root).getPropertyValue(
+          '--color-semantic-background-subtle',
+        );
         for (const [tag, node, kind] of find()) {
           // The controls transition their border and fill, so straight after
           // the theme flips the computed value is the *old* mode's colour.
@@ -6383,7 +6427,10 @@ try {
           for (const animation of node.getAnimations()) animation.finish();
           const style = getComputedStyle(node);
           const edge = rgba(kind === 'border' ? style.borderTopColor : style.backgroundColor, page);
-          const against = [['the page', rgba(page)]];
+          const against = [
+            ['the page', rgba(page)],
+            ['background.subtle', rgba(subtle)],
+          ];
           if (kind === 'border' && rgba(style.backgroundColor)[3] > 0) {
             against.push(['its own fill', rgba(style.backgroundColor, page)]);
           }
