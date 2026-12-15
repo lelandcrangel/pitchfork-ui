@@ -92,7 +92,7 @@ const VALIDITY_FLAGS = [
  */
 export function anchorValidity(internals: ElementInternals, anchor?: HTMLElement | null): void {
   const validity = internals.validity;
-  if (!validity || validity.valid || !anchor?.isConnected) return;
+  if (!internals.willValidate || !validity || validity.valid || !anchor?.isConnected) return;
 
   const flags: ValidityStateFlags = {};
   for (const key of VALIDITY_FLAGS) if (validity[key]) flags[key] = true;
