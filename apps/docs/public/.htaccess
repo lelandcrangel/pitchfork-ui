@@ -5,24 +5,44 @@ RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
+# A missing file gets a 404, not the home page. Falling back to index.html
+# for everything answered a request for a deleted script with a 200 and an
+# HTML body, so a page holding a stale reference broke with "expected a
+# JavaScript module script" instead of a plain 404 in the network panel.
+RewriteCond %{REQUEST_URI} !\.(js|mjs|css|map|json|txt|woff2?|png|jpe?g|svg|ico)$
 RewriteRule ^ index.html [L]
 
 # Cache policy.
 #
-# Storybook fingerprints everything it emits into assets/, but index.html,
-# iframe.html, index.json and the generated llms files keep the same names
-# across every build. A browser that cached those keeps rendering the previous
-# deploy from its own disk, which is indistinguishable from a deploy that never
-# happened -- you reload, nothing changes, and the logs say success.
+# Two kinds of file, and the difference is the name, not the extension:
 #
-# So: revalidate the entries, cache the fingerprinted assets forever.
+# - Fingerprinted: everything under assets/ (Vite's output, for the docs and
+#   the theme builder) and sb-manager/sb-manager-chunks/ (Storybook's manager
+#   chunks). The name changes whenever the content does, so cache forever.
+# - Stable names: index.html, iframe.html, index.json, the llms files, and
+#   the manager's entry scripts -- sb-manager/*.js and sb-addons/**. These
+#   keep their names across builds and must be revalidated every time.
+#
+# This used to pick the fingerprinted files with a "-<8 or more of
+# [A-Za-z0-9_-]>" pattern on the file name. The hyphen in that class let it
+# match ordinary words: common-manager-bundle.js and
+# register-print-hole-bundle.js were served immutable for a year. And the
+# manager's other entry scripts matched nothing, so they fell to the host's
+# default of seven days, which Hostinger's CDN honours. After the Storybook
+# 11.0.6 upgrade the CDN went on serving entry scripts from earlier builds
+# that imported chunks the deploy had deleted, and the docs site rendered
+# blank. The folders are the reliable signal, so they decide.
+<IfModule mod_setenvif.c>
+  SetEnvIf Request_URI "/(assets|sb-manager/sb-manager-chunks)/[^/]+\.(js|mjs|css)$" PF_FINGERPRINTED
+</IfModule>
+
 <IfModule mod_headers.c>
   <FilesMatch "\.(html|json|txt)$">
     Header set Cache-Control "no-cache, must-revalidate"
   </FilesMatch>
 
-  # name-<hash>.js / .css, which is every file Vite emits into assets/.
-  <FilesMatch "-[A-Za-z0-9_-]{8,}\.(js|css)$">
-    Header set Cache-Control "public, max-age=31536000, immutable"
+  <FilesMatch "\.(js|mjs|css)$">
+    Header set Cache-Control "no-cache, must-revalidate" env=!PF_FINGERPRINTED
+    Header set Cache-Control "public, max-age=31536000, immutable" env=PF_FINGERPRINTED
   </FilesMatch>
 </IfModule>
