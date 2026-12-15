@@ -10,8 +10,8 @@ const example = elementExamples['pf-modal-header'];
 
 const meta = {
   title: 'Components/ModalHeader',
-  args: {},
-  argTypes: {},
+  args: { heading: 'Rename the project', description: 'Links to the old name stop working.' },
+  argTypes: { description: { control: 'text' }, heading: { control: 'text' } },
   render: (args) => (
     <ElementPlayground
       tag="pf-modal-header"

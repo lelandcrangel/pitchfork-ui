@@ -33,6 +33,13 @@ writes the answer to `currentPage`. Changing the ask tells the group, so
 the answer follows a framework's re-render without the consumer calling
 anything.
 
+The `trailing` slot is for an icon that says where the item goes rather
+than what it is: a chevron on an item that opens a submenu, or an
+external-link icon on one that leaves the site. It comes after the label
+and any badge, at the far edge of a sidebar, and like `icon` and `badge`
+it costs nothing when it is empty. Mark it `aria-hidden` unless it says
+something the label does not.
+
 ## Example
 
 <ElementPreview example={elementExamples['pf-nav-item']} />
@@ -62,6 +69,7 @@ anything.
 | _(default)_ | the item's label. |
 | `badge` | a trailing badge or count. |
 | `icon` | a leading icon. |
+| `trailing` | an icon after the label and badge, such as a chevron or an external-link icon. |
 
 ## Shadow parts
 

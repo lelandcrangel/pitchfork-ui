@@ -176,3 +176,28 @@ test('moving the mark across sections by property re-resolves', async () => {
 
   await until(() => currentLabels(el).join() === 'Users', 'the mark to cross sections');
 });
+
+/*
+ * A chevron or an external-link icon goes after the label rather than inside
+ * it, which is the workaround the `trailing` slot replaces: in the default
+ * slot it was part of the label, and was cut off with it by the ellipsis.
+ */
+test('a trailing icon lands in its own slot, not in the label', async () => {
+  const el = await mount(`<pf-sidebar-navigation label="Main">
+    <pf-nav-item href="https://example.com">
+      Status page
+      <span slot="trailing" aria-hidden="true" id="external">↗</span>
+    </pf-nav-item>
+  </pf-sidebar-navigation>`);
+  const item = items(el)[0];
+  const trailing = item.shadowRoot!.querySelector('slot[name="trailing"]') as HTMLSlotElement;
+  const label = part(item, 'label').querySelector('slot') as HTMLSlotElement;
+
+  expect(trailing.assignedElements()).toEqual([document.getElementById('external')]);
+  expect(
+    label
+      .assignedNodes()
+      .map((node) => node.textContent?.trim())
+      .join(''),
+  ).toBe('Status page');
+});

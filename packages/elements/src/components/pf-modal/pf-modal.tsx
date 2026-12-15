@@ -5,8 +5,10 @@ import {
   Element,
   Event,
   EventEmitter,
+  forceUpdate,
   h,
   Host,
+  Listen,
   Method,
   Prop,
   Watch,
@@ -38,6 +40,11 @@ export type PfModalSize = 'sm' | 'md' | 'lg';
  * still cancels, which the ARIA pattern allows; add `dismissable="false"` to
  * insist on a choice.
  *
+ * Give the `pf-modal-header` a `heading` and a `description` and the dialog
+ * is named by the first and described by the second, so a reader hears the
+ * title and then the question as it opens. An alert dialog is described by
+ * the header's description and its body together.
+ *
  * @slot - the modal's sections, usually `pf-modal-header`, `pf-modal-body` and
  * `pf-modal-footer`.
  * @part dialog - the native dialog, which is also the overlay.
@@ -59,10 +66,11 @@ export class PfModal {
   @Prop({ reflect: true }) size: PfModalSize = 'md';
 
   /**
-   * Accessible name. Without it the dialog is named by its `pf-modal-header`:
-   * by element reference where the browser has ARIA element reflection, which
-   * can point out of a shadow root where an IDREF cannot, and by a copy of the
-   * header's text where it does not. With neither, the dialog is unnamed --
+   * Accessible name. Without it the dialog is named by its `pf-modal-header`'s
+   * heading, or by the whole header when it has none: by element reference
+   * where the browser has ARIA element reflection, which can point out of a
+   * shadow root where an IDREF cannot, and by a copy of the text where it does
+   * not or where the text is an attribute. With neither, the dialog is unnamed --
    * better than the old fallback, which was every word in the modal run
    * together ("Delete project This cannot be undone. Cancel Delete") and which
    * went stale when the content changed.
@@ -259,23 +267,98 @@ export class PfModal {
     return this.child('pf-modal-header');
   }
 
-  /** The copied-text fallback, used only where element reflection is missing. */
-  private accessibleName() {
-    if (this.label) return this.label;
-    if (this.supportsElementReflection()) return undefined;
-    const text = this.header?.textContent?.trim();
-    return text || undefined;
-  }
-
-  private supportsElementReflection() {
-    const dialog = this.dialog;
-    return Boolean(dialog && 'ariaLabelledByElements' in dialog);
+  /**
+   * The header changed its heading or description: render again, so the
+   * copies are current, and `componentDidRender` re-points the references.
+   */
+  @Listen('pfModalHeaderChange')
+  onHeaderChange() {
+    forceUpdate(this);
   }
 
   /**
-   * Points the dialog at its header by reference, which stays current by
-   * itself -- and, for an alert, at its body as the description, which is
-   * what a reader hears straight after the name.
+   * Asked of the prototype rather than of the dialog, so the first render
+   * -- before the dialog exists -- already knows, and does not write a copy
+   * that only a later render would take away.
+   */
+  private supportsElementReflection() {
+    return typeof HTMLElement !== 'undefined' && 'ariaLabelledByElements' in HTMLElement.prototype;
+  }
+
+  /**
+   * What names and describes the dialog: element references where they can
+   * reach, text copies where they cannot.
+   *
+   * A reference can point at the modal's own light DOM — the header, and
+   * anything slotted into the header's `heading` or `description` — because
+   * that tree is an ancestor of the dialog's. It cannot point into the
+   * header's shadow root, which is where an attribute's text is drawn:
+   * measured in Chromium, such a reference reads back empty and leaves the
+   * dialog unnamed. So an attribute is copied, as `aria-label` or
+   * `aria-description`. Pointing at the whole header is the last resort,
+   * because the name it gives includes the description — measured too.
+   *
+   * Chromium uses `aria-describedby` instead of `aria-description` when both
+   * are present, so the description is all references or all copied text:
+   * an alert dialog whose header description is an attribute copies its
+   * body's text alongside it rather than losing one of the two.
+   */
+  private accessibility() {
+    const reflection = this.supportsElementReflection();
+    const header = this.header as (HTMLElement & { heading?: string; description?: string }) | null;
+    const slotted = (name: string) => {
+      if (!header) return null;
+      for (const child of Array.from(header.children)) {
+        if (child.getAttribute('slot') === name) return child as HTMLElement;
+      }
+      return null;
+    };
+    const attribute = (name: 'heading' | 'description') =>
+      header?.[name] ?? header?.getAttribute(name) ?? undefined;
+    const text = (element: Element | null) => element?.textContent?.trim() || undefined;
+
+    let label: string | undefined;
+    let labelledBy: Element[] | null = null;
+    const headingElement = slotted('heading');
+    const headingText = attribute('heading');
+    if (this.label) {
+      label = this.label;
+    } else if (headingElement) {
+      if (reflection) labelledBy = [headingElement];
+      else label = text(headingElement);
+    } else if (headingText) {
+      label = headingText;
+    } else if (header) {
+      if (reflection) labelledBy = [header];
+      else label = text(header);
+    }
+
+    const descriptionElement = slotted('description');
+    const descriptionText = attribute('description');
+    const body = this.alert ? this.child('pf-modal-body') : null;
+    const references: Element[] = [];
+    const copies: string[] = [];
+    if (descriptionElement && reflection) references.push(descriptionElement);
+    else if (descriptionElement) copies.push(text(descriptionElement) ?? '');
+    else if (descriptionText) copies.push(descriptionText);
+    if (body) {
+      if (reflection && copies.length === 0) references.push(body);
+      else copies.push(text(body) ?? '');
+    }
+    const description = copies.filter(Boolean).join(' ') || undefined;
+
+    return {
+      label,
+      labelledBy,
+      describedBy: references.length > 0 ? references : null,
+      description,
+    };
+  }
+
+  /**
+   * Points the dialog at its heading and description by reference, which
+   * stays current by itself -- and, for an alert, at its body as well, which
+   * is what a reader hears straight after the name.
    */
   @Watch('alert')
   syncLabelledBy() {
@@ -286,20 +369,21 @@ export class PfModal {
         })
       | null;
     if (!dialog || !this.supportsElementReflection()) return;
-    const header = this.label ? null : this.header;
-    dialog.ariaLabelledByElements = header ? [header] : null;
-    const body = this.alert ? this.child('pf-modal-body') : null;
-    dialog.ariaDescribedByElements = body ? [body] : null;
+    const { labelledBy, describedBy } = this.accessibility();
+    dialog.ariaLabelledByElements = labelledBy;
+    dialog.ariaDescribedByElements = describedBy;
   }
 
   render() {
+    const accessibility = this.accessibility();
     return (
       <Host>
         <dialog
           part="dialog"
           class="dialog"
           role={this.alert ? 'alertdialog' : undefined}
-          aria-label={this.accessibleName()}
+          aria-label={accessibility.label}
+          aria-description={accessibility.description}
           onCancel={this.onCancel}
           onFocusout={this.onFocusOut}
           onClose={this.onClose}

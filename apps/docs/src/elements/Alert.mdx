@@ -27,6 +27,13 @@ both goes wrong.
 The role comes from core's `liveRegionRole`, so `warning` and `danger`
 announce assertively and `info` and `success` wait their turn.
 
+An alert that asks for something can say what to do next: slot buttons
+into `actions` and they sit in a row below the body, wrapping onto a second
+line when the alert is narrow, with the spacing set by the alert's
+`--pf-alert-actions-*` aliases. The row works beside `dismissible`, whose
+button keeps the top corner, and takes no room at all when nothing is
+slotted into it.
+
 ## Example
 
 <ElementPreview example={elementExamples['pf-alert']} />
@@ -58,12 +65,14 @@ announce assertively and `info` and `success` wait their turn.
 | Slot | Description |
 | --- | --- |
 | _(default)_ | the body, used instead of the `description` prop when present. |
+| `actions` | buttons or links for what to do next, below the body. |
 | `icon` | replaces the icon the variant would choose. |
 
 ## Shadow parts
 
 | Part | Description |
 | --- | --- |
+| `actions` | the row holding the actions slot. |
 | `alert` | the root box. |
 | `body` | the description's box. |
 | `dismiss` | the dismiss button. |

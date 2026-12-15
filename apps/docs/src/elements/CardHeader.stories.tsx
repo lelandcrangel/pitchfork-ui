@@ -10,8 +10,12 @@ const example = elementExamples['pf-card-header'];
 
 const meta = {
   title: 'Components/CardHeader',
-  args: {},
-  argTypes: {},
+  args: { headingLevel: 3, heading: 'Monthly report', description: 'Updated an hour ago' },
+  argTypes: {
+    description: { control: 'text' },
+    heading: { control: 'text' },
+    headingLevel: { control: 'select', options: [2, 3, 4, 5, 6] },
+  },
   render: (args) => (
     <ElementPlayground
       tag="pf-card-header"

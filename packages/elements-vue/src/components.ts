@@ -270,7 +270,11 @@ export const PfCardContent: StencilVueComponent<JSX.PfCardContent> = /*@__PURE__
 export const PfCardFooter: StencilVueComponent<JSX.PfCardFooter> = /*@__PURE__*/ defineContainer<JSX.PfCardFooter>('pf-card-footer', definePfCardFooter);
 
 
-export const PfCardHeader: StencilVueComponent<JSX.PfCardHeader> = /*@__PURE__*/ defineContainer<JSX.PfCardHeader>('pf-card-header', definePfCardHeader);
+export const PfCardHeader: StencilVueComponent<JSX.PfCardHeader> = /*@__PURE__*/ defineContainer<JSX.PfCardHeader>('pf-card-header', definePfCardHeader, [
+  'heading',
+  'description',
+  'headingLevel'
+]);
 
 
 export const PfCarousel: StencilVueComponent<JSX.PfCarousel> = /*@__PURE__*/ defineContainer<JSX.PfCarousel>('pf-carousel', definePfCarousel, [
@@ -697,7 +701,13 @@ export const PfModalBody: StencilVueComponent<JSX.PfModalBody> = /*@__PURE__*/ d
 export const PfModalFooter: StencilVueComponent<JSX.PfModalFooter> = /*@__PURE__*/ defineContainer<JSX.PfModalFooter>('pf-modal-footer', definePfModalFooter);
 
 
-export const PfModalHeader: StencilVueComponent<JSX.PfModalHeader> = /*@__PURE__*/ defineContainer<JSX.PfModalHeader>('pf-modal-header', definePfModalHeader);
+export const PfModalHeader: StencilVueComponent<JSX.PfModalHeader> = /*@__PURE__*/ defineContainer<JSX.PfModalHeader>('pf-modal-header', definePfModalHeader, [
+  'heading',
+  'description',
+  'pfModalHeaderChange'
+], [
+  'pfModalHeaderChange'
+]);
 
 
 export const PfMultiSelect: StencilVueComponent<JSX.PfMultiSelect> = /*@__PURE__*/ defineContainer<JSX.PfMultiSelect>('pf-multi-select', definePfMultiSelect, [

@@ -8,3 +8,45 @@
 :host([hidden]) {
   display: none;
 }
+
+/* The title and the muted line under it, as one block. */
+.text {
+  display: grid;
+  gap: var(--pf-modal-header-gap);
+}
+
+/* Only when the default slot has something to set apart from. */
+.text.before-body {
+  margin-bottom: var(--pf-modal-header-body-gap);
+}
+
+.heading {
+  color: var(--pf-modal-header-heading-text);
+  font-size: var(--pf-modal-header-heading-font-size);
+  font-weight: var(--pf-modal-header-heading-font-weight);
+  line-height: var(--font-line-height-tight);
+  margin: 0;
+}
+
+.description {
+  color: var(--pf-modal-header-description-text);
+  font-size: var(--pf-modal-header-description-font-size);
+  line-height: var(--font-line-height-normal);
+}
+
+/* A consumer's own paragraph in the description slot keeps the box's spacing. */
+slot[name='description']::slotted(p) {
+  margin: 0;
+}
+
+/*
+ * Two classes deep, because the ties break on source order and every one of
+ * these boxes sets a `display` or is a block by default. The slots stay
+ * rendered inside the hidden boxes, or content added later never fires
+ * `slotchange`.
+ */
+.text.empty,
+.heading.empty,
+.description.empty {
+  display: none;
+}

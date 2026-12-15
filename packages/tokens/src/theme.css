@@ -307,6 +307,13 @@
   --pf-card-background: var(--color-semantic-background-default);
   --pf-card-border: var(--color-semantic-border-default);
   --pf-card-footer-gap: var(--space-2);
+  --pf-card-header-gap: var(--space-1);
+  --pf-card-header-body-gap: var(--space-3);
+  --pf-card-header-heading-text: var(--color-semantic-text-default);
+  --pf-card-header-heading-font-size: var(--font-size-md);
+  --pf-card-header-heading-font-weight: var(--font-weight-semibold);
+  --pf-card-header-description-text: var(--color-semantic-text-muted);
+  --pf-card-header-description-font-size: var(--font-size-sm);
 
   /* ButtonGroup aliases */
   --pf-buttongroup-bg: var(--color-semantic-background-default);
@@ -476,6 +483,8 @@
   --pf-alert-danger-background: var(--color-semantic-status-danger-background);
   --pf-alert-danger-border: var(--color-semantic-status-danger-border);
   --pf-alert-danger-foreground: var(--color-semantic-status-danger-foreground);
+  --pf-alert-actions-gap: var(--space-2);
+  --pf-alert-actions-offset: var(--space-2);
 
   /* VideoPlayer aliases */
   --pf-videoplayer-bg: var(--color-base-black);
@@ -756,6 +765,13 @@
   --pf-modal-text: var(--color-semantic-text-default);
   --pf-modal-text-muted: var(--color-semantic-text-muted);
   --pf-modal-bg-subtle: var(--color-semantic-background-subtle);
+  --pf-modal-header-gap: var(--space-1);
+  --pf-modal-header-body-gap: var(--space-3);
+  --pf-modal-header-heading-text: var(--pf-modal-text);
+  --pf-modal-header-heading-font-size: var(--font-size-lg);
+  --pf-modal-header-heading-font-weight: var(--font-weight-semibold);
+  --pf-modal-header-description-text: var(--pf-modal-text-muted);
+  --pf-modal-header-description-font-size: var(--font-size-sm);
 
   /* MultiSelect aliases */
   --pf-multiselect-bg: var(--color-semantic-background-default);
