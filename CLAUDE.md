@@ -2341,7 +2341,7 @@ of them whatever the matching rule turns out to be. It fires now: #218 was
 the first `angular` group PR. Storybook has the same split and no group of
 its own yet — #219 took `storybook` and three addons to 11 as production,
 while #225 took `@storybook/addon-vitest` to 11 as dev, and neither installs
-alone.
+alone. A patch release splits the same way: 11.0.5 came as #231 and #232.
 
 **Its default range strategy narrows peers, so it is off.** The check above
 refuses a narrowed peer; it does not stop one being proposed every week. #182
@@ -2364,6 +2364,11 @@ fresh rebuild as well as a stale one — the lockfile Dependabot writes is not
 the one npm 11 expects. Rebuilding the PR does not help. The working answer is
 one hand-made PR that applies the group's manifest changes and regenerates the
 lockfile here, with npm 11, then closes the Dependabot PRs as superseded.
+The missing names change from week to week. In the week of #232, every npm
+PR failed this way, a lone `css-what` security bump among them, and the
+errors named `@emnapi/core` and `@emnapi/runtime`, the WebAssembly fallbacks
+nested under `@angular/build` and Rolldown. Any `Missing: … from lock file`
+from a Dependabot PR is this, whatever it names.
 
 **Verify that hand-made PR outside the checkout, not in a worktree.** A
 worktree under `.claude/worktrees/` sits inside the main checkout, so Node,
@@ -2379,6 +2384,17 @@ Vite 7.3.7 → 7.3.8 fix for the copy `apps/consumer-angular` pinned, and it set
 `vite` to `^7.3.8` in the root and both other consumer apps as well — a
 downgrade from Vite 8 everywhere, which then failed to resolve. Read the
 manifest diff of a single-package PR, not its title.
+
+**`@angular/build` pins Vite exactly, so a Vite bump in another group nests a
+second Vite.** `@angular/build` 22.3.1 depends on `vite` `8.3.8`, with no
+range. #232, the dev group, took the root's `vite` to 8.4.2, and its lockfile
+nested 8.3.8 under `@angular/build` to satisfy the pin. That is two Vites in
+one install: the Angular consumer builds on one and everything else on the
+other. The PR's title and manifest diff do not show it, because
+`increase-if-necessary` left `^8.3.8` alone, so only the lockfile does. Hold
+Vite where `@angular/build` pins it, and move it with the `angular` group
+when Angular moves its pin. `npm update vite --package-lock-only` does this
+for you: with the pin in place it leaves Vite where it is.
 
 **Moving a framework major leaves its old copies nested in the lockfile.**
 `npm install --package-lock-only` would not move Angular 21 → 22 at all
