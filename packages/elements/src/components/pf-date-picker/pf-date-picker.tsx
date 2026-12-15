@@ -7,7 +7,7 @@ import {
 } from '@pitchfork-ui/core';
 
 import { DeferredPanel } from '../../deferred-panel';
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
 import { placePopover } from '../../place-popover';
 import {
@@ -129,7 +129,13 @@ export class PfDatePicker {
   @Watch('required')
   syncFormState() {
     this.internals.setFormValue(this.value || null);
-    applyControlValidity(this.internals, Boolean(this.value), this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      Boolean(this.value),
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
   }
 
   /**
@@ -146,6 +152,7 @@ export class PfDatePicker {
   }
 
   componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
     this.panelGate.rendered(this.open);
   }
 
@@ -327,6 +334,11 @@ export class PfDatePicker {
     const date = parseISODate(this.value);
     if (!date) return '';
     return formatShortDate(date);
+  }
+
+  /** What the browser focuses, and points its message at, on a refused submit. */
+  private get validationAnchor() {
+    return this.el.shadowRoot?.querySelector<HTMLElement>('#trigger') ?? null;
   }
 
   render() {

@@ -20,7 +20,7 @@ import {
   State,
   Watch,
 } from '@stencil/core';
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity } from '../../form-validity';
 
 /**
  * A form-associated rich-text field over a `contenteditable`.
@@ -148,7 +148,13 @@ export class PfRichTextEditor {
   /** The submission value and validity, given the box's text. */
   private applyFormState(text: string) {
     this.internals.setFormValue(this.value ?? '');
-    applyControlValidity(this.internals, text.trim().length > 0, this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      text.trim().length > 0,
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
   }
 
   @Method()
@@ -290,6 +296,15 @@ export class PfRichTextEditor {
   private onToolbarFocusIn = (event: FocusEvent) => {
     if (this.toolbar) syncRovingTabIndex(getRovingItems(this.toolbar), event.target as HTMLElement);
   };
+
+  /** What the browser focuses, and points its message at, on a refused submit. */
+  private get validationAnchor() {
+    return this.el.shadowRoot?.querySelector<HTMLElement>('#editor') ?? null;
+  }
+
+  componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
+  }
 
   render() {
     const hasCount = typeof this.characterMax === 'number';

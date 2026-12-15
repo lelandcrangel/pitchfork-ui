@@ -21,7 +21,7 @@ import {
   Watch,
 } from '@stencil/core';
 
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
 
 /**
@@ -117,7 +117,13 @@ export class PfNumberInput {
   @Watch('required')
   syncFormState() {
     this.internals.setFormValue(this.value ?? '');
-    applyControlValidity(this.internals, Boolean(this.value), this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      Boolean(this.value),
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
   }
 
   /** A form-associated custom element does not inherit this. */
@@ -245,6 +251,15 @@ export class PfNumberInput {
       this.commit(max);
     }
   };
+
+  /** What the browser focuses, and points its message at, on a refused submit. */
+  private get validationAnchor() {
+    return this.el.shadowRoot?.querySelector<HTMLElement>('#input') ?? null;
+  }
+
+  componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
+  }
 
   render() {
     // IDs are scoped to this shadow root, so they can be literal.

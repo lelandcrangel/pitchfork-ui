@@ -1,5 +1,5 @@
 import { composeDescribedBy } from '@pitchfork-ui/core';
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
 import {
   AttachInternals,
@@ -94,7 +94,13 @@ export class PfTextarea {
   @Watch('required')
   syncFormState() {
     this.internals.setFormValue(this.value ?? '');
-    applyControlValidity(this.internals, Boolean(this.value), this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      Boolean(this.value),
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
   }
 
   /**
@@ -167,10 +173,16 @@ export class PfTextarea {
    * paragraph jump the cursor away on every character.
    */
   componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
     const control = this.el.shadowRoot?.querySelector('textarea');
     if (control && control.value !== (this.value ?? '')) {
       control.value = this.value ?? '';
     }
+  }
+
+  /** What the browser focuses, and points its message at, on a refused submit. */
+  private get validationAnchor() {
+    return this.el.shadowRoot?.querySelector<HTMLElement>('#input') ?? null;
   }
 
   render() {

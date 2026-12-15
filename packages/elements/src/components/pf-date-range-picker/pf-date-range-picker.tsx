@@ -27,7 +27,7 @@ import {
 } from '@pitchfork-ui/core';
 
 import { DeferredPanel } from '../../deferred-panel';
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
 import { placePopover } from '../../place-popover';
 import {
@@ -177,6 +177,7 @@ export class PfDateRangePicker {
   }
 
   componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
     // First, because finishing a deferred open is what asks for focus below.
     this.panelGate.rendered(this.open);
     if (!this.shouldRestoreFocus) return;
@@ -233,7 +234,13 @@ export class PfDateRangePicker {
       this.internals.setFormValue(data);
     }
 
-    applyControlValidity(this.internals, Boolean(start && end), this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      Boolean(start && end),
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
   }
 
   /**
@@ -536,6 +543,11 @@ export class PfDateRangePicker {
         </div>
       </div>
     );
+  }
+
+  /** What the browser focuses, and points its message at, on a refused submit. */
+  private get validationAnchor() {
+    return this.el.shadowRoot?.querySelector<HTMLElement>('#trigger') ?? null;
   }
 
   render() {

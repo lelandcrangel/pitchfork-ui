@@ -14,7 +14,7 @@ import {
 } from '@stencil/core';
 
 import { controlAriaLabel } from '../../control-label';
-import { applyControlValidity } from '../../form-validity';
+import { anchorValidity, applyControlValidity, groupAnchor } from '../../form-validity';
 
 export type PfCheckboxGroupOrientation = 'vertical' | 'horizontal';
 
@@ -148,7 +148,13 @@ export class PfCheckboxGroup {
       for (const value of values) data.append(this.name, value);
       this.internals.setFormValue(data);
     }
-    applyControlValidity(this.internals, values.length > 0, this.required, this.error);
+    applyControlValidity(
+      this.internals,
+      values.length > 0,
+      this.required,
+      this.error,
+      this.validationAnchor,
+    );
   }
 
   /** A form-associated custom element does not inherit this. */
@@ -204,6 +210,28 @@ export class PfCheckboxGroup {
         this.ownDisabled.delete(box);
       }
     }
+
+    // The children changed without this element rendering, so the anchor
+    // has to follow here as well as after a render.
+    anchorValidity(this.internals, this.validationAnchor);
+  }
+
+  /**
+   * What the browser focuses, and points its message at, on a refused
+   * submit: a ticked box, or the first enabled one. The host itself cannot
+   * take focus.
+   */
+  private get validationAnchor() {
+    return groupAnchor(
+      this.checkboxes,
+      (box) => box.checked,
+      (box) => this.controlDisabled || box.disabled,
+      (box) => box.shadowRoot?.querySelector<HTMLElement>('#input'),
+    );
+  }
+
+  componentDidRender() {
+    anchorValidity(this.internals, this.validationAnchor);
   }
 
   /**
