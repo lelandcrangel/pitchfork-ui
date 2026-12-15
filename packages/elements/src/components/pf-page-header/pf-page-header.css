@@ -46,7 +46,7 @@ slot[name='eyebrow']::slotted(*) {
   display: block;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.08em;
+  letter-spacing: var(--font-letter-spacing-wider);
   margin: 0;
   text-transform: uppercase;
 }
@@ -55,7 +55,7 @@ slot[name='eyebrow']::slotted(*) {
   color: var(--pf-page-header-text);
   font-size: clamp(var(--font-size-3xl), 3vw, var(--font-size-5xl));
   font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.03em;
+  letter-spacing: var(--font-letter-spacing-tighter);
   line-height: 1.05;
   margin: 0;
 }

@@ -3339,6 +3339,24 @@ try {
           eyebrowTransform: getComputedStyle(
             pageHeader.shadowRoot.querySelector('slot[name="eyebrow"]').assignedElements()[0],
           ).textTransform,
+          // The caps-label text style, read where an element uses it. Tracking
+          // is in em, so compare it with the size it is drawn at: a missing
+          // alias or token leaves letter-spacing 'normal', which reads as 0.
+          ...(() => {
+            const eyebrow = sectionHeader.shadowRoot
+              .querySelector('slot[name="eyebrow"]')
+              .assignedElements()[0];
+            const style = getComputedStyle(eyebrow);
+            const value = card.shadowRoot.querySelector('.value');
+            const valueStyle = value ? getComputedStyle(value) : null;
+            return {
+              capsTracking: (parseFloat(style.letterSpacing) || 0) / parseFloat(style.fontSize),
+              capsTransform: style.textTransform,
+              displayTracking: valueStyle
+                ? (parseFloat(valueStyle.letterSpacing) || 0) / parseFloat(valueStyle.fontSize)
+                : null,
+            };
+          })(),
         };
       })
       .catch((error) => ({ error: String(error) }));
@@ -3412,6 +3430,19 @@ try {
         problems.push(
           `the page header's eyebrow computes text-transform: ${state.eyebrowTransform} — ` +
             '::slotted() is the only styling it gets, and it did not apply',
+        );
+      }
+      if (Math.abs(state.capsTracking - 0.04) > 0.005 || state.capsTransform !== 'uppercase') {
+        problems.push(
+          `the section header's eyebrow is tracked at ${state.capsTracking.toFixed(3)}em and ` +
+            `transformed '${state.capsTransform}', where the caps-label text style ` +
+            '(--pf-text-caps-*) gives 0.04em and uppercase — an alias or the token is missing',
+        );
+      }
+      if (state.displayTracking === null || Math.abs(state.displayTracking + 0.02) > 0.005) {
+        problems.push(
+          `pf-metric-card's value is tracked at ${state.displayTracking?.toFixed(3)}em, ` +
+            'where --pf-text-display-letter-spacing gives -0.02em',
         );
       }
     }

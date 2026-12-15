@@ -46,11 +46,11 @@
 slot[name='eyebrow']::slotted(*) {
   color: var(--pf-section-header-text-muted);
   display: block;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
+  font-size: var(--pf-text-caps-font-size);
+  font-weight: var(--pf-text-caps-font-weight);
+  letter-spacing: var(--pf-text-caps-letter-spacing);
   margin: 0 0 var(--space-1);
-  text-transform: uppercase;
+  text-transform: var(--pf-text-caps-text-transform);
 }
 
 .heading {

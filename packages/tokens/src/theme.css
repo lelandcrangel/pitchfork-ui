@@ -9,6 +9,22 @@
 :root {
   color-scheme: light;
 
+  /*
+   * Text styles. Two looks that size and weight alone cannot give: a small
+   * all-caps label, which needs positive tracking to stay legible, and a
+   * display heading, which needs negative tracking at large sizes. The
+   * section header's eyebrow, the sidebar's section titles and the command
+   * palette's group labels are caps labels, and the metric card's value
+   * takes the display tracking.
+   */
+  --pf-text-caps-font-size: var(--font-size-xs);
+  --pf-text-caps-font-weight: var(--font-weight-semibold);
+  --pf-text-caps-letter-spacing: var(--font-letter-spacing-wide);
+  --pf-text-caps-text-transform: uppercase;
+  --pf-text-display-font-weight: var(--font-weight-semibold);
+  --pf-text-display-letter-spacing: var(--font-letter-spacing-tight);
+  --pf-text-display-line-height: var(--font-line-height-tight);
+
   /* Interaction aliases */
   --pf-focus-ring-color: var(--color-semantic-border-focus, var(--color-brand-500));
   --pf-focus-ring-width: 3px;

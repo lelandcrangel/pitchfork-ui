@@ -418,6 +418,9 @@ export const CssFontVariablePreview = ({ rows }) => (
       if (row.cssVar.startsWith('--font-weight-')) {
         sampleStyle.fontWeight = `var(${row.cssVar})`;
       }
+      if (row.cssVar.startsWith('--font-letter-spacing-')) {
+        sampleStyle.letterSpacing = `var(${row.cssVar})`;
+      }
 
       return (
         <PreviewCard key={row.cssVar}>
@@ -516,6 +519,7 @@ export const TypographyPreview = () => (
     		if (row.type === 'fontFamily') style.fontFamily = row.value;
     		if (row.type === 'fontWeight') style.fontWeight = row.value;
     		if (row.type === 'dimension' && row.name.startsWith('font.size')) style.fontSize = row.value;
+    		if (row.name.startsWith('font.letterSpacing')) style.letterSpacing = row.value;
 
     		return (
     			<PreviewCard key={row.name}>
@@ -582,9 +586,37 @@ Dimension variables include spacing and radius values used for layout rhythm and
 
 ### Font Custom Properties
 
-Font variables define family, sizing, and weight choices used across components.
+Font variables define family, sizing, weight, line height and letter spacing.
 
 <CssFontVariablePreview rows={cssFontVariableRows} />
+
+### Text styles
+
+Two looks need more than a size and a weight. A small **all-caps label** needs
+positive tracking to stay legible, and a **display heading** needs negative
+tracking at large sizes. Each has a set of aliases, which the elements use
+themselves: the section header's eyebrow, the sidebar's section titles and the
+command palette's group labels are caps labels.
+
+```css
+.eyebrow {
+  font-size: var(--pf-text-caps-font-size);
+  font-weight: var(--pf-text-caps-font-weight);
+  letter-spacing: var(--pf-text-caps-letter-spacing);
+  text-transform: var(--pf-text-caps-text-transform);
+}
+
+.hero-title {
+  font-size: var(--font-size-5xl);
+  font-weight: var(--pf-text-display-font-weight);
+  letter-spacing: var(--pf-text-display-letter-spacing);
+  line-height: var(--pf-text-display-line-height);
+}
+```
+
+Tracking is in `em`, so it scales with whatever size the text is set at. For a
+heading larger than `--font-size-5xl`, `--font-letter-spacing-tighter` holds up
+better than `tight`.
 
 ### Shadow Custom Properties
 
