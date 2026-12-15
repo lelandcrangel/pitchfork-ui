@@ -1,6 +1,6 @@
-import { composeDescribedBy } from '@pitchfork-ui/core';
 import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
+import { HOST, HostNaming, referToHost } from '../../host-references';
 import {
   AttachInternals,
   Component,
@@ -145,6 +145,15 @@ export class PfTextarea {
    */
   @State() formDisabled = false;
 
+  /**
+   * Bumped when the host's `aria-label`, `aria-labelledby` or
+   * `aria-describedby` changes, or the host is put back in the document, so
+   * the control is named and described again.
+   */
+  @State() hostNaming = 0;
+
+  private naming = new HostNaming(() => (this.hostNaming += 1));
+
   formDisabledCallback(disabled: boolean) {
     this.formDisabled = disabled;
   }
@@ -172,7 +181,16 @@ export class PfTextarea {
    * the end in some engines, which would make typing into the middle of a
    * paragraph jump the cursor away on every character.
    */
+  connectedCallback() {
+    this.naming.connect(this.el);
+  }
+
+  disconnectedCallback() {
+    this.naming.disconnect();
+  }
+
   componentDidRender() {
+    this.nameControl();
     anchorValidity(this.internals, this.validationAnchor);
     const control = this.el.shadowRoot?.querySelector('textarea');
     if (control && control.value !== (this.value ?? '')) {
@@ -185,13 +203,24 @@ export class PfTextarea {
     return this.el.shadowRoot?.querySelector<HTMLElement>('#input') ?? null;
   }
 
+  /**
+   * Names and describes the control after every render: its own label and
+   * messages by ID, skipping any that is not drawn, and the host's
+   * `aria-labelledby` and `aria-describedby` by element, since those point
+   * outside this shadow root.
+   */
+  private nameControl() {
+    referToHost(
+      this.el,
+      this.el.shadowRoot?.querySelector<HTMLElement>('#input'),
+      [this.label ? null : HOST],
+      ['description', HOST, 'error'],
+    );
+  }
+
   render() {
     // IDs are scoped to this shadow root, so they can be literal -- the useId()
     // the React component needs has no counterpart here.
-    const describedBy = composeDescribedBy(
-      this.description && 'description',
-      this.error && 'error',
-    );
 
     return (
       <Host>
@@ -218,7 +247,6 @@ export class PfTextarea {
             disabled={this.controlDisabled}
             readOnly={this.readonly}
             aria-invalid={this.error ? 'true' : null}
-            aria-describedby={describedBy}
             onInput={this.onInput}
             onChange={this.onChange}
           />

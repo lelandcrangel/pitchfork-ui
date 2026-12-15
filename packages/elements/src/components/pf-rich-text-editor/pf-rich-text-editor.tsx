@@ -1,6 +1,5 @@
 import {
   RICH_TEXT_COMMANDS,
-  composeDescribedBy,
   getRovingItems,
   resolveListMove,
   resolveRovingKey,
@@ -21,6 +20,8 @@ import {
   Watch,
 } from '@stencil/core';
 import { anchorValidity, applyControlValidity } from '../../form-validity';
+import { controlAriaLabel } from '../../control-label';
+import { HOST, HostNaming, referToHost } from '../../host-references';
 
 /**
  * A form-associated rich-text field over a `contenteditable`.
@@ -195,6 +196,15 @@ export class PfRichTextEditor {
    */
   @State() formDisabled = false;
 
+  /**
+   * Bumped when the host's `aria-label`, `aria-labelledby` or
+   * `aria-describedby` changes, or the host is put back in the document, so
+   * the control is named and described again.
+   */
+  @State() hostNaming = 0;
+
+  private naming = new HostNaming(() => (this.hostNaming += 1));
+
   formDisabledCallback(disabled: boolean) {
     this.formDisabled = disabled;
   }
@@ -302,17 +312,36 @@ export class PfRichTextEditor {
     return this.el.shadowRoot?.querySelector<HTMLElement>('#editor') ?? null;
   }
 
+  connectedCallback() {
+    this.naming.connect(this.el);
+  }
+
+  disconnectedCallback() {
+    this.naming.disconnect();
+  }
+
   componentDidRender() {
+    this.nameControl();
     anchorValidity(this.internals, this.validationAnchor);
+  }
+
+  /**
+   * Names and describes the control after every render: its own label and
+   * messages by ID, skipping any that is not drawn, and the host's
+   * `aria-labelledby` and `aria-describedby` by element, since those point
+   * outside this shadow root.
+   */
+  private nameControl() {
+    referToHost(
+      this.el,
+      this.el.shadowRoot?.querySelector<HTMLElement>('#editor'),
+      [this.label ? 'label' : HOST],
+      ['description', HOST, 'error', 'count'],
+    );
   }
 
   render() {
     const hasCount = typeof this.characterMax === 'number';
-    const describedBy = composeDescribedBy(
-      this.description && 'description',
-      this.error && 'error',
-      hasCount && 'count',
-    );
 
     return (
       <Host>
@@ -371,14 +400,13 @@ export class PfRichTextEditor {
             */}
             <div
               id="editor"
+              aria-label={controlAriaLabel(this.el, this.label)}
               class="editor"
               part="editor"
               role="textbox"
               aria-multiline="true"
-              aria-labelledby={this.label ? 'label' : null}
               aria-required={this.required ? 'true' : null}
               aria-invalid={this.error ? 'true' : null}
-              aria-describedby={describedBy}
               aria-disabled={this.controlDisabled ? 'true' : null}
               contentEditable={!this.controlDisabled}
               data-placeholder={this.placeholder}

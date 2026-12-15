@@ -5,6 +5,8 @@ import {
   readForwardedAria,
   sameForwardedAria,
 } from '../../forward-aria';
+import { controlAriaLabel } from '../../control-label';
+import { HOST, HostNaming, referToHost } from '../../host-references';
 
 export type PfButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 export type PfButtonSize = 'sm' | 'md' | 'lg';
@@ -45,6 +47,15 @@ export class PfButton {
 
   /** Set by the platform, including for an enclosing `<fieldset disabled>`. */
   @State() formDisabled = false;
+
+  /**
+   * Bumped when the host's `aria-label`, `aria-labelledby` or
+   * `aria-describedby` changes, or the host is put back in the document, so
+   * the control is named and described again.
+   */
+  @State() hostNaming = 0;
+
+  private naming = new HostNaming(() => (this.hostNaming += 1));
 
   /** Visual style. Reflected so the stylesheet can select on it. */
   @Prop({ reflect: true }) variant: PfButtonVariant = 'primary';
@@ -95,11 +106,13 @@ export class PfButton {
   private stopForwarding?: () => void;
 
   connectedCallback() {
+    this.naming.connect(this.el);
     this.syncForwardedAria();
     this.stopForwarding = observeForwardedAria(this.el, () => this.syncForwardedAria());
   }
 
   disconnectedCallback() {
+    this.naming.disconnect();
     this.stopForwarding?.();
     this.stopForwarding = undefined;
   }
@@ -146,6 +159,25 @@ export class PfButton {
     );
   }
 
+  componentDidRender() {
+    this.nameControl();
+  }
+
+  /**
+   * Names and describes the inner button or link after every render. The host is
+   * generic, so its own `aria-labelledby` and `aria-describedby` name
+   * nothing: they are handed on by element, since they point outside this
+   * shadow root. A `label` is the name, and wins over the host's.
+   */
+  private nameControl() {
+    referToHost(
+      this.el,
+      this.el.shadowRoot?.querySelector<HTMLElement>('.control'),
+      [this.label ? null : HOST],
+      [HOST],
+    );
+  }
+
   render() {
     const isDisabled = this.disabled || this.loading || this.formDisabled;
     const content = [this.loading && this.renderSpinner(), <slot />];
@@ -164,7 +196,7 @@ export class PfButton {
               aria-disabled="true"
               {...this.forwardedAria}
               aria-busy={this.loading ? 'true' : null}
-              aria-label={this.label}
+              aria-label={this.label || controlAriaLabel(this.el, this.label)}
             >
               {content}
             </a>
@@ -177,7 +209,7 @@ export class PfButton {
               rel={this.rel}
               download={this.download}
               {...this.forwardedAria}
-              aria-label={this.label}
+              aria-label={this.label || controlAriaLabel(this.el, this.label)}
             >
               {content}
             </a>
@@ -198,7 +230,7 @@ export class PfButton {
           onClick={this.onClick}
           {...this.forwardedAria}
           aria-busy={this.loading ? 'true' : null}
-          aria-label={this.label}
+          aria-label={this.label || controlAriaLabel(this.el, this.label)}
         >
           {content}
         </button>

@@ -260,6 +260,16 @@ control started with. A plain `<input>` inside a shadow root does none of
 that — and neither does a React `contenteditable`, which is why
 `<pf-rich-text-editor>` reaches a form where `RichTextEditor` does not.
 
+**A control without a visible label is named on its host.** The React
+components spread `aria-label` onto the real `<input>`; an element cannot, so
+each form control hands the `aria-label`, `aria-labelledby` and
+`aria-describedby` written on its host to the control inside its shadow root,
+and follows them when they change. `<pf-input aria-labelledby="search-heading">`
+is named by your heading, and an `aria-describedby` joins the control's own
+description, ahead of its error. A visible `label` (or `legend`) is still the
+name when there is one. The references are resolved when the element renders,
+so an element they point at should exist by then.
+
 **Overlays are `popover`s and `<dialog>`s, not portals.** `createPortal` has
 no equivalent in a shadow root, and a positioned element there is clipped by
 any ancestor's `overflow`. A `popover` opened from a shadow root is promoted

@@ -1,6 +1,5 @@
 import {
   clampNumber,
-  composeDescribedBy,
   formatNumberValue,
   Keys,
   parseNumberValue,
@@ -23,6 +22,7 @@ import {
 
 import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
+import { HOST, HostNaming, referToHost } from '../../host-references';
 
 /**
  * A form-associated stepper field.
@@ -158,6 +158,15 @@ export class PfNumberInput {
    */
   @State() formDisabled = false;
 
+  /**
+   * Bumped when the host's `aria-label`, `aria-labelledby` or
+   * `aria-describedby` changes, or the host is put back in the document, so
+   * the control is named and described again.
+   */
+  @State() hostNaming = 0;
+
+  private naming = new HostNaming(() => (this.hostNaming += 1));
+
   formDisabledCallback(disabled: boolean) {
     this.formDisabled = disabled;
   }
@@ -257,16 +266,36 @@ export class PfNumberInput {
     return this.el.shadowRoot?.querySelector<HTMLElement>('#input') ?? null;
   }
 
+  connectedCallback() {
+    this.naming.connect(this.el);
+  }
+
+  disconnectedCallback() {
+    this.naming.disconnect();
+  }
+
   componentDidRender() {
+    this.nameControl();
     anchorValidity(this.internals, this.validationAnchor);
+  }
+
+  /**
+   * Names and describes the control after every render: its own label and
+   * messages by ID, skipping any that is not drawn, and the host's
+   * `aria-labelledby` and `aria-describedby` by element, since those point
+   * outside this shadow root.
+   */
+  private nameControl() {
+    referToHost(
+      this.el,
+      this.el.shadowRoot?.querySelector<HTMLElement>('#input'),
+      [this.label ? null : HOST],
+      ['description', HOST, 'error'],
+    );
   }
 
   render() {
     // IDs are scoped to this shadow root, so they can be literal.
-    const describedBy = composeDescribedBy(
-      this.description && 'description',
-      this.error && 'error',
-    );
     const { min, max } = this.bounds;
     const shown = this.draft ?? formatNumberValue(this.current);
 
@@ -319,7 +348,6 @@ export class PfNumberInput {
               disabled={this.controlDisabled}
               autocomplete="off"
               aria-invalid={this.error ? 'true' : null}
-              aria-describedby={describedBy}
               aria-valuenow={this.current ?? null}
               aria-valuemin={Number.isFinite(min) ? min : null}
               aria-valuemax={Number.isFinite(max) ? max : null}

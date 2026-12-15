@@ -16,7 +16,7 @@ import {
 
 import { controlAriaLabel } from '../../control-label';
 import { anchorValidity, applyControlValidity, groupAnchor } from '../../form-validity';
-import { hostReferences, observeHostNaming, referTo } from '../../host-references';
+import { HOST, HostNaming, referToHost } from '../../host-references';
 
 /**
  * A row of joined toggle buttons: pick one, or several. With a `label` it is a
@@ -107,19 +107,14 @@ export class PfButtonGroup {
   /** The value a form reset restores, which is the initial attribute. */
   private initialValue = '';
 
-  private stopObservingNaming?: () => void;
-
-  private loaded = false;
+  private naming = new HostNaming(() => (this.hostNaming += 1));
 
   connectedCallback() {
-    this.stopObservingNaming = observeHostNaming(this.el, () => (this.hostNaming += 1));
-    // Attributes changed while it was out of the document went unobserved.
-    if (this.loaded) this.hostNaming += 1;
+    this.naming.connect(this.el);
   }
 
   disconnectedCallback() {
-    this.stopObservingNaming?.();
-    this.stopObservingNaming = undefined;
+    this.naming.disconnect();
   }
 
   /** The light DOM is readable here, so first paint is already right. */
@@ -130,7 +125,6 @@ export class PfButtonGroup {
   }
 
   componentDidLoad() {
-    this.loaded = true;
     this.sync();
   }
 
@@ -273,29 +267,23 @@ export class PfButtonGroup {
   }
 
   componentDidRender() {
-    this.referToNames();
+    this.nameControl();
     anchorValidity(this.internals, this.validationAnchor);
   }
 
   /**
-   * Names and describes the row by element, which is the only way it can
-   * reach a consumer's own nodes outside the shadow root. Its own nodes go the
-   * same way so the two lists cannot fight: an `aria-describedby` attribute
-   * rendered from JSX would clear the references each time it changed.
+   * Names and describes the row after every render: its own label and
+   * messages by ID, skipping any that is not drawn, and the host's
+   * `aria-labelledby` and `aria-describedby` by element, since those point
+   * outside this shadow root.
    */
-  private referToNames() {
-    const root = this.el.shadowRoot;
-    const row = root?.querySelector<HTMLElement>('.group');
-    if (!root || !row) return;
-    const own = (ids: string[]) =>
-      ids.map((id) => root.getElementById(id)).filter((el): el is HTMLElement => el !== null);
-    const names = this.label ? own(['label']) : hostReferences(this.el, 'aria-labelledby');
-    const notes = [
-      ...own(['required', 'description']),
-      ...hostReferences(this.el, 'aria-describedby'),
-      ...own(['error']),
-    ];
-    referTo(row, names, notes);
+  private nameControl() {
+    referToHost(
+      this.el,
+      this.el.shadowRoot?.querySelector<HTMLElement>('.group'),
+      [this.label ? 'label' : HOST],
+      ['required', 'description', HOST, 'error'],
+    );
   }
 
   /**

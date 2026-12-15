@@ -1,5 +1,4 @@
 import {
-  composeDescribedBy,
   formatValueList,
   getEnabledIndexes,
   isActivationKey,
@@ -31,6 +30,7 @@ import {
 } from '@stencil/core';
 import { optionLabel } from '../../option-label';
 import { shouldReturnFocus } from '../../focus-return';
+import { HOST, HostNaming, referToHost } from '../../host-references';
 
 const MOVES: Record<string, ListNavigationAction> = {
   [Keys.ArrowDown]: 'next',
@@ -120,11 +120,17 @@ export class PfMultiSelect {
   }
 
   componentDidRender() {
+    this.nameControl();
     anchorValidity(this.internals, this.validationAnchor);
     this.syncActiveDescendant();
   }
 
+  connectedCallback() {
+    this.naming.connect(this.el);
+  }
+
   disconnectedCallback() {
+    this.naming.disconnect();
     this.stopObserving?.();
   }
 
@@ -243,6 +249,15 @@ export class PfMultiSelect {
    * while the control inside stays fully usable, so input is silently lost.
    */
   @State() formDisabled = false;
+
+  /**
+   * Bumped when the host's `aria-label`, `aria-labelledby` or
+   * `aria-describedby` changes, or the host is put back in the document, so
+   * the control is named and described again.
+   */
+  @State() hostNaming = 0;
+
+  private naming = new HostNaming(() => (this.hostNaming += 1));
 
   formDisabledCallback(disabled: boolean) {
     this.formDisabled = disabled;
@@ -403,12 +418,22 @@ export class PfMultiSelect {
     return this.el.shadowRoot?.querySelector<HTMLElement>('#trigger') ?? null;
   }
 
-  render() {
-    const describedBy = composeDescribedBy(
-      this.description && 'description',
-      this.error && 'error',
+  /**
+   * Names and describes the control after every render: its own label and
+   * messages by ID, skipping any that is not drawn, and the host's
+   * `aria-labelledby` and `aria-describedby` by element, since those point
+   * outside this shadow root.
+   */
+  private nameControl() {
+    referToHost(
+      this.el,
+      this.el.shadowRoot?.querySelector<HTMLElement>('#trigger'),
+      [this.label ? null : HOST],
+      ['description', HOST, 'error'],
     );
+  }
 
+  render() {
     return (
       <Host>
         <div class="field" part="field">
@@ -437,7 +462,6 @@ export class PfMultiSelect {
             aria-controls="listbox"
             aria-invalid={this.error ? 'true' : null}
             aria-required={this.required ? 'true' : null}
-            aria-describedby={describedBy}
             onClick={() => {
               if (!this.controlDisabled) this.open = !this.open;
             }}

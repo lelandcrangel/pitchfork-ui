@@ -1,9 +1,4 @@
-import {
-  snapToRangeStep,
-  composeDescribedBy,
-  getRangePercent,
-  normalizeRange,
-} from '@pitchfork-ui/core';
+import { snapToRangeStep, getRangePercent, normalizeRange } from '@pitchfork-ui/core';
 import {
   AttachInternals,
   Component,
@@ -20,6 +15,7 @@ import {
 
 import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
+import { HOST, HostNaming, referToHost } from '../../host-references';
 
 /**
  * A form-associated range slider.
@@ -135,6 +131,15 @@ export class PfSlider {
    */
   @State() formDisabled = false;
 
+  /**
+   * Bumped when the host's `aria-label`, `aria-labelledby` or
+   * `aria-describedby` changes, or the host is put back in the document, so
+   * the control is named and described again.
+   */
+  @State() hostNaming = 0;
+
+  private naming = new HostNaming(() => (this.hostNaming += 1));
+
   formDisabledCallback(disabled: boolean) {
     this.formDisabled = disabled;
   }
@@ -172,17 +177,37 @@ export class PfSlider {
     return this.el.shadowRoot?.querySelector<HTMLElement>('#input') ?? null;
   }
 
+  connectedCallback() {
+    this.naming.connect(this.el);
+  }
+
+  disconnectedCallback() {
+    this.naming.disconnect();
+  }
+
   componentDidRender() {
+    this.nameControl();
     anchorValidity(this.internals, this.validationAnchor);
+  }
+
+  /**
+   * Names and describes the control after every render: its own label and
+   * messages by ID, skipping any that is not drawn, and the host's
+   * `aria-labelledby` and `aria-describedby` by element, since those point
+   * outside this shadow root.
+   */
+  private nameControl() {
+    referToHost(
+      this.el,
+      this.el.shadowRoot?.querySelector<HTMLElement>('#input'),
+      [this.label ? null : HOST],
+      ['description', HOST, 'error'],
+    );
   }
 
   render() {
     const { min, max, step } = this.range;
     const current = this.current;
-    const describedBy = composeDescribedBy(
-      this.description && 'description',
-      this.error && 'error',
-    );
 
     return (
       <Host>
@@ -220,7 +245,6 @@ export class PfSlider {
             step={`${step}`}
             disabled={this.controlDisabled}
             aria-invalid={this.error ? 'true' : null}
-            aria-describedby={describedBy}
             onInput={this.onInput}
             onChange={this.onChange}
             style={{ '--pf-slider-progress': `${getRangePercent(current, min, max)}%` }}

@@ -15,6 +15,7 @@ import {
 
 import { controlAriaLabel } from '../../control-label';
 import { anchorValidity, applyControlValidity, groupAnchor } from '../../form-validity';
+import { HOST, HostNaming, referToHost } from '../../host-references';
 
 export type PfCheckboxGroupOrientation = 'vertical' | 'horizontal';
 
@@ -91,6 +92,15 @@ export class PfCheckboxGroup {
    * `disabled` or by an enclosing `<fieldset disabled>`.
    */
   @State() formDisabled = false;
+
+  /**
+   * Bumped when the host's `aria-label`, `aria-labelledby` or
+   * `aria-describedby` changes, or the host is put back in the document, so
+   * the control is named and described again.
+   */
+  @State() hostNaming = 0;
+
+  private naming = new HostNaming(() => (this.hostNaming += 1));
 
   /** The value a form reset restores. */
   private initialValue = '';
@@ -230,7 +240,16 @@ export class PfCheckboxGroup {
     );
   }
 
+  connectedCallback() {
+    this.naming.connect(this.el);
+  }
+
+  disconnectedCallback() {
+    this.naming.disconnect();
+  }
+
   componentDidRender() {
+    this.nameControl();
     anchorValidity(this.internals, this.validationAnchor);
   }
 
@@ -254,10 +273,22 @@ export class PfCheckboxGroup {
     });
   }
 
-  render() {
-    const describedBy =
-      [this.description && 'description', this.error && 'error'].filter(Boolean).join(' ') || null;
+  /**
+   * Names and describes the control after every render: its own label and
+   * messages by ID, skipping any that is not drawn, and the host's
+   * `aria-labelledby` and `aria-describedby` by element, since those point
+   * outside this shadow root.
+   */
+  private nameControl() {
+    referToHost(
+      this.el,
+      this.el.shadowRoot?.querySelector<HTMLElement>('[role="group"]'),
+      [this.legend ? 'legend' : HOST],
+      ['description', HOST, 'error'],
+    );
+  }
 
+  render() {
     /*
      * The group role sits on the shadow wrapper, as in `pf-radio-group`: the
      * legend and the messages live in this shadow root, where IDREFs from the
@@ -270,9 +301,7 @@ export class PfCheckboxGroup {
           class="field"
           part="field"
           role="group"
-          aria-labelledby={this.legend ? 'legend' : null}
           aria-label={controlAriaLabel(this.el, this.legend)}
-          aria-describedby={describedBy}
         >
           {this.legend && (
             <span class="legend" part="legend" id="legend">

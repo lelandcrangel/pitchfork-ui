@@ -1,5 +1,4 @@
 import {
-  composeDescribedBy,
   fileKey,
   fileLimitsHint,
   formatFileSize,
@@ -20,6 +19,8 @@ import {
   Watch,
 } from '@stencil/core';
 import { anchorValidity, applyControlValidity } from '../../form-validity';
+import { controlAriaLabel } from '../../control-label';
+import { HOST, HostNaming, referToHost } from '../../host-references';
 
 /**
  * A form-associated file picker with a dropzone.
@@ -199,6 +200,15 @@ export class PfFileUploader {
    */
   @State() formDisabled = false;
 
+  /**
+   * Bumped when the host's `aria-label`, `aria-labelledby` or
+   * `aria-describedby` changes, or the host is put back in the document, so
+   * the control is named and described again.
+   */
+  @State() hostNaming = 0;
+
+  private naming = new HostNaming(() => (this.hostNaming += 1));
+
   formDisabledCallback(disabled: boolean) {
     this.formDisabled = disabled;
   }
@@ -274,19 +284,38 @@ export class PfFileUploader {
     return this.el.shadowRoot?.querySelector<HTMLElement>('#dropzone') ?? null;
   }
 
+  connectedCallback() {
+    this.naming.connect(this.el);
+  }
+
+  disconnectedCallback() {
+    this.naming.disconnect();
+  }
+
   componentDidRender() {
+    this.nameControl();
     anchorValidity(this.internals, this.validationAnchor);
+  }
+
+  /**
+   * Names and describes the control after every render: its own label and
+   * messages by ID, skipping any that is not drawn, and the host's
+   * `aria-labelledby` and `aria-describedby` by element, since those point
+   * outside this shadow root.
+   */
+  private nameControl() {
+    referToHost(
+      this.el,
+      this.el.shadowRoot?.querySelector<HTMLElement>('#dropzone'),
+      [this.label ? null : HOST],
+      ['description', HOST, 'error', 'hint'],
+    );
   }
 
   render() {
     const held = this.files ?? [];
     const message = this.error ?? this.rejection;
     const hint = fileLimitsHint(this.accept, this.limits);
-    const describedBy = composeDescribedBy(
-      this.description && 'description',
-      message && 'error',
-      hint && 'hint',
-    );
 
     return (
       <Host>
@@ -322,6 +351,7 @@ export class PfFileUploader {
 
           <button
             id="dropzone"
+            aria-label={controlAriaLabel(this.el, this.label)}
             type="button"
             class={{
               dropzone: true,
@@ -331,7 +361,6 @@ export class PfFileUploader {
             part="dropzone"
             disabled={this.controlDisabled}
             aria-invalid={message ? 'true' : null}
-            aria-describedby={describedBy}
             onClick={() => this.open()}
             onDragEnter={this.onDragEnter}
             onDragOver={(event: DragEvent) => event.preventDefault()}
