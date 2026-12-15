@@ -416,8 +416,8 @@ things were measured, not reasoned about:
   to have.
 - **`validate_usage` never checked an icon name in element markup.**
   `<pf-icon name="paper-plane">` — a real Font Awesome regular icon this
-  library does not bundle — validated as "No problems found" and renders
-  nothing. `isIconProp` knew only `iconName` anywhere and `name` on `Icon`.
+  library did not bundle then — validated as "No problems found" and
+  rendered nothing. `isIconProp` knew only `iconName` anywhere and `name` on `Icon`.
 
 _Exit:_ `npm run build` succeeds with `packages/react` renamed away. **Met**,
 and run that way: exit 0, with `llms-full.txt` at 184 KB of elements,

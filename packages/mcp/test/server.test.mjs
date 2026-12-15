@@ -165,7 +165,7 @@ test('validate_usage catches a misspelled prop', whenReact, async () => {
 // widens to `string` -- so an unregistered name typechecks, renders nothing,
 // and is exactly the kind of mistake this tool exists to catch.
 test('validate_usage catches an icon name the library does not resolve', whenReact, async () => {
-  const out = await call('validate_usage', { code: '<Icon name="paper-plane" />' });
+  const out = await call('validate_usage', { code: '<Icon name="envelope" />' });
   assert.match(out, /\*\*warning\*\*.*is not a built-in icon or role/);
   assert.match(out, /registerIcons\(\)/);
 });

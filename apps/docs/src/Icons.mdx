@@ -1,12 +1,13 @@
 import { Meta } from '@storybook/addon-docs/blocks';
+import { BUNDLED_FA_ICON_NAMES, getCustomGlyphNames } from '@pitchfork-ui/core';
 
 <Meta title="Foundations/Icons" />
 
 # Icons
 
-Pitchfork UI draws its own icons out of the box: 17 Font Awesome free-regular
-icons and 14 glyphs of its own (the chevrons, `plus`, `minus`,
-`magnifying-glass` and so on). Any of them can be replaced with whatever set
+Pitchfork UI draws its own icons out of the box: 20 Font Awesome free-regular
+icons and 19 glyphs of its own (the chevrons, `plus`, `minus`, `xmark`,
+`check`, `magnifying-glass` and so on). Any of them can be replaced with whatever set
 your product uses, whether that is Font Awesome Pro in any style, Lucide,
 Heroicons, Phosphor or a company set. One call at startup swaps every icon the
 components draw.
@@ -22,7 +23,7 @@ register something for it.
 
 | Role           | Default                      | Where the components draw it                                         |
 | -------------- | ---------------------------- | -------------------------------------------------------------------- |
-| `close`        | `circle-xmark`               | Dismiss on alerts, CTAs and tags; clearing a picker; removing a file |
+| `close`        | `xmark`                      | Dismiss on alerts, CTAs and tags; clearing a picker; removing a file |
 | `chevron-down` | `chevron-down`               | Selects, comboboxes, accordions, collapsibles                        |
 | `previous`     | `square-caret-left`          | Calendar months, carousel slides                                     |
 | `next`         | `square-caret-right`         | Calendar months, carousel slides                                     |
@@ -40,6 +41,7 @@ register something for it.
 | `copy`         | `copy`                       | The code snippet's copy button                                       |
 | `star`         | `star`                       | Ratings                                                              |
 | `more`         | `ellipsis`                   | Yours, for an overflow menu                                          |
+| `menu`         | `bars`                       | Yours, for the button that opens a navigation menu                   |
 | `external`     | `arrow-up-right-from-square` | A `pf-link` that opens in a new tab                                  |
 | `reveal`       | `eye`                        | `pf-input`'s show-password button                                    |
 | `conceal`      | `eye-slash`                  | `pf-input`'s hide-password button                                    |
@@ -53,13 +55,69 @@ A name resolves in this order:
 1. anything registered under that exact name;
 2. for a role, whatever its default resolves to;
 3. a Font Awesome alias of something registered (`bar-chart` for `chart-bar`);
-4. one of the 14 built-in glyphs.
+4. one of the 19 built-in glyphs.
 
-So registering `close` changes every close button and nothing else, and
-registering `circle-xmark` still changes close **and** danger, because both
-default to it. A role is never reached through an alias: Font Awesome's `xmark`
-lists `remove` and `plus` lists `add` among their former names, and registering
-either for some other purpose must not take over the number input.
+So registering `close` changes every close button and nothing else, while
+registering `xmark` changes close and any `<pf-icon name="xmark">` of your own,
+because close defaults to it. `danger` draws `circle-xmark`, a different glyph.
+
+`close` drew `circle-xmark` before the library had a plain cross, which made a
+danger alert's dismiss button a second copy of its status icon. To keep the
+circled cross on close buttons, register it under the role:
+`registerIconGlyphs({ close: faCircleXmark })`.
+
+A role is never reached through an alias: Font Awesome's `xmark` lists `remove`
+and `plus` lists `add` among their former names, and registering either for
+some other purpose must not take over the number input.
+
+## What is bundled
+
+Every name below draws with nothing registered. Font Awesome's former names
+for these work too (`home` for `house`), as does a camelCase spelling
+(`paperPlane`).
+
+{/* Read from core's two lists, so the gallery cannot drift from what the layers bundle. Each name is drawn at 16px and at 24px, the two sizes a design file usually works at. */}
+
+<style>{`
+  .pf-docs-icon-gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 0.5rem 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .pf-docs-icon-gallery figure {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .pf-docs-icon-gallery figcaption code {
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .pf-docs-icon-gallery pf-icon:first-child {
+    font-size: 16px;
+  }
+
+  .pf-docs-icon-gallery pf-icon:nth-child(2) {
+    font-size: 24px;
+  }
+`}</style>
+
+<div className="pf-docs-icon-gallery">
+  {[...getCustomGlyphNames(), ...BUNDLED_FA_ICON_NAMES].sort().map((name) => (
+    <figure key={name}>
+      <pf-icon name={name} aria-hidden="true"></pf-icon>
+      <pf-icon name={name} aria-hidden="true"></pf-icon>
+      <figcaption>
+        <code>{name}</code>
+      </figcaption>
+    </figure>
+  ))}
+</div>
 
 Two of the roles depend on how the components use them:
 
@@ -80,6 +138,7 @@ duotone icon draws its secondary layer at Font Awesome's own 0.4 opacity.
 import { registerIconSet } from '@pitchfork-ui/core';
 import {
   faArrowUpFromBracket,
+  faBars,
   faCalendar,
   faChevronDown,
   faChevronLeft,
@@ -118,6 +177,7 @@ const left = registerIconSet({
   copy: faCopy,
   star: faStar,
   more: faEllipsis,
+  menu: faBars,
 });
 
 // The roles this set did not cover, still drawn by the built-in glyphs.
@@ -154,6 +214,7 @@ import {
   Copy,
   Ellipsis,
   Info,
+  Menu,
   Minus,
   Plus,
   Search,
@@ -182,6 +243,7 @@ registerIconSet({
   copy: Copy,
   star: Star,
   more: Ellipsis,
+  menu: Menu,
 });
 ```
 

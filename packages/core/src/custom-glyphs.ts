@@ -1,7 +1,7 @@
 /**
  * The glyphs the Font Awesome regular set does not carry, as data.
  *
- * Fourteen of them, and until now there were two copies: one as React JSX in
+ * Nineteen of them now. Until the move there were two copies: one as React JSX in
  * `Icon.tsx`, one as Stencil JSX in `pf-icon/render-glyph.tsx`. They agreed,
  * which is what two copies do on the day they are written — and neither
  * layer's tests could have seen them diverge, because each one only ever
@@ -16,7 +16,7 @@
  *
  * They are also the *defaults*: a glyph registered under the same name, with
  * `registerIconGlyphs()`, wins over the one here, so a consumer swapping in
- * another set replaces these too rather than living with fourteen of ours.
+ * another set replaces these too rather than living with nineteen of ours.
  *
  * Every glyph is drawn on a 24x24 grid and stroked in `currentColor`, except
  * `ellipsis`, which is three filled dots. A stroked glyph needs no `fill`
@@ -119,6 +119,46 @@ export const CUSTOM_GLYPHS = {
       path('M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'),
     ],
   },
+  // A plain cross, for dismissing. Not `circle-xmark` under another name: the
+  // circled one is what `danger` draws, and a danger alert whose dismiss
+  // button drew the same glyph as its status icon showed it twice. Drawn on
+  // the same span and weight as `plus`, so the two read as one family.
+  xmark: {
+    viewBox: VIEW_BOX,
+    strokeWidth: 2.5,
+    shapes: [path('M18 6 6 18'), path('m6 6 12 12')],
+  },
+  // A tick on its own, at the operators' weight. `circle-check` and
+  // `square-check` are the boxed forms the free-regular set has.
+  check: { viewBox: VIEW_BOX, strokeWidth: 2.5, shapes: [polyline('20 6 9 17 4 12')] },
+  // The three-line menu button.
+  bars: {
+    viewBox: VIEW_BOX,
+    strokeWidth: 2,
+    shapes: [path('M4 6h16'), path('M4 12h16'), path('M4 18h16')],
+  },
+  // A padlock with a keyhole, which keeps it from reading as a bag at 16px.
+  lock: {
+    viewBox: VIEW_BOX,
+    strokeWidth: 2,
+    shapes: [
+      path('M6 11h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z'),
+      path('M8 11V7a4 4 0 0 1 8 0v4'),
+      path('M12 15v3'),
+    ],
+  },
+  // Two people: one in front, and the edge of a second behind the shoulder.
+  // `user` is Font Awesome's; the free-regular set has no plural.
+  users: {
+    viewBox: VIEW_BOX,
+    strokeWidth: 2,
+    shapes: [
+      circle(9, 8, 4),
+      path('M2 21v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1'),
+      path('M16 4.13a4 4 0 0 1 0 7.74'),
+      path('M22 21v-1a5 5 0 0 0-4-4.9'),
+    ],
+  },
   // `satisfies` rather than an annotation, so the keys stay literal: it is
   // what gives `RegisteredIconName` in the React layer, and an editor its
   // completions.
@@ -153,12 +193,15 @@ export const BUNDLED_FA_ICON_NAMES = [
   'circle-check',
   'circle-question',
   'circle-xmark',
+  'comment',
   'copy',
   'credit-card',
   'eye',
   'eye-slash',
   'file',
   'folder-open',
+  'house',
+  'paper-plane',
   'square-caret-left',
   'square-caret-right',
   'square-check',

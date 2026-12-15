@@ -621,7 +621,7 @@ function checkElementUsage(usage, element, { binding, icons, findings }) {
     /*
      * An icon name the library does not resolve. This check existed only for
      * the React side, so `<pf-icon name="paper-plane">` -- a real Font
-     * Awesome regular icon that this library does not bundle -- validated
+     * Awesome regular icon that this library did not bundle then -- validated
      * clean and rendered nothing. Measured against the server before the
      * fix: "No problems found."
      */

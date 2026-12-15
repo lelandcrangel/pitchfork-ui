@@ -8,7 +8,7 @@
  *
  * Why it cannot simply be a list. `IconName` widens to `string`, because
  * `registerIcons()` can add names at runtime, so nothing in the type tells a
- * consumer which names work out of the box -- an unregistered `paper-plane`
+ * consumer which names work out of the box -- an unregistered `envelope`
  * looks perfectly valid and silently renders nothing. And the canonical names
  * alone are not enough to check against either: both layers also accept a Font
  * Awesome alias (`bar-chart` for `chart-bar`), a legacy camelCase spelling

@@ -27,8 +27,13 @@ import type { BundledFaIconName, CustomGlyphName } from './custom-glyphs';
  * nobody drew, and core's tests assert it at run time as well.
  */
 export const ICON_ROLES = {
-  /** Dismiss, clear or remove: alerts, tags, modals, a picker's clear button. */
-  close: 'circle-xmark',
+  /**
+   * Dismiss, clear or remove: alerts, tags, modals, a picker's clear button.
+   * A plain cross. It was `circle-xmark` while the library had no plain one,
+   * which drew a danger alert's dismiss button as a second copy of its status
+   * icon.
+   */
+  close: 'xmark',
   /** Opens a list or a section. Rotated by the components' CSS, so it must point down. */
   'chevron-down': 'chevron-down',
   /** Back one page, month or slide. */
@@ -54,6 +59,8 @@ export const ICON_ROLES = {
   star: 'star',
   /** More options. */
   more: 'ellipsis',
+  /** Opens a navigation menu, such as a `pf-slideout-menu`. Yours to draw. */
+  menu: 'bars',
   /** A link that opens somewhere else, in a new tab. */
   external: 'arrow-up-right-from-square',
   /** Show a hidden password. */

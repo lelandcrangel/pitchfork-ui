@@ -226,36 +226,53 @@ describe('roles', () => {
   });
 
   it('follows its default name, so registering that name changes the role', () => {
+    registry.registerIconGlyphs({ xmark: fa('xmark') });
+
+    expect(faName(registry.resolveIconGlyph('close'))).toBe('xmark');
+    // `danger` draws the circled cross, which is a different glyph.
+    expect(faName(registry.resolveIconGlyph('danger'))).toBeUndefined();
+  });
+
+  /*
+   * `close` and `danger` both drew `circle-xmark` until the library had a
+   * plain cross, so registering that one name used to change both.
+   */
+  it('keeps close and danger apart', () => {
     registry.registerIconGlyphs({ 'circle-xmark': fa('circle-xmark') });
 
-    expect(faName(registry.resolveIconGlyph('close'))).toBe('circle-xmark');
     expect(faName(registry.resolveIconGlyph('danger'))).toBe('circle-xmark');
+    expect(registry.resolveIconGlyph('close')).toEqual(CUSTOM_GLYPHS.xmark);
   });
 
   it('changes only that role when registered under its own name', () => {
-    registry.registerIconGlyphs({ 'circle-xmark': fa('circle-xmark'), close: lucideX });
+    registry.registerIconGlyphs({ xmark: fa('xmark'), close: lucideX });
 
     expect(registry.resolveIconGlyph('close')?.strokeWidth).toBe(2);
-    expect(faName(registry.resolveIconGlyph('danger'))).toBe('circle-xmark');
-    expect(faName(registry.resolveIconGlyph('circle-xmark'))).toBe('circle-xmark');
+    expect(faName(registry.resolveIconGlyph('xmark'))).toBe('xmark');
   });
 
   /*
    * Font Awesome's `xmark` lists `remove` among its former names and `plus`
    * lists `add`. If a role resolved through an alias, registering `faXmark`
    * for something else entirely would turn the number input's increment into
-   * a cross.
+   * a cross. Registered under a name no role defaults to, so that the only
+   * way to reach it from a role is the alias.
    */
   it('is never captured by a Font Awesome alias', () => {
-    registry.registerIconGlyphs({ xmark: fa('xmark', ['add', 'close', 'subtract']) });
+    registry.registerIconGlyphs({
+      'app-cross': fa('xmark', ['add', 'close', 'subtract', 'menu']),
+    });
 
     expect(registry.resolveIconGlyph('add')).toEqual(CUSTOM_GLYPHS.plus);
     expect(registry.resolveIconGlyph('subtract')).toEqual(CUSTOM_GLYPHS.minus);
-    expect(faName(registry.resolveIconGlyph('close'))).toBeUndefined();
+    expect(registry.resolveIconGlyph('close')).toEqual(CUSTOM_GLYPHS.xmark);
+    expect(registry.resolveIconGlyph('menu')).toEqual(CUSTOM_GLYPHS.bars);
   });
 
   it('knows its own names', () => {
     expect(isIconRole('close')).toBe(true);
+    expect(isIconRole('menu')).toBe(true);
+    expect(isIconRole('xmark')).toBe(false);
     expect(isIconRole('circle-xmark')).toBe(false);
     expect(isIconRole('toString')).toBe(false);
   });
@@ -266,11 +283,11 @@ describe('registerIconSet', () => {
     const left = registry.registerIconSet({
       close: lucideX,
       search: lucideX,
-      'paper-plane': lucideX,
+      envelope: lucideX,
     });
 
     expect(registry.resolveIconGlyph('close')?.strokeWidth).toBe(2);
-    expect(registry.resolveIconGlyph('paper-plane')).toBeDefined();
+    expect(registry.resolveIconGlyph('envelope')).toBeDefined();
     expect(left).not.toContain('close');
     expect(left).not.toContain('search');
     expect(left).toContain('next');

@@ -1,4 +1,4 @@
-import { faPaperPlane, faStar } from '@fortawesome/free-regular-svg-icons';
+import { faEnvelope, faStar } from '@fortawesome/free-regular-svg-icons';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { BUNDLED_FA_ICON_NAMES, fromLucide, getIconRoles } from '@pitchfork-ui/core';
@@ -80,7 +80,7 @@ describe('Icon', () => {
 
   it('renders nothing for a Font Awesome icon the library does not bundle', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { container } = render(<Icon name="paper-plane" aria-hidden />);
+    const { container } = render(<Icon name="envelope" aria-hidden />);
 
     expect(container.firstChild).toBeNull();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('registerIcons'));
@@ -88,11 +88,11 @@ describe('Icon', () => {
   });
 
   it('renders it once the consumer registers it', () => {
-    registerIcons({ 'paper-plane': faPaperPlane });
+    registerIcons({ envelope: faEnvelope });
 
-    const { container } = render(<Icon name="paper-plane" aria-hidden />);
+    const { container } = render(<Icon name="envelope" aria-hidden />);
     expect(container.querySelector('svg')).toBeInTheDocument();
-    expect(getAvailableIconNames()).toContain('paper-plane');
+    expect(getAvailableIconNames()).toContain('envelope');
   });
 
   // ─── Name normalization ──────────────────────────────────────────────────
@@ -149,7 +149,8 @@ describe('Icon', () => {
   });
 
   it('draws a role through the glyph it defaults to', () => {
-    expect(glyph('close')).toBe('circle-xmark');
+    expect(glyph('close')).toBe('inline');
+    expect(glyph('danger')).toBe('circle-xmark');
     expect(glyph('next')).toBe('square-caret-right');
     expect(glyph('add')).toBe('inline');
   });

@@ -131,7 +131,7 @@ function registeredIn(contents) {
     }
     if (close === -1) continue;
 
-    // `'paper-plane': faPaperPlane`, `close: X` (a Lucide import) or
+    // `envelope: faEnvelope`, `close: X` (a Lucide import) or
     // `send: fromLucide(Send)`. Requiring a value of that shape -- an `fa...`
     // import, a capitalised one, or an adapter call -- keeps this from
     // matching any other key in the block.
