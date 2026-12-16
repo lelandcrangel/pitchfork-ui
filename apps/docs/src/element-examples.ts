@@ -651,7 +651,7 @@ export const elementExamples: Record<string, ElementExample> = {
     html: `<pf-metric-card icon="chart-bar" trend="positive" style="min-width: 15rem">
   <span slot="heading">Monthly revenue</span>
   £48,210
-  <span slot="trend">+12.4%</span>
+  <span slot="trend">12.4%</span>
   <span slot="description">Compared with the month before.</span>
 </pf-metric-card>`,
   },
