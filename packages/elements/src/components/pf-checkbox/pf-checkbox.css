@@ -70,6 +70,11 @@
   font-size: var(--font-size-md);
 }
 
+.required {
+  color: var(--pf-field-required);
+  margin-inline-start: var(--space-1);
+}
+
 .error {
   color: var(--pf-checkbox-field-error, var(--pf-field-error));
   font-size: var(--font-size-sm);
