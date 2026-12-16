@@ -29,6 +29,15 @@
 :host(:hover:not([disabled])),
 :host(:focus-visible) {
   background: var(--pf-menu-item-active-bg);
+}
+
+/*
+ * The ring is inset: an outer one is clipped by the menu panel and runs into
+ * the items either side, and the hover background alone does not tell the
+ * item with focus from the one under the pointer.
+ */
+:host(:focus-visible) {
+  box-shadow: inset 0 0 0 var(--pf-focus-ring-width) var(--pf-focus-ring-color);
   outline: none;
 }
 

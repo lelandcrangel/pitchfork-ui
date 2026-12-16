@@ -7044,6 +7044,136 @@ try {
   }
 
   /*
+   * The focus ring, as the build resolves it, in both modes, and on the three
+   * controls that used to show focus with a colour change alone (an inline
+   * CTA's dismiss, a sortable header, a menu item).
+   *
+   * - The ring's outer colour has to be opaque and at least 3:1 against the
+   *   page. It used to be the focus colour mixed to 35% (45% in dark mode),
+   *   1.5:1 to 1.9:1, and a contrast check over the tokens could not see it,
+   *   because no token is translucent: only the mix is.
+   * - Each control, given keyboard focus, draws a box-shadow. `outline: none`
+   *   with only a colour change is what they did before.
+   */
+  await page.keyboard.press('Tab');
+  const focusRings = await page
+    .evaluate(async () => {
+      const root = document.documentElement;
+      const before = root.getAttribute('data-theme');
+      const stage = document.createElement('div');
+      stage.innerHTML =
+        '<pf-inline-cta dismissible>Try the new editor.</pf-inline-cta>' +
+        '<pf-table-cell head sortable sort-key="name">Name</pf-table-cell>' +
+        '<pf-menu-item tabindex="-1">Rename</pf-menu-item>' +
+        '<div data-probe></div>';
+      document.body.append(stage);
+      const controls = () => [
+        [
+          'pf-inline-cta',
+          stage.querySelector('pf-inline-cta')?.shadowRoot?.querySelector('.dismiss'),
+        ],
+        ['pf-table-cell', stage.querySelector('pf-table-cell')?.shadowRoot?.querySelector('.sort')],
+        ['pf-menu-item', stage.querySelector('pf-menu-item')],
+      ];
+      const deadline = Date.now() + 3000;
+      while (controls().some(([, node]) => !node)) {
+        if (Date.now() > deadline) {
+          stage.remove();
+          return { error: `${controls().find(([, node]) => !node)[0]} never rendered` };
+        }
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+
+      const canvas = document
+        .createElement('canvas')
+        .getContext('2d', { willReadFrequently: true });
+      const rgba = (color, under) => {
+        canvas.clearRect(0, 0, 1, 1);
+        if (under) {
+          canvas.fillStyle = under;
+          canvas.fillRect(0, 0, 1, 1);
+        }
+        canvas.fillStyle = color;
+        canvas.fillRect(0, 0, 1, 1);
+        return [...canvas.getImageData(0, 0, 1, 1).data];
+      };
+      const luminance = ([r, g, b]) => {
+        const [lr, lg, lb] = [r, g, b].map((byte) => {
+          const channel = byte / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+      };
+      const ratio = (a, b) => {
+        const [x, y] = [luminance(a), luminance(b)];
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+      };
+      // The last colour in a computed box-shadow list is the outermost ring.
+      // A colour-mix() result computes as color(srgb ...), not rgb().
+      const colours = (shadow) => shadow.match(/(?:rgba?|color)\([^)]*\)/g) ?? [];
+
+      const rings = [];
+      const probe = stage.querySelector('[data-probe]');
+      probe.style.boxShadow = 'var(--pf-focus-ring)';
+      for (const theme of ['light', 'dark']) {
+        root.setAttribute('data-theme', theme);
+        const page = getComputedStyle(root).getPropertyValue('--color-semantic-background-default');
+        const outer = colours(getComputedStyle(probe).boxShadow).at(-1);
+        if (!outer) {
+          rings.push({
+            theme,
+            error: `--pf-focus-ring resolved to "${getComputedStyle(probe).boxShadow}"`,
+          });
+          continue;
+        }
+        const [, , , alpha] = rgba(outer);
+        rings.push({ theme, outer, alpha, ratio: ratio(rgba(outer, page), rgba(page)) });
+      }
+      if (before === null) root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', before);
+
+      const focused = [];
+      for (const [tag, node] of controls()) {
+        node.focus();
+        node.getBoundingClientRect();
+        for (const animation of node.getAnimations()) animation.finish();
+        focused.push({
+          tag,
+          visible: node.matches(':focus-visible'),
+          shadow: getComputedStyle(node).boxShadow,
+        });
+      }
+      stage.remove();
+      return { rings, focused };
+    })
+    .catch((error) => ({ error: String(error) }));
+
+  if (focusRings.error) {
+    problems.push(`focus rings: ${focusRings.error}`);
+  } else {
+    for (const ring of focusRings.rings) {
+      if (ring.error) {
+        problems.push(`focus ring in ${ring.theme} mode: ${ring.error}`);
+      } else if (ring.alpha < 255 || ring.ratio < 3) {
+        problems.push(
+          `the focus ring in ${ring.theme} mode is ${ring.outer}, ${ring.ratio.toFixed(2)}:1 ` +
+            'against the page: WCAG 1.4.11 asks 3:1 of a focus indicator, and a translucent ' +
+            'ring cannot be relied on to reach it',
+        );
+      }
+    }
+    for (const { tag, visible, shadow } of focusRings.focused) {
+      if (!visible) {
+        problems.push(
+          `${tag} did not match :focus-visible after keyboard focus, so its ring went unmeasured`,
+        );
+      } else if (!shadow || shadow === 'none') {
+        problems.push(`${tag} shows keyboard focus with no ring (box-shadow: none)`);
+      }
+    }
+  }
+
+  /*
    * Two fixes from the v0.29 review that only a stylesheet can show, checked on
    * elements made here rather than in the consumer apps, since neither needs
    * the host framework to say anything.

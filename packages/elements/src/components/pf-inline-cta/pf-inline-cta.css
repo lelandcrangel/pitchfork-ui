@@ -95,6 +95,11 @@ slot[name='description']::slotted(*) {
 .dismiss:focus-visible {
   background: var(--pf-inline-cta-bg-subtle);
   color: var(--pf-inline-cta-text);
+}
+
+/* A colour change alone is not a focus indicator; the shared ring is. */
+.dismiss:focus-visible {
+  box-shadow: var(--pf-focus-ring);
   outline: none;
 }
 
