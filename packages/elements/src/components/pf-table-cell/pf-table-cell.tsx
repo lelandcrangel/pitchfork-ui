@@ -77,7 +77,7 @@ export class PfTableCell {
               ) : this.sort === 'descending' ? (
                 <pf-icon class="icon" part="icon" name="chevron-down" aria-hidden="true"></pf-icon>
               ) : (
-                '-'
+                <pf-icon class="icon" part="icon" name="minus" aria-hidden="true"></pf-icon>
               )}
             </span>
           </button>
