@@ -47,6 +47,7 @@ const meta = {
       html={example.interactive ?? example.html}
       args={args}
       setup={example.setup}
+      fill={example.fill}
     />
   ),
 } satisfies Meta;

@@ -5,6 +5,11 @@ export type PfScrollAreaOrientation = 'vertical' | 'horizontal' | 'both';
 /**
  * A scrollable region with a styled, non-overlaying scrollbar.
  *
+ * It takes no size of its own, and no size props: whatever sets its height
+ * is what it scrolls within. That can be a `height` or `max-height` on it, as
+ * in the example, or a flex or grid parent it fills. With nothing setting a
+ * height it grows to fit its content and has nothing to scroll.
+ *
  * @slot - the content to scroll.
  */
 @Component({
