@@ -82,7 +82,7 @@ export const patternMarkup: Record<string, Pattern> = {
       <pf-metric-card trend="positive">
         <span slot="heading">Churn</span>
         1.8%
-        <span slot="trend">−0.4%</span>
+        <span slot="trend">0.4%</span>
         <pf-sparkline
           label="Churn trend"
           color="var(--color-success-500)"
