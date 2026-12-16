@@ -7188,6 +7188,85 @@ try {
     if (!value) problems.push(`${token} resolved to nothing — the token stylesheet is missing`);
   }
 
+  /*
+   * Two controls whose fix is only a stylesheet:
+   *
+   * - a tag's dismiss button is a 24px target (WCAG 2.5.8), while the circle
+   *   it draws sits where the 18px button's did: 2px into the tag's end
+   *   padding. The width is what a bigger button would push out; the height
+   *   cannot show it, because the tag's own min-height is 26px.
+   * - a rich-text tool that is on is drawn differently from one that is off,
+   *   with a fill that is not transparent.
+   */
+  const smallControls = await page
+    .evaluate(async () => {
+      const stage = document.createElement('div');
+      stage.innerHTML =
+        '<pf-tag dismissible>Removable</pf-tag>' +
+        '<pf-rich-text-editor label="Notes"></pf-rich-text-editor>';
+      document.body.append(stage);
+      const removable = stage.querySelector('pf-tag');
+      const editor = stage.querySelector('pf-rich-text-editor');
+      const parts = () => ({
+        dismiss: removable.shadowRoot?.querySelector('[part="dismiss"]'),
+        bold: editor.shadowRoot?.querySelector('[data-command="bold"]'),
+        italic: editor.shadowRoot?.querySelector('[data-command="italic"]'),
+      });
+      const deadline = Date.now() + 3000;
+      while (Object.values(parts()).some((node) => !node)) {
+        if (Date.now() > deadline) {
+          stage.remove();
+          return { error: 'the tag or the editor never rendered' };
+        }
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      const { dismiss, bold, italic } = parts();
+      const box = dismiss.getBoundingClientRect();
+      const circle = getComputedStyle(dismiss, '::before');
+      // Stencil renders the attribute; setting it here stands in for a caret
+      // inside bold text, which is what the browser spec drives.
+      bold.setAttribute('aria-pressed', 'true');
+      const pressed = getComputedStyle(bold).backgroundColor;
+      const released = getComputedStyle(italic).backgroundColor;
+      const result = {
+        dismiss: { width: box.width, height: box.height },
+        circle: { width: circle.width, height: circle.height },
+        endGap: removable.getBoundingClientRect().right - (box.right - (box.width - 18) / 2),
+        endPadding: parseFloat(getComputedStyle(removable).paddingInlineEnd),
+        pressed,
+        released,
+      };
+      stage.remove();
+      return result;
+    })
+    .catch((error) => ({ error: String(error) }));
+
+  if (smallControls.error) {
+    problems.push(`small controls: ${smallControls.error}`);
+  } else {
+    const { dismiss, circle, endGap, endPadding, pressed, released } = smallControls;
+    if (dismiss.width < 24 || dismiss.height < 24) {
+      problems.push(
+        `pf-tag's dismiss button is ${dismiss.width}x${dismiss.height}, under the 24px target WCAG 2.5.8 asks for`,
+      );
+    }
+    if (circle.width !== '18px' || circle.height !== '18px') {
+      problems.push(`pf-tag's dismiss circle is ${circle.width} by ${circle.height}, not 18px`);
+    }
+    if (Math.abs(endGap - (endPadding - 2)) > 0.5) {
+      problems.push(
+        `pf-tag's dismiss circle sits ${endGap}px from the tag's end, where the 18px button's ` +
+          `sat ${endPadding - 2}px: the larger target is meant to leave the tag laid out as it was`,
+      );
+    }
+    if (pressed === released || pressed === 'rgba(0, 0, 0, 0)') {
+      problems.push(
+        `a pressed pf-rich-text-editor tool is drawn as ${pressed}, the same as one that is off ` +
+          `(${released}), so nothing shows which formats are on`,
+      );
+    }
+  }
+
   if (consoleErrors.length > 0) {
     problems.push(`console errors: ${consoleErrors.slice(0, 3).join(' | ')}`);
   }

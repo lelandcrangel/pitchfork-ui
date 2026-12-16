@@ -460,6 +460,11 @@
   --pf-rte-text: var(--color-semantic-text-default);
   --pf-rte-text-muted: var(--color-semantic-text-muted);
   --pf-rte-focus-border: var(--color-semantic-action-primary);
+  /* A format that is on at the caret, drawn as a selected button-group item
+     is: the primary fill and its text. */
+  --pf-rte-tool-pressed-bg: var(--color-semantic-action-primary);
+  --pf-rte-tool-pressed-border: var(--color-semantic-action-primary);
+  --pf-rte-tool-pressed-text: var(--color-semantic-action-primary-text);
   --pf-rte-invalid-border: var(--color-semantic-status-danger-border);
 
   /* Notification aliases */

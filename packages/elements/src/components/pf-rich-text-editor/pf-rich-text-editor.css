@@ -82,6 +82,14 @@
   border-color: var(--pf-rte-border);
 }
 
+/* After the hover rule and as specific, so a pressed tool stays pressed under the pointer. */
+.tool[aria-pressed='true'],
+.tool[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--pf-rte-tool-pressed-bg);
+  border-color: var(--pf-rte-tool-pressed-border);
+  color: var(--pf-rte-tool-pressed-text);
+}
+
 .tool:focus-visible {
   box-shadow: var(--pf-rte-focus-ring, var(--pf-focus-ring));
   outline: none;
