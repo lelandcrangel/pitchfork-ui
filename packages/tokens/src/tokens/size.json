@@ -34,5 +34,13 @@
       "md": { "$value": "1.25rem", "$type": "dimension" },
       "lg": { "$value": "1.5rem", "$type": "dimension" }
     }
+  },
+  "border": {
+    "width": {
+      "0": { "$value": "0rem", "$type": "dimension" },
+      "1": { "$value": "0.0625rem", "$type": "dimension" },
+      "2": { "$value": "0.125rem", "$type": "dimension" },
+      "3": { "$value": "0.1875rem", "$type": "dimension" }
+    }
   }
 }
