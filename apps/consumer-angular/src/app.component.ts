@@ -754,7 +754,6 @@ registerIconGlyphs({
       </pf-tabs>
       <output data-testid="tabs-value">{{ tab() }}</output>
 
-      <!-- Tabs that are links; see the React consumer for what each tab exercises. -->
       <pf-nav-tabs label="Record sections" data-testid="nav-tabs">
         <pf-nav-tab href="#overview" [current]="section() === 'overview'">Overview</pf-nav-tab>
         <pf-nav-tab href="#grades" [count]="3" [current]="section() === 'grades'"
@@ -767,7 +766,6 @@ registerIconGlyphs({
         Go to notes
       </button>
 
-      <!-- Overflow, both ways; see the React consumer. -->
       <div style="width: 320px">
         <pf-tabs value="notes" data-testid="tabs-scroll">
           <pf-tab value="overview">Overview</pf-tab>
