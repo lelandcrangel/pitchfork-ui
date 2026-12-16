@@ -188,3 +188,14 @@ test('reflects checked so the stylesheet can select on it', async () => {
   el.checked = true;
   await until(() => el.hasAttribute('checked'));
 });
+
+test('required draws a mark that assistive technology skips', async () => {
+  const el = await mount(`<pf-checkbox label="I agree" required></pf-checkbox>`);
+  const mark = el.shadowRoot?.querySelector('label .required');
+
+  expect(mark?.textContent?.trim()).toBe('*');
+  expect(mark?.getAttribute('aria-hidden')).toBe('true');
+
+  el.removeAttribute('required');
+  await until(() => !el.shadowRoot?.querySelector('.required'));
+});
