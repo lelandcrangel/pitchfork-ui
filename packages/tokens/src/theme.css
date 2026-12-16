@@ -26,11 +26,23 @@
   --pf-text-display-line-height: var(--font-line-height-tight);
 
   /* Interaction aliases */
+  /*
+   * The focus ring is solid, with a gap between it and the control in the
+   * page's own colour. It used to be the focus colour at 35% opacity (45% in
+   * dark mode), which came out at 1.5:1 to 1.9:1 against the page, under the
+   * 3:1 WCAG 1.4.11 asks of a focus indicator. Solid, border-focus is 4.47:1
+   * on white and passes in both modes, and the gap keeps it apart from a
+   * control whose own fill is the same colour, such as a primary button.
+   * The gap takes --pf-focus-ring-gap-color, so a surface that is not the
+   * page background can set it to its own colour.
+   */
   --pf-focus-ring-color: var(--color-semantic-border-focus, var(--color-brand-500));
-  --pf-focus-ring-width: 3px;
+  --pf-focus-ring-width: 2px;
   --pf-focus-ring-offset: 2px;
-  --pf-focus-ring: 0 0 0 var(--pf-focus-ring-width)
-    color-mix(in srgb, var(--pf-focus-ring-color) 35%, transparent);
+  --pf-focus-ring-gap-color: var(--color-semantic-background-default);
+  --pf-focus-ring:
+    0 0 0 var(--pf-focus-ring-offset) var(--pf-focus-ring-gap-color),
+    0 0 0 calc(var(--pf-focus-ring-offset) + var(--pf-focus-ring-width)) var(--pf-focus-ring-color);
   --pf-focus-outline: var(--pf-focus-ring-width) solid var(--pf-focus-ring-color);
   /* Motion — durations and easings come from Style Dictionary (--duration-*, --easing-*) */
   --pf-transition-fast: var(--duration-fast) var(--easing-standard);
@@ -922,9 +934,6 @@
   /* TreeView — border-default (gray-700) is 1.73:1 against gray-900, fails WCAG non-text contrast.
      border-strong (gray-500) gives 3.75:1. */
   --pf-treeview-border: var(--color-semantic-border-strong);
-
-  --pf-focus-ring: 0 0 0 var(--pf-focus-ring-width)
-    color-mix(in srgb, var(--pf-focus-ring-color) 45%, transparent);
 }
 
 *,

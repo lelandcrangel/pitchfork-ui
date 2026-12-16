@@ -66,6 +66,12 @@
 .sort:hover,
 .sort:focus-visible {
   color: var(--pf-table-text);
+}
+
+/* A colour change alone is not a focus indicator; the shared ring is. */
+.sort:focus-visible {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--pf-focus-ring);
   outline: none;
 }
 

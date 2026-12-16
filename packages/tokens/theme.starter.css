@@ -44,7 +44,8 @@
      Override to match your brand or accessibility requirements.            */
 
   /* --pf-focus-ring-color: var(--color-semantic-action-primary); */
-  /* --pf-focus-ring-width: 3px; */
+  /* --pf-focus-ring-width: 2px; */
+  /* --pf-focus-ring-gap-color: var(--color-semantic-background-default); */
 }
 
 /* ── Dark mode overrides ─────────────────────────────────────────────────────
