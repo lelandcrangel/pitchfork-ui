@@ -937,6 +937,7 @@ export const PfRadioGroup: StencilVueComponent<JSX.PfRadioGroup, JSX.PfRadioGrou
   'name',
   'value',
   'legend',
+  'description',
   'error',
   'orientation',
   'required',

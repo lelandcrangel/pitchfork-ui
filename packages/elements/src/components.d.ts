@@ -2938,6 +2938,10 @@ export namespace Components {
          */
         "checkValidity": () => Promise<boolean>;
         /**
+          * A hint below the legend.
+         */
+        "description"?: string;
+        /**
           * Disable every choice. Reflected for the stylesheet.
           * @default false
          */
@@ -9858,6 +9862,10 @@ declare namespace LocalJSX {
      */
     interface PfRadioGroup {
         /**
+          * A hint below the legend.
+         */
+        "description"?: string;
+        /**
           * Disable every choice. Reflected for the stylesheet.
           * @default false
          */
@@ -11763,6 +11771,7 @@ declare namespace LocalJSX {
         "name": string;
         "value": string;
         "legend": string;
+        "description": string;
         "error": string;
         "orientation": PfRadioGroupOrientation;
         "required": boolean;

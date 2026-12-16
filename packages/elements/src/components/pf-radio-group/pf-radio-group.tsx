@@ -34,6 +34,7 @@ export type PfRadioGroupOrientation = 'vertical' | 'horizontal';
  * @slot - the `pf-radio-button` children.
  * @part field - the wrapper around legend, choices and error.
  * @part legend - the group's heading.
+ * @part description - the hint below the legend.
  * @part choices - the container the children are slotted into.
  * @part error - the error message below the group.
  */
@@ -59,6 +60,9 @@ export class PfRadioGroup {
 
   /** The group's heading. */
   @Prop() legend?: string;
+
+  /** A hint below the legend. */
+  @Prop() description?: string;
 
   /** Error message. Its presence is what marks the group invalid. */
   @Prop() error?: string;
@@ -254,6 +258,9 @@ export class PfRadioGroup {
   }
 
   render() {
+    const describedBy =
+      [this.description && 'description', this.error && 'error'].filter(Boolean).join(' ') || null;
+
     /*
      * The group role sits on the shadow wrapper, not the host. The legend and
      * the error live in this shadow root, and an IDREF from the light-DOM host
@@ -270,14 +277,25 @@ export class PfRadioGroup {
           role="radiogroup"
           aria-labelledby={this.legend ? 'legend' : null}
           aria-label={controlAriaLabel(this.el, this.legend)}
-          aria-describedby={this.error ? 'error' : null}
+          aria-describedby={describedBy}
           aria-invalid={this.error ? 'true' : null}
           aria-required={this.required ? 'true' : null}
         >
           {this.legend && (
             <span class="legend" part="legend" id="legend">
               {this.legend}
+              {this.required && (
+                <span class="required" aria-hidden="true">
+                  {' '}
+                  *
+                </span>
+              )}
             </span>
+          )}
+          {this.description && (
+            <p class="description" part="description" id="description">
+              {this.description}
+            </p>
           )}
           <div class="choices" part="choices">
             <slot onSlotchange={() => this.syncChildren()} />
