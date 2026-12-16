@@ -55,3 +55,16 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-regular);
 }
+
+/*
+ * On the active fill the muted colour is 1.66:1 in light mode, so the
+ * description follows the active text, drawn slightly back into the fill to
+ * stay quieter than the label: 6.16:1 light, 5.00:1 dark.
+ */
+:host([active]) ::slotted([slot='description']),
+:host(:hover:not([disabled])) ::slotted([slot='description']) {
+  color: var(
+    --pf-option-description-active-text,
+    color-mix(in srgb, var(--pf-option-active-text) 85%, var(--pf-option-active-bg))
+  );
+}
