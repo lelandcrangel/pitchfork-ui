@@ -4049,7 +4049,7 @@ try {
           ...read,
           sortedFirstRowText: cellsOf(bodyRows()[0])[0].textContent.trim(),
           echo: document.querySelector('[data-testid="table-sort"]')?.textContent?.trim(),
-          indicator: part(headCells[1], 'indicator')?.textContent?.trim(),
+          indicator: part(headCells[1], 'indicator')?.querySelector('pf-icon')?.name,
         };
       })
       .catch((error) => ({ error: String(error) }));
@@ -4109,8 +4109,8 @@ try {
       if (state.echo !== 'total asc') {
         problems.push(`pf-table reported "${state.echo}" to the host framework`);
       }
-      if (state.indicator !== '^') {
-        problems.push(`the sort indicator reads "${state.indicator}", expected ^`);
+      if (state.indicator !== 'chevron-up') {
+        problems.push(`the sort indicator shows "${state.indicator}", expected chevron-up`);
       }
     }
   }
