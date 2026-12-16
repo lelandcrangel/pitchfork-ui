@@ -69,6 +69,14 @@ test('announces itself as a radiogroup, named by its legend', async () => {
   await expect.element(page.getByRole('radiogroup', { name: 'Plan' })).toBeInTheDocument();
 });
 
+test('the description describes the group, alongside any error', async () => {
+  await mount(GROUP('description="Pick one." error="Pick a plan"'));
+
+  await expect
+    .element(page.getByRole('radiogroup', { name: 'Plan' }))
+    .toHaveAccessibleDescription('Pick one. Pick a plan');
+});
+
 test('the error describes the group', async () => {
   await mount(GROUP('error="Pick a plan"'));
 
