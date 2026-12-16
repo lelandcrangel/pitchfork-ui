@@ -1580,6 +1580,128 @@ try {
   }
 
   /*
+   * The stack's layout and a toast leaving it, against a toaster made here so
+   * the app's own toaster is not disturbed.
+   *
+   * - In a right-hand placement each toast fills the column. With
+   *   `justify-items: end` a short one was as wide as its text.
+   * - Dismissing the middle of three: halfway through the slide the leaving
+   *   card is still its full height (it used to be squashed as max-height
+   *   fell), and the moment its animations end, the toast above it is already
+   *   where it ends up once the element is gone (it used to snap a further
+   *   14px, the stack's gap and the card's border, on removal).
+   */
+  const toastStack = await page
+    .evaluate(async () => {
+      const toaster = document.createElement('pf-toaster');
+      toaster.setAttribute('placement', 'bottom-right');
+      toaster.setAttribute('duration', '0');
+      document.body.append(toaster);
+      await customElements.whenDefined('pf-toaster');
+      await toaster.componentOnReady?.();
+      const ids = [];
+      for (const heading of ['Saved', 'A much longer message about the export finishing', 'Done']) {
+        ids.push(await toaster.toast({ heading, variant: 'success' }));
+      }
+      const cards = () => [...toaster.shadowRoot.querySelectorAll('pf-notification')];
+      const stack = toaster.shadowRoot.querySelector('.stack');
+      const deadline = Date.now() + 3000;
+      while (
+        cards().length < 3 ||
+        cards().some((card) => !card.shadowRoot?.querySelector('.notification'))
+      ) {
+        if (Date.now() > deadline) {
+          toaster.remove();
+          return { error: 'the three toasts never rendered' };
+        }
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      for (const card of cards()) {
+        for (const animation of card.shadowRoot.querySelector('.notification').getAnimations()) {
+          animation.finish();
+        }
+      }
+      const widths = cards().map((card) => card.getBoundingClientRect().width);
+      const column = stack.getBoundingClientRect().width;
+      // The gap is each card's bottom margin now, so check it still is one.
+      const rects = cards().map((card) => card.getBoundingClientRect());
+      const gaps = rects.slice(1).map((rect, index) => rect.top - rects[index].bottom);
+      const gap =
+        parseFloat(getComputedStyle(stack).getPropertyValue('--pf-notification-stack-gap')) * 16;
+      const inset = parseFloat(getComputedStyle(stack).bottom);
+      const fromBottom = window.innerHeight - rects.at(-1).bottom;
+
+      const [top, middle] = cards();
+      const fullHeight = middle.getBoundingClientRect().height;
+      const leaving = toaster.dismiss(ids[1]);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const slide = middle.shadowRoot.querySelector('.notification').getAnimations()[0];
+      let midSlide = null;
+      if (slide) {
+        slide.pause();
+        slide.currentTime = Number(slide.effect.getComputedTiming().duration) / 2;
+        for (const animation of middle.getAnimations()) {
+          animation.pause();
+          animation.currentTime = slide.currentTime;
+        }
+        midSlide = middle.getBoundingClientRect().height;
+        slide.play();
+        for (const animation of middle.getAnimations()) animation.play();
+      }
+      // The last frame before removal, then the first after it.
+      await Promise.all(
+        [
+          ...middle.getAnimations(),
+          ...middle.shadowRoot.querySelector('.notification').getAnimations(),
+        ].map((animation) => animation.finished.catch(() => undefined)),
+      );
+      const before = top.getBoundingClientRect().bottom;
+      await leaving;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const after = top.getBoundingClientRect().bottom;
+      toaster.remove();
+      return { widths, column, gaps, gap, inset, fromBottom, fullHeight, midSlide, before, after };
+    })
+    .catch((error) => ({ error: String(error) }));
+
+  if (toastStack.error) {
+    problems.push(`toast stack: ${toastStack.error}`);
+  } else {
+    const { widths, column, gaps, gap, inset, fromBottom, fullHeight, midSlide, before, after } =
+      toastStack;
+    if (gaps.some((each) => Math.abs(each - gap) > 0.5)) {
+      problems.push(`toasts are ${gaps.join(', ')}px apart, where the stack's gap is ${gap}px`);
+    }
+    if (Math.abs(fromBottom - inset) > 0.5) {
+      problems.push(
+        `the bottom toast sits ${fromBottom}px above the viewport's edge, where the stack's inset ` +
+          `is ${inset}px: the last card's own gap is not being taken back`,
+      );
+    }
+    if (widths.some((width) => Math.abs(width - column) > 0.5)) {
+      problems.push(
+        `in a right-hand placement the toasts are ${widths.map(Math.round).join(', ')}px wide in a ` +
+          `${Math.round(column)}px column: each should fill it`,
+      );
+    }
+    if (midSlide === null) {
+      problems.push('a dismissed toast ran no exit animation');
+    } else if (Math.abs(midSlide - fullHeight) > 0.5) {
+      problems.push(
+        `halfway through leaving, the toast is ${midSlide.toFixed(1)}px tall against its ` +
+          `${fullHeight.toFixed(1)}px: it should slide out at full height and close the space after`,
+      );
+    }
+    if (Math.abs(after - before) > 0.5) {
+      problems.push(
+        `the toast above a dismissed one jumps ${(after - before).toFixed(1)}px when it is removed: ` +
+          'the space, gap included, should already be closed by then',
+      );
+    }
+  }
+
+  /*
    * The command palette, driven the way a user drives it. Three of these are
    * claims packages/elements cannot make, because neither Vitest project applies
    * `styleUrl` CSS: that a filtered-out item is actually *hidden* (the `hidden`

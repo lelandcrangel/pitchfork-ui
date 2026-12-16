@@ -37,7 +37,7 @@
 
   .pf-notification-stack--top-right,
   .pf-notification-stack--bottom-right {
-    justify-items: end;
+    /* Each toast fills the column; justify-items: end shrank it to its text. */
     right: var(--space-4);
   }
 
