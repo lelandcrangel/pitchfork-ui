@@ -29,7 +29,12 @@
   --pf-focus-ring-color: var(--color-semantic-border-focus, var(--color-brand-500));
   --pf-focus-ring-width: 3px;
   --pf-focus-ring-offset: 2px;
-  --pf-focus-ring: 0 0 0 var(--pf-focus-ring-width)
+  /* Solid for 3:1 contrast (WCAG 1.4.11), held off the control by a gap. */
+  --pf-focus-ring:
+    0 0 0 var(--pf-focus-ring-offset) var(--color-semantic-background-default),
+    0 0 0 calc(var(--pf-focus-ring-offset) + var(--pf-focus-ring-width)) var(--pf-focus-ring-color);
+  /* The current step's halo. Decorative, so it stays soft when the focus ring does not. */
+  --pf-progress-steps-current-ring: 0 0 0 var(--pf-focus-ring-width)
     color-mix(in srgb, var(--pf-focus-ring-color) 35%, transparent);
   --pf-focus-outline: var(--pf-focus-ring-width) solid var(--pf-focus-ring-color);
   /* Motion — durations and easings come from Style Dictionary (--duration-*, --easing-*) */
@@ -923,7 +928,11 @@
      border-strong (gray-500) gives 3.75:1. */
   --pf-treeview-border: var(--color-semantic-border-strong);
 
-  --pf-focus-ring: 0 0 0 var(--pf-focus-ring-width)
+  --pf-focus-ring:
+    0 0 0 var(--pf-focus-ring-offset) var(--color-semantic-background-default),
+    0 0 0 calc(var(--pf-focus-ring-offset) + var(--pf-focus-ring-width)) var(--pf-focus-ring-color);
+  /* The current step's halo. Decorative, so it stays soft when the focus ring does not. */
+  --pf-progress-steps-current-ring: 0 0 0 var(--pf-focus-ring-width)
     color-mix(in srgb, var(--pf-focus-ring-color) 45%, transparent);
 }
 
