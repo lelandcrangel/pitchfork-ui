@@ -523,22 +523,27 @@ import * as ${name}Stories from './${name}.stories';
     );
   }
 
+  // Each snippet is labelled in prose, never by a comment inside it: an HTML
+  // comment in example markup is copied along with the markup.
   sections.push(`## Usage
 
+Plain HTML, after importing \`@pitchfork-ui/elements/loader\`:
+
 \`\`\`html
-<!-- Plain HTML, after \`import '@pitchfork-ui/elements/loader'\` -->
 <${component.tag}></${component.tag}>
 \`\`\`
 
+React, through the generated bindings:
+
 \`\`\`tsx
-// React, through the generated bindings
 import { ${name} } from '@pitchfork-ui/elements-react';
 
 <${name} />;
 \`\`\`
 
+Angular, through the generated standalone components:
+
 \`\`\`html
-<!-- Angular, through the generated standalone components -->
 <${component.tag}></${component.tag}>
 \`\`\`
 `);
