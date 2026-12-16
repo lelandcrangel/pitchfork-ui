@@ -44,7 +44,8 @@
 }
 
 .trigger:focus-visible {
-  box-shadow: var(--pf-focus-ring);
+  /* Inside the trigger: the accordion clips anything drawn outside it. */
+  box-shadow: inset 0 0 0 var(--pf-focus-ring-width) var(--pf-focus-ring-color);
   outline: none;
 }
 
