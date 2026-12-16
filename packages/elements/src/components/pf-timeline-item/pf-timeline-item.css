@@ -2,6 +2,8 @@
   /* The title's line height, which the marker centres itself on. */
   --pf-timeline-line: 1.375rem;
   --pf-timeline-marker-size: 16px;
+  /* One width for every entry's rail, so dots, icon markers and text line up. */
+  --pf-timeline-rail-size: 28px;
   column-gap: var(--space-3);
   display: grid;
   grid-template-columns: auto 1fr;
@@ -15,6 +17,7 @@
   align-items: center;
   display: flex;
   flex-direction: column;
+  min-width: var(--pf-timeline-rail-size);
 }
 
 .marker {
@@ -37,7 +40,7 @@
  * itself a child.
  */
 .marker.with-icon {
-  --pf-timeline-marker-size: 28px;
+  --pf-timeline-marker-size: var(--pf-timeline-rail-size);
 }
 
 slot[name='icon']::slotted(*) {
