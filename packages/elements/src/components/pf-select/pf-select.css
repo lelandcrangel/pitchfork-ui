@@ -27,7 +27,7 @@
 }
 
 .required {
-  color: var(--pf-select-invalid-border);
+  color: var(--pf-field-required);
   margin-inline-start: var(--space-1);
 }
 
@@ -132,4 +132,10 @@
   .listbox:popover-open {
     animation: none;
   }
+}
+
+.error {
+  color: var(--pf-field-error);
+  font-size: var(--font-size-xs);
+  margin: 0;
 }
