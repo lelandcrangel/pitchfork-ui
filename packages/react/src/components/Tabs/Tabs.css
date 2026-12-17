@@ -153,8 +153,8 @@
 }
 
 .pf-tabs__tab:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--pf-tabs-text) 32%, transparent);
-  outline-offset: 2px;
+  outline: 2px solid var(--pf-focus-ring-color);
+  outline-offset: -2px;
 }
 
 .pf-tabs__panel {
