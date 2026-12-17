@@ -1,5 +1,17 @@
 :host {
+  /* The space between toasts. pf-toaster closes it as a toast leaves. */
+  --pf-toaster-gap: var(--space-3);
+  /*
+   * Which way a toast slides in and out: towards the edge it sits against, so
+   * 1 on the right and -1 on the left. pf-notification reads it.
+   */
+  --pf-toaster-direction: 1;
   display: contents;
+}
+
+:host([placement='top-left']),
+:host([placement='bottom-left']) {
+  --pf-toaster-direction: -1;
 }
 
 /*
@@ -8,7 +20,7 @@
  */
 .stack {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--pf-toaster-gap);
   left: var(--space-2);
   position: fixed;
   right: var(--space-2);
@@ -52,5 +64,35 @@
   :host([placement='top-left']) .stack,
   :host([placement='bottom-left']) .stack {
     left: var(--space-4);
+  }
+}
+
+/*
+ * The gap a leaving toast takes with it. Its own height collapses (see
+ * pf-notification), but a grid track cannot go negative, so the gap beside it
+ * is taken back by a neighbour's negative margin on the same clock. That is the
+ * toast above it, or the one below when it is the first. Without this the
+ * stack closed the height smoothly and then snapped a further gap on removal.
+ *
+ * The transition is declared only here, so that when the leaving toast is
+ * removed and the rule stops matching, the margin goes back at once: the
+ * layout is the same by then, and a transition on the way back would snap late.
+ */
+pf-notification:has(+ pf-notification[exiting]) {
+  margin-bottom: calc(-1 * var(--pf-toaster-gap));
+  transition: margin var(--duration-moderate) var(--easing-standard)
+    calc(var(--duration-moderate) / 2);
+}
+
+pf-notification[exiting]:first-of-type + pf-notification {
+  margin-top: calc(-1 * var(--pf-toaster-gap));
+  transition: margin var(--duration-moderate) var(--easing-standard)
+    calc(var(--duration-moderate) / 2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  pf-notification:has(+ pf-notification[exiting]),
+  pf-notification[exiting]:first-of-type + pf-notification {
+    transition: none;
   }
 }
