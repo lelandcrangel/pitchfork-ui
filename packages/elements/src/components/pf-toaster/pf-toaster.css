@@ -1,5 +1,15 @@
 :host {
+  /*
+   * Which way a toast slides in and out: towards the edge it sits against, so
+   * 1 on the right and -1 on the left. pf-notification reads it.
+   */
+  --pf-toaster-direction: 1;
   display: contents;
+}
+
+:host([placement='top-left']),
+:host([placement='bottom-left']) {
+  --pf-toaster-direction: -1;
 }
 
 /*

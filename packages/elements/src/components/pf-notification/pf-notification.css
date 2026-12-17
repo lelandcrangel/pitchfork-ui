@@ -36,7 +36,7 @@
 @keyframes pf-notification-in {
   from {
     opacity: 0;
-    transform: translateX(12px);
+    transform: translateX(calc(12px * var(--pf-toaster-direction, 1)));
   }
 }
 
@@ -79,7 +79,7 @@
 @keyframes pf-notification-out {
   to {
     opacity: 0;
-    transform: translateX(100%);
+    transform: translateX(calc(100% * var(--pf-toaster-direction, 1)));
   }
 }
 

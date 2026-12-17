@@ -1702,6 +1702,57 @@ try {
   }
 
   /*
+   * Which way a toast leaves. It slides out towards the edge it sits against:
+   * right in the right-hand placements, left in the left-hand ones. It used to
+   * leave to the right in all four.
+   */
+  for (const placement of ['bottom-right', 'bottom-left']) {
+    const shift = await page
+      .evaluate(async (placement) => {
+        const toaster = document.createElement('pf-toaster');
+        toaster.setAttribute('placement', placement);
+        toaster.setAttribute('duration', '0');
+        document.body.append(toaster);
+        try {
+          await customElements.whenDefined('pf-toaster');
+          await toaster.componentOnReady?.();
+          const id = await toaster.toast({ heading: 'Saved', variant: 'success' });
+          const card = () => toaster.shadowRoot.querySelector('pf-notification');
+          const deadline = Date.now() + 3000;
+          while (!card()?.shadowRoot?.querySelector('.notification')) {
+            if (Date.now() > deadline) return { error: 'the toast never rendered' };
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+          }
+          const box = card().shadowRoot.querySelector('.notification');
+          for (const animation of box.getAnimations()) animation.finish();
+          const leaving = toaster.dismiss(id);
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          const slide = box.getAnimations()[0];
+          if (!slide) return { error: 'a dismissed toast ran no exit animation' };
+          slide.pause();
+          slide.currentTime = Number(slide.effect.getComputedTiming().duration) * 0.9;
+          const x = new DOMMatrix(getComputedStyle(box).transform).m41;
+          slide.play();
+          await leaving;
+          return { x };
+        } finally {
+          toaster.remove();
+        }
+      }, placement)
+      .catch((error) => ({ error: String(error) }));
+
+    if (shift.error) {
+      problems.push(`pf-toaster ${placement} exit: ${shift.error}`);
+    } else if (placement.endsWith('left') ? shift.x >= 0 : shift.x <= 0) {
+      problems.push(
+        `a ${placement} toast was ${Math.round(shift.x)}px along near the end of leaving, ` +
+          `expected it to slide out to the ${placement.endsWith('left') ? 'left' : 'right'}`,
+      );
+    }
+  }
+
+  /*
    * The command palette, driven the way a user drives it. Three of these are
    * claims packages/elements cannot make, because neither Vitest project applies
    * `styleUrl` CSS: that a filtered-out item is actually *hidden* (the `hidden`
