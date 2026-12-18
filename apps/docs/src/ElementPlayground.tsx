@@ -30,6 +30,8 @@ export interface ElementPlaygroundProps {
   args: Record<string, unknown>;
   /** Anything HTML cannot express — see `ElementExample.setup`. */
   setup?: (root: HTMLElement) => void;
+  /** Lay the stage out as a block — see `ElementExample.fill`. */
+  fill?: boolean;
 }
 
 const stage: CSSProperties = {
@@ -39,7 +41,7 @@ const stage: CSSProperties = {
   gap: 'var(--space-3)',
 };
 
-export function ElementPlayground({ tag, html, args, setup }: ElementPlaygroundProps) {
+export function ElementPlayground({ tag, html, args, setup, fill }: ElementPlaygroundProps) {
   const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -66,5 +68,5 @@ export function ElementPlayground({ tag, html, args, setup }: ElementPlaygroundP
     }
   }, [tag, args]);
 
-  return <div ref={stageRef} style={stage} />;
+  return <div ref={stageRef} style={fill ? { ...stage, display: 'block' } : stage} />;
 }

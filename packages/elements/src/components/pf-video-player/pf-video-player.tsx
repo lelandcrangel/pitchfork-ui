@@ -20,6 +20,10 @@ export interface PfVideoTrack {
  * A `<video>` in a framed, fixed-ratio box, with a label, a description and
  * an error message.
  *
+ * It takes no size: it fills its container's width, and `aspect-ratio` sets
+ * the height from that. To make it narrower, size what it sits in, or give
+ * it a `max-width`.
+ *
  * `sources` and `tracks` are **properties**, not slotted children, and this
  * is one of the few places where that is forced rather than chosen: a
  * `<source>` has to be a child of the `<video>` itself, and slotted content

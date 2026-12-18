@@ -1117,12 +1117,16 @@ export const elementExamples: Record<string, ElementExample> = {
   },
 
   'pf-scroll-area': {
-    html: `<pf-scroll-area style="width: 100%; max-width: 20rem; height: 7rem">
-  <p style="margin: 0 0 0.75rem">One.</p>
-  <p style="margin: 0 0 0.75rem">Two.</p>
-  <p style="margin: 0 0 0.75rem">Three.</p>
-  <p style="margin: 0 0 0.75rem">Four.</p>
-  <p style="margin: 0">Five.</p>
+    // The one style is the consumer's job, not a stand-in for a prop: a scroll
+    // area has no size of its own, so whatever sets its height is what it
+    // scrolls within.
+    fill: true,
+    html: `<pf-scroll-area style="max-height: 7rem">
+  <p>One.</p>
+  <p>Two.</p>
+  <p>Three.</p>
+  <p>Four.</p>
+  <p>Five.</p>
 </pf-scroll-area>`,
   },
 
@@ -1570,7 +1574,10 @@ export const elementExamples: Record<string, ElementExample> = {
   },
 
   'pf-video-player': {
-    html: `<pf-video-player label="Product tour" style="width: 100%; max-width: 24rem">
+    // No style at all: it fills the stage's width and aspect-ratio sets its
+    // height, which is the whole of how it is sized.
+    fill: true,
+    html: `<pf-video-player label="Product tour">
   <span slot="empty">No video source yet.</span>
 </pf-video-player>`,
     // No video in this repository, so this shows the empty slot rather than a

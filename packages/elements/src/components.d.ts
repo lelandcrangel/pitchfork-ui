@@ -3143,6 +3143,10 @@ export namespace Components {
     }
     /**
      * A scrollable region with a styled, non-overlaying scrollbar.
+     * It takes no size of its own, and no size props: whatever sets its height
+     * is what it scrolls within. That can be a `height` or `max-height` on it, as
+     * in the example, or a flex or grid parent it fills. With nothing setting a
+     * height it grows to fit its content and has nothing to scroll.
      */
     interface PfScrollArea {
         /**
@@ -4220,6 +4224,9 @@ export namespace Components {
     /**
      * A `<video>` in a framed, fixed-ratio box, with a label, a description and
      * an error message.
+     * It takes no size: it fills its container's width, and `aspect-ratio` sets
+     * the height from that. To make it narrower, size what it sits in, or give
+     * it a `max-width`.
      * `sources` and `tracks` are **properties**, not slotted children, and this
      * is one of the few places where that is forced rather than chosen: a
      * `<source>` has to be a child of the `<video>` itself, and slotted content
@@ -6265,6 +6272,10 @@ declare global {
     };
     /**
      * A scrollable region with a styled, non-overlaying scrollbar.
+     * It takes no size of its own, and no size props: whatever sets its height
+     * is what it scrolls within. That can be a `height` or `max-height` on it, as
+     * in the example, or a flex or grid parent it fills. With nothing setting a
+     * height it grows to fit its content and has nothing to scroll.
      */
     interface HTMLPfScrollAreaElement extends Components.PfScrollArea, HTMLStencilElement {
     }
@@ -6876,6 +6887,9 @@ declare global {
     /**
      * A `<video>` in a framed, fixed-ratio box, with a label, a description and
      * an error message.
+     * It takes no size: it fills its container's width, and `aspect-ratio` sets
+     * the height from that. To make it narrower, size what it sits in, or give
+     * it a `max-width`.
      * `sources` and `tracks` are **properties**, not slotted children, and this
      * is one of the few places where that is forced rather than chosen: a
      * `<source>` has to be a child of the `<video>` itself, and slotted content
@@ -10068,6 +10082,10 @@ declare namespace LocalJSX {
     }
     /**
      * A scrollable region with a styled, non-overlaying scrollbar.
+     * It takes no size of its own, and no size props: whatever sets its height
+     * is what it scrolls within. That can be a `height` or `max-height` on it, as
+     * in the example, or a flex or grid parent it fills. With nothing setting a
+     * height it grows to fit its content and has nothing to scroll.
      */
     interface PfScrollArea {
         /**
@@ -11164,6 +11182,9 @@ declare namespace LocalJSX {
     /**
      * A `<video>` in a framed, fixed-ratio box, with a label, a description and
      * an error message.
+     * It takes no size: it fills its container's width, and `aspect-ratio` sets
+     * the height from that. To make it narrower, size what it sits in, or give
+     * it a `max-width`.
      * `sources` and `tracks` are **properties**, not slotted children, and this
      * is one of the few places where that is forced rather than chosen: a
      * `<source>` has to be a child of the `<video>` itself, and slotted content
@@ -13049,6 +13070,10 @@ declare module "@stencil/core" {
             "pf-rich-text-editor": LocalJSX.IntrinsicElements["pf-rich-text-editor"] & JSXBase.HTMLAttributes<HTMLPfRichTextEditorElement>;
             /**
              * A scrollable region with a styled, non-overlaying scrollbar.
+             * It takes no size of its own, and no size props: whatever sets its height
+             * is what it scrolls within. That can be a `height` or `max-height` on it, as
+             * in the example, or a flex or grid parent it fills. With nothing setting a
+             * height it grows to fit its content and has nothing to scroll.
              */
             "pf-scroll-area": LocalJSX.IntrinsicElements["pf-scroll-area"] & JSXBase.HTMLAttributes<HTMLPfScrollAreaElement>;
             /**
@@ -13348,6 +13373,9 @@ declare module "@stencil/core" {
             /**
              * A `<video>` in a framed, fixed-ratio box, with a label, a description and
              * an error message.
+             * It takes no size: it fills its container's width, and `aspect-ratio` sets
+             * the height from that. To make it narrower, size what it sits in, or give
+             * it a `max-width`.
              * `sources` and `tracks` are **properties**, not slotted children, and this
              * is one of the few places where that is forced rather than chosen: a
              * `<source>` has to be a child of the `<video>` itself, and slotted content

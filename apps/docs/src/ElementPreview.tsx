@@ -51,6 +51,18 @@ export interface ElementExample {
    * assign the property, the same as a consumer would.
    */
   setup?: (root: HTMLElement) => void;
+  /**
+   * The element fills its container, and the stage should let it.
+   *
+   * Both stages are a wrapping flex row, which is right for a row of buttons
+   * or badges and shrinks a block element to its content. That is why so many
+   * examples carry `style="width: 100%"`: not because a consumer writes it,
+   * but to undo the stage. A reader cannot tell that apart from the element's
+   * real API, which is what made the scroll area's and video player's stories
+   * hard to follow. With `fill` the stage is a block instead, and the markup
+   * keeps only the sizing a consumer would really write.
+   */
+  fill?: boolean;
 }
 
 const frame: CSSProperties = {
@@ -117,7 +129,11 @@ export function ElementPreview({ example }: { example: ElementExample }) {
 
   return (
     <div style={frame}>
-      <div ref={stageRef} className="sb-unstyled" style={stage} />
+      <div
+        ref={stageRef}
+        className="sb-unstyled"
+        style={example.fill ? { ...stage, display: 'block' } : stage}
+      />
       <pre style={source}>{example.html}</pre>
     </div>
   );
