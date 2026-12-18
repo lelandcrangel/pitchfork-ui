@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented below, grouped by date and feature area.
 
+## [0.20.1](https://github.com/lelandcrangel/pitchfork-ui/compare/react-v0.20.0...react-v0.20.1) (2026-12-18)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @pitchfork-ui/tokens bumped from ^0.8.0 to ^0.9.0
+
 ## [0.20.0](https://github.com/lelandcrangel/pitchfork-ui/compare/react-v0.19.4...react-v0.20.0) (2026-12-15)
 
 

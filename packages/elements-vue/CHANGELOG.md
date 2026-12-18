@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.0](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-vue-v0.4.0...elements-vue-v0.5.0) (2026-12-18)
+
+
+### Features
+
+* **elements:** tabs that are links, for section navigation ([05232ab](https://github.com/lelandcrangel/pitchfork-ui/commit/05232ab084a471531695a08c1d9169dfd22a2cb5))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @pitchfork-ui/elements bumped from ^0.5.0 to ^0.6.0
+
 ## [0.4.0](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-vue-v0.3.3...elements-vue-v0.4.0) (2026-12-15)
 
 

@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.6.0](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-v0.5.0...elements-v0.6.0) (2026-12-18)
+
+
+### Features
+
+* **elements:** tabs that are links, for section navigation ([05232ab](https://github.com/lelandcrangel/pitchfork-ui/commit/05232ab084a471531695a08c1d9169dfd22a2cb5))
+* **tokens:** letter-spacing tokens, and caps-label and display text styles ([40fa17f](https://github.com/lelandcrangel/pitchfork-ui/commit/40fa17f52c2bd5ad77001616e112eccddcb7581a))
+
+
+### Bug Fixes
+
+* a solid focus ring, and a ring on three controls that had none ([8697f79](https://github.com/lelandcrangel/pitchfork-ui/commit/8697f79e9550103219130ff83e802589eb2a7e98))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @pitchfork-ui/tokens bumped from ^0.8.0 to ^0.9.0
+
 ## [0.5.0](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-v0.4.3...elements-v0.5.0) (2026-12-15)
 
 

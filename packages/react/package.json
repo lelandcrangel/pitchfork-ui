@@ -1,6 +1,6 @@
 {
   "name": "@pitchfork-ui/react",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "DEPRECATED — use @pitchfork-ui/elements instead. The former React component library for Pitchfork UI; still installable and patched for security until 30 April 2027.",
   "license": "MIT",
   "author": "Leland Rangel",
@@ -55,7 +55,7 @@
   },
   "dependencies": {
     "@pitchfork-ui/core": "^0.5.0",
-    "@pitchfork-ui/tokens": "^0.8.0"
+    "@pitchfork-ui/tokens": "^0.9.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",

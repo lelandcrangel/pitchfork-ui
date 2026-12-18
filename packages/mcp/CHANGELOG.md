@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.8.0](https://github.com/lelandcrangel/pitchfork-ui/compare/mcp-v0.7.0...mcp-v0.8.0) (2026-12-18)
+
+
+### Features
+
+* **elements:** tabs that are links, for section navigation ([05232ab](https://github.com/lelandcrangel/pitchfork-ui/commit/05232ab084a471531695a08c1d9169dfd22a2cb5))
+
+
+### Bug Fixes
+
+* **mcp:** release the server with every elements or tokens release ([1a7fa04](https://github.com/lelandcrangel/pitchfork-ui/commit/1a7fa04995be5f0045527edac02de375173d3dea))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @pitchfork-ui/elements bumped from ^0.5.0 to ^0.6.0
+    * @pitchfork-ui/tokens bumped from ^0.8.0 to ^0.9.0
+
 ## [0.7.0](https://github.com/lelandcrangel/pitchfork-ui/compare/mcp-v0.6.1...mcp-v0.7.0) (2026-12-15)
 
 
