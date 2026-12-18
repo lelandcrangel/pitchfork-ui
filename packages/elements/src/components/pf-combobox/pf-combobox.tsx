@@ -338,8 +338,11 @@ export class PfCombobox {
    * value. Focus goes back to the input rather than the trigger, because here
    * the input *is* the control.
    */
-  private onToggle = (event: ToggleEvent) => {
-    const nowOpen = event.newState === 'open';
+  // `Event`, not `ToggleEvent`: TypeScript 6's DOM type has a `source` that
+  // Stencil's JSX type lacks, so a `ToggleEvent` handler does not type-check
+  // against `onToggle` there.
+  private onToggle = (event: Event) => {
+    const nowOpen = (event as ToggleEvent).newState === 'open';
     if (this.open !== nowOpen) this.open = nowOpen;
     if (!nowOpen) {
       this.query = this.selectedLabel();

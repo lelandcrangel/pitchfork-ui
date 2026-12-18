@@ -98,6 +98,15 @@ The guard refuses rather than building: a `typecheck` that quietly starts a
 to run. Probed by moving `dist` away — it exits 1 with one message and zero TS
 errors.
 
+**`typecheck` runs `tsc` over `packages/elements` too, with the workspace's
+TypeScript 6**, which is what an editor uses. Stencil builds with its own 5.8
+and never sees what 6 says, so the elements' `moduleResolution: "node"` (node10,
+deprecated in 6 and gone in 7) stood for months as an error in every editor
+and nowhere else. Fixing it uncovered the next one: 6's DOM `ToggleEvent` has a
+`source` that Stencil's JSX type lacks, so an `onToggle` handler typed
+`ToggleEvent` does not type-check under 6. Type it `Event` and cast inside, as
+the popover, dropdown and context menu already did.
+
 **The chains step over `packages/react` when it is not there.** `build`,
 `build:hostinger`, `build:demo` and `test` call it through
 `scripts/run-workspace.mjs`, because `npm run build -w @pitchfork-ui/react`

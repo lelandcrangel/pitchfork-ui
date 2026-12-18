@@ -272,8 +272,11 @@ export class PfDatePicker {
    * Mirrors a browser-driven close — a light dismiss or Escape — back into
    * `open`, which is what then announces it.
    */
-  private onToggle = (event: ToggleEvent) => {
-    const nowOpen = event.newState === 'open';
+  // `Event`, not `ToggleEvent`: TypeScript 6's DOM type has a `source` that
+  // Stencil's JSX type lacks, so a `ToggleEvent` handler does not type-check
+  // against `onToggle` there.
+  private onToggle = (event: Event) => {
+    const nowOpen = (event as ToggleEvent).newState === 'open';
     if (this.open !== nowOpen) this.open = nowOpen;
     if (!nowOpen && shouldReturnFocus(this.el)) this.trigger?.focus();
   };
