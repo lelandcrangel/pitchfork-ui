@@ -34,6 +34,7 @@ import {
   State,
 } from '@stencil/core';
 import { shouldReturnFocus } from '../../focus-return';
+import { fieldDescription } from '../../field-description';
 
 /**
  * A form-associated time field: a trigger that opens hour, minute and (on a
@@ -50,7 +51,7 @@ import { shouldReturnFocus } from '../../focus-return';
  * @part panel - the floating panel.
  * @part column - each of the scrolling columns.
  * @part option - every option button.
- * @part description - the hint text below the control.
+ * @part description - the hint text, below the control or above it.
  * @part error - the error message below the control.
  */
 @Component({
@@ -91,7 +92,15 @@ export class PfTimePicker {
 
   @Prop() label?: string;
 
+  /** Hint text for the control. `descriptionPlacement` says where it goes. */
   @Prop() description?: string;
+
+  /**
+   * Where the description goes: `below` the control (the default), or `above`
+   * it, between the label and the control. An error stays below, and either
+   * way the control is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'below';
 
   @Prop() error?: string;
 
@@ -382,6 +391,7 @@ export class PfTimePicker {
               )}
             </label>
           )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above')}
 
           <button
             id="trigger"
@@ -407,11 +417,7 @@ export class PfTimePicker {
             <pf-icon name="clock"></pf-icon>
           </button>
 
-          {this.description && (
-            <p class="description" part="description" id="description">
-              {this.description}
-            </p>
-          )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'below')}
           {this.error && (
             <p class="error" part="error" id="error">
               {this.error}

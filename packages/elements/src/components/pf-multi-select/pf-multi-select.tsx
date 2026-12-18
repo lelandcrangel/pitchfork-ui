@@ -31,6 +31,7 @@ import {
 } from '@stencil/core';
 import { optionLabel } from '../../option-label';
 import { shouldReturnFocus } from '../../focus-return';
+import { fieldDescription } from '../../field-description';
 
 const MOVES: Record<string, ListNavigationAction> = {
   [Keys.ArrowDown]: 'next',
@@ -62,7 +63,7 @@ const MOVES: Record<string, ListNavigationAction> = {
  * @part trigger - the combobox button.
  * @part chip - each chosen value's chip in the trigger.
  * @part listbox - the floating listbox the options are slotted into.
- * @part description - the hint text below the control.
+ * @part description - the hint text, below the control or above it.
  * @part error - the error message below the control.
  */
 @Component({
@@ -86,7 +87,15 @@ export class PfMultiSelect {
 
   @Prop() label?: string;
 
+  /** Hint text for the control. `descriptionPlacement` says where it goes. */
   @Prop() description?: string;
+
+  /**
+   * Where the description goes: `below` the control (the default), or `above`
+   * it, between the label and the control. An error stays below, and either
+   * way the control is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'below';
 
   @Prop() error?: string;
 
@@ -422,6 +431,7 @@ export class PfMultiSelect {
               )}
             </label>
           )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above')}
 
           <button
             id="trigger"
@@ -458,11 +468,7 @@ export class PfMultiSelect {
             </span>
           </button>
 
-          {this.description && (
-            <p class="description" part="description" id="description">
-              {this.description}
-            </p>
-          )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'below')}
           {this.error && (
             <p class="error" part="error" id="error">
               {this.error}

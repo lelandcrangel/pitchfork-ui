@@ -11,6 +11,7 @@ const example = elementExamples['pf-file-uploader'];
 const meta = {
   title: 'Components/FileUploader',
   args: {
+    descriptionPlacement: 'below',
     disabled: false,
     files: [],
     multiple: true,
@@ -25,6 +26,7 @@ const meta = {
   argTypes: {
     accept: { control: 'text' },
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     files: { control: 'object' },

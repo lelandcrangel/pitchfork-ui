@@ -23,6 +23,7 @@ import {
 
 import { anchorValidity, applyControlValidity } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
+import { fieldDescription } from '../../field-description';
 
 /**
  * A form-associated stepper field.
@@ -41,7 +42,7 @@ import { controlAriaLabel } from '../../control-label';
  * @part decrement - the step-down button.
  * @part input - the native input.
  * @part increment - the step-up button.
- * @part description - the hint text below the control.
+ * @part description - the hint text, below the control or above it.
  * @part error - the error message below the control.
  */
 @Component({
@@ -76,8 +77,15 @@ export class PfNumberInput {
   /** Visible label. Rendered in the same root as the input, so `for` works. */
   @Prop() label?: string;
 
-  /** Hint text below the control. */
+  /** Hint text for the control. `descriptionPlacement` says where it goes. */
   @Prop() description?: string;
+
+  /**
+   * Where the description goes: `below` the control (the default), or `above`
+   * it, between the label and the control. An error stays below, and either
+   * way the control is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'below';
 
   /** Error message. Its presence is what marks the control invalid. */
   @Prop() error?: string;
@@ -283,6 +291,7 @@ export class PfNumberInput {
               )}
             </label>
           )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above')}
 
           <div class={{ control: true, 'control--invalid': Boolean(this.error) }} part="control">
             {/*
@@ -342,11 +351,7 @@ export class PfNumberInput {
             </button>
           </div>
 
-          {this.description && (
-            <p class="description" part="description" id="description">
-              {this.description}
-            </p>
-          )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'below')}
           {this.error && (
             <p class="error" part="error" id="error">
               {this.error}

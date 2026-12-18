@@ -38,7 +38,8 @@ through the accessor.
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `accept` | `accept` | `string \| undefined` | — | The `accept` list, in the form an `<input type="file">` takes. |
-| `description` | `description` | `string \| undefined` | — | — |
+| `description` | `description` | `string \| undefined` | — | Hint text for the control. `descriptionPlacement` says where it goes. |
+| `descriptionPlacement` | `description-placement` | `"above" \| "below"` | `'below'` | Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it. |
 | `disabled` | `disabled` | `boolean` | `false` | — |
 | `error` | `error` | `string \| undefined` | — | Error message from the consumer. Its presence marks the control invalid. |
 | `files` | — | `File[]` | `[]` | The files chosen. A property only — there is no attribute that could carry a `File`. |
@@ -69,7 +70,7 @@ through the accessor.
 
 | Part | Description |
 | --- | --- |
-| `description` | the hint text. |
+| `description` | the hint text, below the control or above it. |
 | `dropzone` | the button that opens the picker and takes the drop. |
 | `error` | the error message. |
 | `field` | the wrapper around label, dropzone and messages. |

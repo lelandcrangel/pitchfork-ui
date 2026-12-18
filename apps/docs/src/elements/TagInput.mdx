@@ -40,7 +40,8 @@ does.
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `allowDuplicates` | `allow-duplicates` | `boolean` | `false` | Accept the same tag twice. The comparison is case-insensitive. |
-| `description` | `description` | `string \| undefined` | — | — |
+| `description` | `description` | `string \| undefined` | — | Hint text for the control. `descriptionPlacement` says where it goes. |
+| `descriptionPlacement` | `description-placement` | `"above" \| "below"` | `'below'` | Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it. |
 | `disabled` | `disabled` | `boolean` | `false` | — |
 | `error` | `error` | `string \| undefined` | — | — |
 | `label` | `label` | `string \| undefined` | — | — |
@@ -77,7 +78,7 @@ does.
 | Part | Description |
 | --- | --- |
 | `control` | the box holding the chips and the draft input. |
-| `description` | the hint text below the control. |
+| `description` | the hint text, below the control or above it. |
 | `error` | the error message below the control. |
 | `field` | the wrapper around label, control and messages. |
 | `input` | the draft input. |

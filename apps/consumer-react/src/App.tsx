@@ -271,6 +271,12 @@ export function App() {
         />
         <p data-testid="echo">{email}</p>
       </div>
+      <PfInput
+        label="Display name"
+        description="Shown on your profile and in comments."
+        descriptionPlacement="above"
+        data-testid="input-description-above"
+      />
 
       <PfContentDivider />
 

@@ -11,6 +11,7 @@ const example = elementExamples['pf-time-picker'];
 const meta = {
   title: 'Components/TimePicker',
   args: {
+    descriptionPlacement: 'below',
     disabled: false,
     hourCycle: 24,
     minuteStep: 1,
@@ -23,6 +24,7 @@ const meta = {
   },
   argTypes: {
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     hourCycle: { control: 'select', options: [12, 24] },

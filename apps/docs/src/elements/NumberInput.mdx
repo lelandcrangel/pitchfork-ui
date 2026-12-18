@@ -34,7 +34,8 @@ round and clamp identically: ten steps of `0.1` reach exactly 1 in both.
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
 | `decrementLabel` | `decrement-label` | `string` | `'Decrease'` | The step-down button's accessible name. |
-| `description` | `description` | `string \| undefined` | — | Hint text below the control. |
+| `description` | `description` | `string \| undefined` | — | Hint text for the control. `descriptionPlacement` says where it goes. |
+| `descriptionPlacement` | `description-placement` | `"above" \| "below"` | `'below'` | Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it. |
 | `disabled` | `disabled` | `boolean` | `false` | — |
 | `error` | `error` | `string \| undefined` | — | Error message. Its presence is what marks the control invalid. |
 | `incrementLabel` | `increment-label` | `string` | `'Increase'` | The step-up button's accessible name. |
@@ -68,7 +69,7 @@ round and clamp identically: ten steps of `0.1` reach exactly 1 in both.
 | --- | --- |
 | `control` | the box holding the steppers and the input. |
 | `decrement` | the step-down button. |
-| `description` | the hint text below the control. |
+| `description` | the hint text, below the control or above it. |
 | `error` | the error message below the control. |
 | `field` | the wrapper around label, control and messages. |
 | `increment` | the step-up button. |

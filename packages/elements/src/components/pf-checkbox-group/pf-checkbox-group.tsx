@@ -15,6 +15,7 @@ import {
 
 import { controlAriaLabel } from '../../control-label';
 import { anchorValidity, applyControlValidity, groupAnchor } from '../../form-validity';
+import { fieldDescription } from '../../field-description';
 
 export type PfCheckboxGroupOrientation = 'vertical' | 'horizontal';
 
@@ -41,7 +42,7 @@ type Checkbox = HTMLElement & { value: string; checked: boolean; disabled: boole
  * @slot - the `pf-checkbox` children.
  * @part field - the wrapper around legend, choices and messages.
  * @part legend - the group's heading.
- * @part description - the hint below the legend.
+ * @part description - the hint text, above or below the control.
  * @part choices - the container the children are slotted into.
  * @part error - the error message below the group.
  */
@@ -68,8 +69,15 @@ export class PfCheckboxGroup {
   /** The group's heading. */
   @Prop() legend?: string;
 
-  /** A hint below the legend. */
+  /** Hint text for the control. `descriptionPlacement` says where it goes. */
   @Prop() description?: string;
+
+  /**
+   * Where the description goes: `above`, between the legend and the choices
+   * (the default), or `below` the choices, ahead of any error. Either way the
+   * group is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'above';
 
   /** Error message. Its presence is what marks the group invalid. */
   @Prop() error?: string;
@@ -285,14 +293,11 @@ export class PfCheckboxGroup {
               )}
             </span>
           )}
-          {this.description && (
-            <p class="description" part="description" id="description">
-              {this.description}
-            </p>
-          )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above', 'above')}
           <div class="choices" part="choices">
             <slot onSlotchange={() => this.syncChildren()} />
           </div>
+          {fieldDescription(this.description, this.descriptionPlacement, 'below', 'above')}
           {this.error && (
             <p class="error" part="error" id="error">
               {this.error}

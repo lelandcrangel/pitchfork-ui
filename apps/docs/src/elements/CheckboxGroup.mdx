@@ -40,7 +40,8 @@ state, so either spelling works in markup.
 
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
-| `description` | `description` | `string \| undefined` | — | A hint below the legend. |
+| `description` | `description` | `string \| undefined` | — | Hint text for the control. `descriptionPlacement` says where it goes. |
+| `descriptionPlacement` | `description-placement` | `"above" \| "below"` | `'above'` | Where the description goes: `above`, between the legend and the choices (the default), or `below` the choices, ahead of any error. Either way the group is described by it. |
 | `disabled` | `disabled` | `boolean` | `false` | Disable every choice. Reflected for the stylesheet. |
 | `error` | `error` | `string \| undefined` | — | Error message. Its presence is what marks the group invalid. |
 | `legend` | `legend` | `string \| undefined` | — | The group's heading. |
@@ -74,7 +75,7 @@ state, so either spelling works in markup.
 | Part | Description |
 | --- | --- |
 | `choices` | the container the children are slotted into. |
-| `description` | the hint below the legend. |
+| `description` | the hint text, above or below the control. |
 | `error` | the error message below the group. |
 | `field` | the wrapper around legend, choices and messages. |
 | `legend` | the group's heading. |

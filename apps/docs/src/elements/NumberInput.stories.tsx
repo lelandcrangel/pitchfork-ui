@@ -12,6 +12,7 @@ const meta = {
   title: 'Components/NumberInput',
   args: {
     decrementLabel: 'Decrease',
+    descriptionPlacement: 'below',
     disabled: false,
     incrementLabel: 'Increase',
     required: false,
@@ -25,6 +26,7 @@ const meta = {
   argTypes: {
     decrementLabel: { control: 'text' },
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     incrementLabel: { control: 'text' },

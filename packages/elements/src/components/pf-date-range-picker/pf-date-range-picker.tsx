@@ -44,6 +44,7 @@ import {
   Watch,
 } from '@stencil/core';
 import { shouldReturnFocus } from '../../focus-return';
+import { fieldDescription } from '../../field-description';
 
 const MOVES: Record<string, CalendarMove> = {
   [Keys.ArrowRight]: 'day-next',
@@ -79,7 +80,7 @@ const MOVES: Record<string, CalendarMove> = {
  * @part panel - the floating panel.
  * @part grid - each month grid.
  * @part day - every day cell.
- * @part description - the hint text below the control.
+ * @part description - the hint text, below the control or above it.
  * @part error - the error message below the control.
  */
 @Component({
@@ -107,7 +108,15 @@ export class PfDateRangePicker {
 
   @Prop() label?: string;
 
+  /** Hint text for the control. `descriptionPlacement` says where it goes. */
   @Prop() description?: string;
+
+  /**
+   * Where the description goes: `below` the control (the default), or `above`
+   * it, between the label and the control. An error stays below, and either
+   * way the control is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'below';
 
   @Prop() error?: string;
 
@@ -571,6 +580,7 @@ export class PfDateRangePicker {
               )}
             </label>
           )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above')}
 
           <div class="row-controls">
             <button
@@ -610,11 +620,7 @@ export class PfDateRangePicker {
             )}
           </div>
 
-          {this.description && (
-            <p class="description" part="description" id="description">
-              {this.description}
-            </p>
-          )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'below')}
           {this.error && (
             <p class="error" part="error" id="error">
               {this.error}

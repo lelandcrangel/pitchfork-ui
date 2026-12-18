@@ -11,6 +11,7 @@ const example = elementExamples['pf-button-group'];
 const meta = {
   title: 'Components/ButtonGroup',
   args: {
+    descriptionPlacement: 'below',
     disabled: false,
     multiple: false,
     required: false,
@@ -21,6 +22,7 @@ const meta = {
   },
   argTypes: {
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     label: { control: 'text' },

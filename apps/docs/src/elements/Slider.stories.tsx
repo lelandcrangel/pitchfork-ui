@@ -11,6 +11,7 @@ const example = elementExamples['pf-slider'];
 const meta = {
   title: 'Components/Slider',
   args: {
+    descriptionPlacement: 'below',
     disabled: false,
     max: 100,
     min: 0,
@@ -22,6 +23,7 @@ const meta = {
   },
   argTypes: {
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     label: { control: 'text' },

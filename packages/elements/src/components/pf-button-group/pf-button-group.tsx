@@ -17,6 +17,7 @@ import {
 import { controlAriaLabel } from '../../control-label';
 import { anchorValidity, applyControlValidity, groupAnchor } from '../../form-validity';
 import { hostReferences, observeHostNaming, referTo } from '../../host-references';
+import { fieldDescription } from '../../field-description';
 
 /**
  * A row of joined toggle buttons: pick one, or several. With a `label` it is a
@@ -46,7 +47,7 @@ import { hostReferences, observeHostNaming, referTo } from '../../host-reference
  * @part field - the wrapper around label, buttons, description and error.
  * @part label - the field's label.
  * @part group - the outlined row the buttons are slotted into.
- * @part description - the hint below the buttons.
+ * @part description - the hint text, above or below the control.
  * @part error - the error message below the buttons.
  */
 @Component({
@@ -78,8 +79,15 @@ export class PfButtonGroup {
   /** The field's label, which also names the group. */
   @Prop() label?: string;
 
-  /** A hint below the buttons, read out as the group's description. */
+  /** Hint text for the control. `descriptionPlacement` says where it goes. */
   @Prop() description?: string;
+
+  /**
+   * Where the description goes: `below` the control (the default), or `above`
+   * it, between the label and the control. An error stays below, and either
+   * way the control is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'below';
 
   /** Error message. Its presence is what marks the field invalid. */
   @Prop() error?: string;
@@ -333,6 +341,7 @@ export class PfButtonGroup {
               )}
             </span>
           )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above')}
           {/*
            * `aria-required` and `aria-invalid` are not supported on the group
            * role, so both reach a reader through the description instead: the
@@ -353,11 +362,7 @@ export class PfButtonGroup {
           >
             <slot onSlotchange={() => this.refresh()} />
           </div>
-          {this.description && (
-            <p class="description" part="description" id="description">
-              {this.description}
-            </p>
-          )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'below')}
           {this.error && (
             <p class="error" part="error" id="error">
               {this.error}

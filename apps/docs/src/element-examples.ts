@@ -543,6 +543,13 @@ export const elementExamples: Record<string, ElementExample> = {
   style="min-width: 18rem"
 ></pf-input>
 <pf-input
+  label="Display name"
+  name="display-name"
+  description="Shown on your profile and in comments."
+  description-placement="above"
+  style="min-width: 18rem"
+></pf-input>
+<pf-input
   label="Postcode"
   name="postcode"
   value="SW1A 1AA"

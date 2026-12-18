@@ -20,6 +20,7 @@ import {
   Watch,
 } from '@stencil/core';
 import { anchorValidity, applyControlValidity } from '../../form-validity';
+import { fieldDescription } from '../../field-description';
 
 /**
  * A form-associated file picker with a dropzone.
@@ -43,7 +44,7 @@ import { anchorValidity, applyControlValidity } from '../../form-validity';
  * @part list - the list of chosen files.
  * @part file - one row of that list.
  * @part remove - a row's remove button.
- * @part description - the hint text.
+ * @part description - the hint text, below the control or above it.
  * @part error - the error message.
  */
 @Component({
@@ -84,7 +85,15 @@ export class PfFileUploader {
 
   @Prop() label?: string;
 
+  /** Hint text for the control. `descriptionPlacement` says where it goes. */
   @Prop() description?: string;
+
+  /**
+   * Where the description goes: `below` the control (the default), or `above`
+   * it, between the label and the control. An error stays below, and either
+   * way the control is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'below';
 
   /** Error message from the consumer. Its presence marks the control invalid. */
   @Prop() error?: string;
@@ -301,6 +310,7 @@ export class PfFileUploader {
               )}
             </label>
           )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above')}
 
           {/*
             The input is in this shadow root, so it reaches no surrounding
@@ -373,11 +383,7 @@ export class PfFileUploader {
             </ul>
           )}
 
-          {this.description && (
-            <p class="description" part="description" id="description">
-              {this.description}
-            </p>
-          )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'below')}
 
           {message && (
             <p class="error" part="error" id="error">
