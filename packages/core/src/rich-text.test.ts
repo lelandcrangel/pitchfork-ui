@@ -21,6 +21,16 @@ describe('RICH_TEXT_COMMANDS', () => {
     const separators = RICH_TEXT_COMMANDS.filter((item) => item.separatorBefore);
     expect(separators.map((item) => item.command)).toEqual(['insertUnorderedList']);
   });
+
+  it('reports a pressed state for every format, and not for clearing', () => {
+    expect(RICH_TEXT_COMMANDS.filter((item) => item.toggle).map((item) => item.command)).toEqual([
+      'bold',
+      'italic',
+      'underline',
+      'insertUnorderedList',
+      'insertOrderedList',
+    ]);
+  });
 });
 
 describe('stripOuterParagraph', () => {

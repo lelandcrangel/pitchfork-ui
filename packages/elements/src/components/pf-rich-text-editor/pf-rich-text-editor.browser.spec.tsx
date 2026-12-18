@@ -170,6 +170,71 @@ test('a list command produces a list', async () => {
   await until(() => editor(el).querySelector('ul li') !== null, 'the list');
 });
 
+/*
+ * The toolbar says which formats are on at the caret. It is read from the
+ * browser's own answer as the selection moves, so a caret moved into bold
+ * text lights Bold up without anyone pressing it.
+ */
+const caretIn = (el: Editor, node: Node, offset: number) => {
+  const range = document.createRange();
+  range.setStart(node, offset);
+  range.collapse(true);
+  const selection = el.shadowRoot!.getSelection?.() ?? window.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+};
+
+test('a format on at the caret is pressed, and only those', async () => {
+  const el = await mount();
+  editor(el).innerHTML = '<p><b>bold</b> plain</p>';
+  editor(el).focus();
+
+  const pressed = (command: string) => tool(el, command).getAttribute('aria-pressed');
+  // Clearing is an action, not a state.
+  expect(tool(el, 'removeFormat').hasAttribute('aria-pressed')).toBe(false);
+
+  caretIn(el, editor(el).querySelector('b')!.firstChild!, 2);
+  await until(() => pressed('bold') === 'true', 'Bold pressed inside bold text');
+  expect(pressed('italic')).toBe('false');
+  expect(pressed('insertUnorderedList')).toBe('false');
+
+  caretIn(el, editor(el).querySelector('p')!.lastChild!, 3);
+  await until(() => pressed('bold') === 'false', 'Bold released in plain text');
+});
+
+test('pressing a format shows it pressed straight away', async () => {
+  const el = await mount();
+  typeInto(el, 'one');
+  await until(() => el.value === 'one', 'the typed value');
+
+  const range = document.createRange();
+  range.selectNodeContents(editor(el));
+  const selection = el.shadowRoot!.getSelection?.() ?? window.getSelection();
+  selection?.removeAllRanges();
+  selection?.addRange(range);
+
+  await el.format('insertUnorderedList');
+  await until(
+    () => tool(el, 'insertUnorderedList').getAttribute('aria-pressed') === 'true',
+    'the list pressed',
+  );
+});
+
+test('another editor on the page does not light this toolbar', async () => {
+  document.body.innerHTML =
+    '<pf-rich-text-editor id="a"></pf-rich-text-editor><pf-rich-text-editor id="b"></pf-rich-text-editor>';
+  await customElements.whenDefined('pf-rich-text-editor');
+  await frame();
+  await frame();
+  const [a, b] = Array.from(document.querySelectorAll('pf-rich-text-editor')) as Editor[];
+  editor(a).innerHTML = '<b>bold</b>';
+  editor(a).focus();
+  caretIn(a, editor(a).querySelector('b')!.firstChild!, 2);
+  await until(() => tool(a, 'bold').getAttribute('aria-pressed') === 'true', 'Bold in the first');
+  await frame();
+  expect(tool(b, 'bold').getAttribute('aria-pressed')).toBe('false');
+});
+
 test('a disabled editor is not editable and its tools are off', async () => {
   const el = await mount('disabled');
 

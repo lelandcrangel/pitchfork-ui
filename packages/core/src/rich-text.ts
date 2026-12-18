@@ -15,6 +15,12 @@ export interface RichTextCommand {
   text: string;
   /** True where a separator is drawn before this button. */
   separatorBefore?: boolean;
+  /**
+   * True for a format that is on or off at the caret, which the button shows
+   * with `aria-pressed`. `removeFormat` is an action, not a state, so it has
+   * no pressed state to report.
+   */
+  toggle?: boolean;
 }
 
 /**
@@ -25,11 +31,17 @@ export interface RichTextCommand {
  * one framework and `B I U S` in another is two editors.
  */
 export const RICH_TEXT_COMMANDS: readonly RichTextCommand[] = [
-  { command: 'bold', label: 'Bold', text: 'B' },
-  { command: 'italic', label: 'Italic', text: 'I' },
-  { command: 'underline', label: 'Underline', text: 'U' },
-  { command: 'insertUnorderedList', label: 'Bulleted list', text: '• List', separatorBefore: true },
-  { command: 'insertOrderedList', label: 'Numbered list', text: '1. List' },
+  { command: 'bold', label: 'Bold', text: 'B', toggle: true },
+  { command: 'italic', label: 'Italic', text: 'I', toggle: true },
+  { command: 'underline', label: 'Underline', text: 'U', toggle: true },
+  {
+    command: 'insertUnorderedList',
+    label: 'Bulleted list',
+    text: '• List',
+    separatorBefore: true,
+    toggle: true,
+  },
+  { command: 'insertOrderedList', label: 'Numbered list', text: '1. List', toggle: true },
   { command: 'removeFormat', label: 'Clear formatting', text: 'Clear' },
 ];
 

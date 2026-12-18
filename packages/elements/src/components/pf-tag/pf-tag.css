@@ -53,24 +53,43 @@
   align-items: center;
   background: transparent;
   border: 0;
-  border-radius: var(--radius-full);
   color: currentColor;
   cursor: pointer;
   display: inline-flex;
-  height: 18px;
   justify-content: center;
-  margin-inline-end: -2px;
   padding: 0;
+  position: relative;
+  /*
+   * The button is the 24px target WCAG 2.5.8 asks for, and the circle drawn
+   * inside it stays 18px. The negative margins take back the 3px it grows on
+   * each side, so the tag lays out exactly as it did with an 18px button
+   * (which also sat 2px into the tag's end padding, hence -5px there).
+   */
+  height: 24px;
+  margin-block: -3px;
+  margin-inline: -3px -5px;
+  width: 24px;
+}
+
+.dismiss::before {
+  border-radius: var(--radius-full);
+  content: '';
+  height: 18px;
+  inset: 3px;
+  position: absolute;
   width: 18px;
 }
 
-.dismiss:hover {
+.dismiss:hover::before {
   background: var(--pf-tag-subtle-hover-overlay, var(--pf-subtle-hover-overlay));
 }
 
 .dismiss:focus-visible {
-  box-shadow: var(--pf-tag-focus-ring, var(--pf-focus-ring));
   outline: none;
+}
+
+.dismiss:focus-visible::before {
+  box-shadow: var(--pf-tag-focus-ring, var(--pf-focus-ring));
 }
 
 .dismiss pf-icon {

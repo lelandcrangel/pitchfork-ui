@@ -111,6 +111,14 @@ export class PfRichTextEditor {
 
   private toolbar?: HTMLElement;
 
+  /**
+   * The formats on at the caret, as `execCommand` names, which the toolbar
+   * shows with `aria-pressed`. A string rather than an array, because state
+   * is compared by identity and a new array would re-render on every
+   * `selectionchange`, which fires for each caret move anywhere on the page.
+   */
+  @State() activeFormats = '';
+
   componentWillLoad() {
     this.initialValue = this.value ?? '';
     this.syncFormState();
@@ -124,6 +132,34 @@ export class PfRichTextEditor {
     this.syncFormState();
     if (this.toolbar) syncRovingTabIndex(getRovingItems(this.toolbar));
   }
+
+  connectedCallback() {
+    document.addEventListener('selectionchange', this.readActiveFormats);
+  }
+
+  disconnectedCallback() {
+    document.removeEventListener('selectionchange', this.readActiveFormats);
+  }
+
+  /**
+   * Asks the browser which formats are on at the caret. Only while the caret
+   * is in this editor: `queryCommandState` answers for whatever is selected
+   * anywhere, so another editor's bold text would light up this toolbar.
+   * Like `execCommand` it is deprecated and has no replacement, and the mock
+   * DOM has neither, hence the guard.
+   */
+  private readActiveFormats = () => {
+    const inEditor = Boolean(this.editor) && this.el.shadowRoot?.activeElement === this.editor;
+    const next =
+      inEditor && typeof document.queryCommandState === 'function'
+        ? RICH_TEXT_COMMANDS.filter(
+            (tool) => tool.toggle && document.queryCommandState(tool.command),
+          )
+            .map((tool) => tool.command)
+            .join(' ')
+        : '';
+    if (next !== this.activeFormats) this.activeFormats = next;
+  };
 
   /** True while `onInput` writes the box's own markup back into `value`. */
   private writingFromEditor = false;
@@ -269,6 +305,7 @@ export class PfRichTextEditor {
      */
     document.execCommand?.(command);
     this.onInput();
+    this.readActiveFormats();
   }
 
   /** The toolbar is one tab stop, with the arrows moving inside it. */
@@ -353,6 +390,11 @@ export class PfRichTextEditor {
                   part="tool"
                   data-command={tool.command}
                   aria-label={tool.label}
+                  aria-pressed={
+                    tool.toggle
+                      ? String(this.activeFormats.split(' ').includes(tool.command))
+                      : undefined
+                  }
                   disabled={this.controlDisabled}
                   // A press must not take the caret out of the editor, or the
                   // command has no selection to apply to.
