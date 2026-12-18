@@ -45,6 +45,8 @@ export const ICON_ROLES = {
   add: 'plus',
   /** Decrement. */
   subtract: 'minus',
+  /** A column that can be sorted and is not yet. */
+  unsorted: 'minus',
   info: 'circle-info',
   /** Also "copied" on a copy button. */
   success: 'circle-check',

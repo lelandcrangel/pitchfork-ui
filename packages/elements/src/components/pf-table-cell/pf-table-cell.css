@@ -79,3 +79,7 @@
 .icon {
   font-size: var(--size-icon-sm);
 }
+
+:host([aria-sort='ascending']) .icon {
+  transform: rotate(180deg);
+}
