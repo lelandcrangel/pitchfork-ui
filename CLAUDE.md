@@ -242,6 +242,24 @@ and no contrast check could say so, because WCAG exempts disabled controls.
 in dark mode — in light mode both resolve to the same primitive whether the
 fix is in or not, so the light-mode comparison is vacuous.
 
+**Every theme root declares every alias again.** A custom property is
+resolved where it is declared and inherited as a value, so an alias declared
+on `:root` alone kept the root's mode everywhere below it: inside a
+`data-theme='dark'` section of a light page the semantic tokens turned dark
+while every `--pf-*` alias stayed light, and a card drew white on a dark
+section with dark text — measured in a real build, though `Theming.mdx` had
+promised dark mode "on any ancestor element". The alias block is
+`:root, [data-theme]` now, and `light-semantic.css` (generated beside
+`dark-semantic.css`) gives `[data-theme='light']` the light values back for a
+light section inside a dark page. A themed section also takes `color` and
+`background` the way `body` does, or its text inherits a colour `body`
+resolved in the other mode. The consumer smoke compares a card, a secondary
+button and a brand badge in each kind of section with the same element under
+a root theme, and each of the three parts fails it alone when reverted. Its
+first version passed against the broken CSS for the button: a theme switch
+starts the button's colour transition, so both reads caught the starting
+colour. Finish `getAnimations()` before reading a colour after a mode switch.
+
 ### Responsive breakpoints
 
 This project uses **mobile-first** responsive CSS. Base styles target mobile; `@media (--breakpoint)` queries add wider-screen overrides.
