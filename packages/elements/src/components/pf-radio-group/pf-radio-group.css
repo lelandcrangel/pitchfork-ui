@@ -18,6 +18,12 @@
   margin-bottom: var(--space-1);
 }
 
+.description {
+  color: var(--pf-field-description);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
 .choices {
   display: grid;
   gap: var(--space-3);
