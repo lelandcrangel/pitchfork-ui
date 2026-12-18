@@ -45,6 +45,9 @@
   --pf-focus-ring:
     0 0 0 var(--pf-focus-ring-offset) var(--pf-focus-ring-gap-color),
     0 0 0 calc(var(--pf-focus-ring-offset) + var(--pf-focus-ring-width)) var(--pf-focus-ring-color);
+  /* The current step's halo. Decorative, so it stays soft when the focus ring does not. */
+  --pf-progress-steps-current-ring: 0 0 0 var(--pf-focus-ring-width)
+    color-mix(in srgb, var(--pf-focus-ring-color) 35%, transparent);
   --pf-focus-outline: var(--pf-focus-ring-width) solid var(--pf-focus-ring-color);
   /* Motion — durations and easings come from Style Dictionary (--duration-*, --easing-*) */
   --pf-transition-fast: var(--duration-fast) var(--easing-standard);
@@ -949,6 +952,8 @@
     0 0 0 var(--pf-focus-ring-offset) var(--pf-focus-ring-gap-color),
     0 0 0 calc(var(--pf-focus-ring-offset) + var(--pf-focus-ring-width)) var(--pf-focus-ring-color);
   --pf-focus-outline: var(--pf-focus-ring-width) solid var(--pf-focus-ring-color);
+  --pf-progress-steps-current-ring: 0 0 0 var(--pf-focus-ring-width)
+    color-mix(in srgb, var(--pf-focus-ring-color) 45%, transparent);
 }
 
 *,
