@@ -7132,6 +7132,27 @@ try {
       if (before === null) root.removeAttribute('data-theme');
       else root.setAttribute('data-theme', before);
 
+      // Dark mode on a section rather than the root. :root resolves the
+      // ring's colours once and a section inherits the result, so only the
+      // dark block declaring the ring again gives it the dark gap.
+      root.removeAttribute('data-theme');
+      const section = document.createElement('div');
+      section.setAttribute('data-theme', 'dark');
+      const inner = document.createElement('div');
+      inner.style.boxShadow = 'var(--pf-focus-ring)';
+      section.append(inner);
+      stage.append(section);
+      const sectionPage = getComputedStyle(section).getPropertyValue(
+        '--color-semantic-background-default',
+      );
+      const sectionGap = colours(getComputedStyle(inner).boxShadow).at(0);
+      const scoped = {
+        gap: sectionGap,
+        matches: Boolean(sectionGap) && rgba(sectionGap).join() === rgba(sectionPage).join(),
+        page: sectionPage,
+      };
+      if (before !== null) root.setAttribute('data-theme', before);
+
       const focused = [];
       for (const [tag, node] of controls()) {
         node.focus();
@@ -7144,13 +7165,20 @@ try {
         });
       }
       stage.remove();
-      return { rings, focused };
+      return { rings, scoped, focused };
     })
     .catch((error) => ({ error: String(error) }));
 
   if (focusRings.error) {
     problems.push(`focus rings: ${focusRings.error}`);
   } else {
+    if (!focusRings.scoped.matches) {
+      problems.push(
+        `inside a data-theme='dark' section the focus ring's gap is ${focusRings.scoped.gap}, ` +
+          `not the section's background ${focusRings.scoped.page}: the dark block has to ` +
+          'declare --pf-focus-ring again',
+      );
+    }
     for (const ring of focusRings.rings) {
       if (ring.error) {
         problems.push(`focus ring in ${ring.theme} mode: ${ring.error}`);

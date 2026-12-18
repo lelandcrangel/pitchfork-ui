@@ -33,8 +33,10 @@
    * 3:1 WCAG 1.4.11 asks of a focus indicator. Solid, border-focus is 4.47:1
    * on white and passes in both modes, and the gap keeps it apart from a
    * control whose own fill is the same colour, such as a primary button.
-   * The gap takes --pf-focus-ring-gap-color, so a surface that is not the
-   * page background can set it to its own colour.
+   * The gap takes --pf-focus-ring-gap-color. A custom property is resolved
+   * where it is declared and inherited as a value, so a surface that sets
+   * its own gap colour has to declare --pf-focus-ring again beside it, as
+   * the dark block below does.
    */
   --pf-focus-ring-color: var(--color-semantic-border-focus, var(--color-brand-500));
   --pf-focus-ring-width: 2px;
@@ -934,6 +936,19 @@
   /* TreeView — border-default (gray-700) is 1.73:1 against gray-900, fails WCAG non-text contrast.
      border-strong (gray-500) gives 3.75:1. */
   --pf-treeview-border: var(--color-semantic-border-strong);
+
+  /*
+   * The focus ring again, with the same values as :root. They name semantic
+   * tokens, but :root resolves them once and a dark section inherits the
+   * light result, so without this a ring inside data-theme='dark' on any
+   * element but the root draws the light gap and the light ring colour.
+   */
+  --pf-focus-ring-color: var(--color-semantic-border-focus, var(--color-brand-500));
+  --pf-focus-ring-gap-color: var(--color-semantic-background-default);
+  --pf-focus-ring:
+    0 0 0 var(--pf-focus-ring-offset) var(--pf-focus-ring-gap-color),
+    0 0 0 calc(var(--pf-focus-ring-offset) + var(--pf-focus-ring-width)) var(--pf-focus-ring-color);
+  --pf-focus-outline: var(--pf-focus-ring-width) solid var(--pf-focus-ring-color);
 }
 
 *,
