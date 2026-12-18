@@ -55,7 +55,7 @@ export const kpiMetrics = [
   {
     heading: 'Total Sessions',
     value: '700,412',
-    trendLabel: '+12.4%',
+    trendLabel: '12.4%',
     trend: 'positive' as const,
     iconName: 'chart-bar' as const,
     description: 'vs. last period',
@@ -63,7 +63,7 @@ export const kpiMetrics = [
   {
     heading: 'Unique Users',
     value: '248,903',
-    trendLabel: '+8.1%',
+    trendLabel: '8.1%',
     trend: 'positive' as const,
     iconName: 'user' as const,
     description: 'vs. last period',
@@ -71,7 +71,7 @@ export const kpiMetrics = [
   {
     heading: 'Revenue',
     value: '$48,240',
-    trendLabel: '+5.3%',
+    trendLabel: '5.3%',
     trend: 'positive' as const,
     iconName: 'credit-card' as const,
     description: 'vs. last period',
@@ -79,7 +79,7 @@ export const kpiMetrics = [
   {
     heading: 'Conv. Rate',
     value: '3.2%',
-    trendLabel: '-0.4%',
+    trendLabel: '0.4%',
     trend: 'negative' as const,
     iconName: 'circle-check' as const,
     description: 'vs. last period',

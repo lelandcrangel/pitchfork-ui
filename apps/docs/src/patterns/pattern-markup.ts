@@ -80,16 +80,16 @@ export const patternMarkup: Record<string, Pattern> = {
         ></pf-sparkline>
       </pf-metric-card>
       <pf-metric-card trend="positive">
-        <span slot="heading">Churn</span>
-        1.8%
-        <span slot="trend">−0.4%</span>
+        <span slot="heading">Retention</span>
+        98.2%
+        <span slot="trend">0.4%</span>
         <pf-sparkline
-          label="Churn trend"
+          label="Retention trend"
           color="var(--color-success-500)"
           end-dot
           width="140"
           height="36"
-          data="[28, 26, 27, 24, 22, 23, 20, 19, 18, 17, 16, 15]"
+          data="[72, 74, 73, 76, 78, 77, 80, 81, 82, 83, 84, 85]"
         ></pf-sparkline>
       </pf-metric-card>
     </pf-metric-grid>

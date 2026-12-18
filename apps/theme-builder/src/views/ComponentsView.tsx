@@ -1406,13 +1406,13 @@ function MetricPreview() {
       <PfMetricCard trend="positive">
         <span slot="heading">Total revenue</span>
         $48,295
-        <span slot="trend">+12.4%</span>
+        <span slot="trend">12.4%</span>
         <span slot="description">Last 30 days</span>
       </PfMetricCard>
       <PfMetricCard trend="positive">
         <span slot="heading">Active users</span>
         3,841
-        <span slot="trend">+19.7%</span>
+        <span slot="trend">19.7%</span>
         <span slot="description">vs. 3,210 last month</span>
       </PfMetricCard>
     </PfMetricGrid>
