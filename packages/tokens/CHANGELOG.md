@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.0](https://github.com/lelandcrangel/pitchfork-ui/compare/tokens-v0.8.0...tokens-v0.9.0) (2026-12-18)
+
+
+### Features
+
+* **tokens:** letter-spacing tokens, and caps-label and display text styles ([40fa17f](https://github.com/lelandcrangel/pitchfork-ui/commit/40fa17f52c2bd5ad77001616e112eccddcb7581a))
+
+
+### Bug Fixes
+
+* a solid focus ring, and a ring on three controls that had none ([8697f79](https://github.com/lelandcrangel/pitchfork-ui/commit/8697f79e9550103219130ff83e802589eb2a7e98))
+* **tokens:** keep the focus ring's dark gap inside a dark section ([ad36e64](https://github.com/lelandcrangel/pitchfork-ui/commit/ad36e649f1e132c1300dccc57d80615bee486b6b))
+
 ## [0.8.0](https://github.com/lelandcrangel/pitchfork-ui/compare/tokens-v0.7.2...tokens-v0.8.0) (2026-12-15)
 
 

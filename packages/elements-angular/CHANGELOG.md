@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.5](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-angular-v0.3.4...elements-angular-v0.3.5) (2026-12-18)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @pitchfork-ui/elements bumped from ^0.5.0 to ^0.6.0
+
 ## [0.3.4](https://github.com/lelandcrangel/pitchfork-ui/compare/elements-angular-v0.3.3...elements-angular-v0.3.4) (2026-12-15)
 
 
