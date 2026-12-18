@@ -1,9 +1,35 @@
 {
   "space": {
     "0": { "$value": "0rem", "$type": "dimension" },
+    "px": {
+      "$value": "1px",
+      "$type": "dimension",
+      "$description": "A hairline gap: one device-independent pixel, which no rem step reaches exactly."
+    },
+    "0-5": { "$value": "0.125rem", "$type": "dimension", "$description": "Half of space-1." },
+    "0-75": {
+      "$value": "0.1875rem",
+      "$type": "dimension",
+      "$description": "Three quarters of space-1."
+    },
     "1": { "$value": "0.25rem", "$type": "dimension" },
+    "1-5": {
+      "$value": "0.375rem",
+      "$type": "dimension",
+      "$description": "Halfway between space-1 and space-2."
+    },
     "2": { "$value": "0.5rem", "$type": "dimension" },
+    "2-5": {
+      "$value": "0.625rem",
+      "$type": "dimension",
+      "$description": "Halfway between space-2 and space-3."
+    },
     "3": { "$value": "0.75rem", "$type": "dimension" },
+    "3-5": {
+      "$value": "0.875rem",
+      "$type": "dimension",
+      "$description": "Halfway between space-3 and space-4."
+    },
     "4": { "$value": "1rem", "$type": "dimension" },
     "5": { "$value": "1.25rem", "$type": "dimension" },
     "6": { "$value": "1.5rem", "$type": "dimension" },

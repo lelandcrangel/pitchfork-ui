@@ -122,7 +122,7 @@
 .column {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-0-5);
   max-height: 220px;
   overflow-y: auto;
   scrollbar-width: thin;

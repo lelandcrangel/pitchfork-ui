@@ -25,7 +25,10 @@ export const flattenTokens = (node, path = []) => {
 };
 
 export const colorRows = flattenTokens(colorTokens);
-export const spacingRows = flattenTokens(sizeTokens.space, ['space']);
+export const toPixels = (value) => parseFloat(value) * (value.endsWith('rem') ? 16 : 1);
+export const spacingRows = flattenTokens(sizeTokens.space, ['space']).sort(
+  (a, b) => toPixels(a.value) - toPixels(b.value),
+);
 export const radiusRows = flattenTokens(sizeTokens.radius, ['radius']);
 export const dimensionRows = [...spacingRows, ...radiusRows];
 export const typographyRows = flattenTokens(typographyTokens);

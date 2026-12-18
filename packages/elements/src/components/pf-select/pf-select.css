@@ -117,7 +117,7 @@
   animation: pf-select-in var(--pf-transition-enter);
   align-content: start;
   display: grid;
-  gap: calc(var(--space-1) / 2);
+  gap: var(--space-0-5);
 }
 
 /* Its own copy: @keyframes do not cross a shadow boundary. */

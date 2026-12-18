@@ -4,7 +4,7 @@
   display: table-cell;
   font-size: var(--font-size-sm);
   line-height: 1.4;
-  padding: var(--pf-table-cell-padding-block, 14px) var(--space-3);
+  padding: var(--pf-table-cell-padding-block, var(--space-3-5)) var(--space-3);
   vertical-align: middle;
 }
 
