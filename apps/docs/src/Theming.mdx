@@ -126,10 +126,23 @@ If you don't load Geist, components fall back to Inter / the system UI font auto
 
 ## Dark mode
 
-PitchforkUI applies dark mode via `[data-theme='dark']` on any ancestor element. If you override brand colors, add matching dark-mode values so contrast stays correct:
+PitchforkUI applies dark mode via `[data-theme='dark']`, on the root or on any element. Set it on `<html>` for the whole page, or on a section to draw just that part in the other mode. `[data-theme='light']` works the same way inside a dark page.
+
+```html
+<html data-theme="light">
+  <section data-theme="dark">
+    <pf-card>Drawn in dark mode, on a page that is light.</pf-card>
+  </section>
+</html>
+```
+
+A themed section takes its own text colour and background, as the page body does, so its contents don't inherit the other mode's colours.
+
+If you override brand colors, add matching dark-mode values so contrast stays correct. Put the light values on `[data-theme='light']` as well as `:root`, or a light section inside a dark page keeps the library's own:
 
 ```css
-:root {
+:root,
+[data-theme='light'] {
   --color-semantic-action-primary: #7c3aed;
   --color-semantic-action-primary-hover: #6d28d9;
   --color-semantic-action-primary-active: #5b21b6;
@@ -143,6 +156,8 @@ PitchforkUI applies dark mode via `[data-theme='dark']` on any ancestor element.
   --color-semantic-action-primary-active: #6d28d9; /* violet-700 */
 }
 ```
+
+The same goes for a `--pf-*` component variable: every theme root declares them all again, so set an override on `:root, [data-theme]` for it to reach a themed section.
 
 ---
 

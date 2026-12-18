@@ -1,4 +1,5 @@
 @import './variables.css';
+@import './light-semantic.css';
 @import './dark-semantic.css';
 
 /* Breakpoints — mobile-first min-width. Resolved at build time by postcss-custom-media. */
@@ -6,7 +7,20 @@
 @custom-media --md (min-width: 768px);
 @custom-media --lg (min-width: 1024px);
 
-:root {
+/*
+ * Every alias is declared on every theme root, not only on :root. A custom
+ * property is resolved where it is declared and inherited as a value, so an
+ * alias declared on :root alone keeps the root's mode everywhere below it:
+ * inside a data-theme='dark' section of a light page the semantic tokens
+ * turned dark while every --pf-* alias stayed light, and a secondary button
+ * kept its white fill behind dark-mode text. Declaring the block again on
+ * [data-theme] resolves it against that section's own semantic tokens. The
+ * [data-theme='dark'] block below has the same specificity and comes later,
+ * so its overrides still win in a dark section, and a light section inside a
+ * dark page gets the light aliases back.
+ */
+:root,
+[data-theme] {
   color-scheme: light;
 
   /*
@@ -936,6 +950,16 @@
 body {
   margin: 0;
   font-family: var(--font-family-sans);
+  color: var(--color-semantic-text-default);
+  background: var(--color-semantic-background-default);
+}
+
+/*
+ * A themed section is drawn in its own mode, as body is in the page's.
+ * Otherwise its text inherits a colour body resolved in the other mode, and
+ * a dark section of a light page shows dark text on whatever lies behind it.
+ */
+[data-theme]:not(:root) {
   color: var(--color-semantic-text-default);
   background: var(--color-semantic-background-default);
 }

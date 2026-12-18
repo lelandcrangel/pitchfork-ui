@@ -11,7 +11,13 @@
  * achieves at least 4.5:1 contrast against --color-semantic-action-primary.
  */
 
-:root {
+/*
+ * Also on [data-theme='light'], so the light values reach a light section
+ * inside a dark page: that section declares the library's light colours
+ * again, and a value set on :root alone would not get past it.
+ */
+:root,
+[data-theme='light'] {
   /* ── Brand / primary action ──────────────────────────────────────────────
      Drives buttons, calendar selections, checkboxes, sliders, pagination,
      progress steps, focus rings, and all other primary interactive states.  */

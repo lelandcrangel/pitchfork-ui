@@ -7180,6 +7180,97 @@ try {
     }
   }
 
+  /*
+   * A theme set on a section, not on the root. Every --pf-* alias used to be
+   * declared on :root alone, and a custom property is resolved where it is
+   * declared and inherited as a value, so inside a dark section of a light
+   * page the semantic tokens turned dark while the aliases stayed light: a
+   * secondary button kept its white fill behind dark text. Each element here
+   * is read inside a section and compared with the same element when the
+   * root carries that theme, which is the one place it was always right. The
+   * badge's brand fill comes from the hand-written dark block, so it shows
+   * that block reaching a dark section and leaving a light one.
+   */
+  const themeSections = await page
+    .evaluate(async () => {
+      const root = document.documentElement;
+      const before = root.getAttribute('data-theme');
+      const stage = document.createElement('div');
+      stage.innerHTML =
+        '<div data-section>' +
+        '<pf-card>Card</pf-card>' +
+        '<pf-button variant="secondary">Secondary</pf-button>' +
+        '<pf-badge variant="brand">Brand</pf-badge>' +
+        '</div>';
+      document.body.append(stage);
+      const section = stage.querySelector('[data-section]');
+      const parts = () => ({
+        'pf-card': section.querySelector('pf-card.hydrated'),
+        'pf-button': section
+          .querySelector('pf-button')
+          ?.shadowRoot?.querySelector('[part="button"]'),
+        // The badge draws its fill on its own host.
+        'pf-badge': section.querySelector('pf-badge.hydrated'),
+      });
+      const deadline = Date.now() + 3000;
+      while (Object.values(parts()).some((node) => !node)) {
+        if (Date.now() > deadline) {
+          stage.remove();
+          const [tag] = Object.entries(parts()).find(([, node]) => !node);
+          return { error: `${tag} never rendered` };
+        }
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      // A theme switch starts the button's colour transition, and a read
+      // straight after it sees the old colour, so finish them first: without
+      // that, the button reads the same in every mode and passes either way.
+      const read = () =>
+        Object.fromEntries(
+          Object.entries(parts()).map(([tag, node]) => {
+            node.getBoundingClientRect();
+            for (const animation of node.getAnimations()) animation.finish();
+            const style = getComputedStyle(node);
+            return [tag, [style.backgroundColor, style.color, style.borderTopColor].join(' / ')];
+          }),
+        );
+      const setTheme = (node, theme) =>
+        theme ? node.setAttribute('data-theme', theme) : node.removeAttribute('data-theme');
+
+      const cases = [];
+      for (const [page, sectionTheme] of [
+        ['light', 'dark'],
+        ['dark', 'light'],
+      ]) {
+        setTheme(section, null);
+        setTheme(root, sectionTheme);
+        const expected = read();
+        setTheme(root, page);
+        setTheme(section, sectionTheme);
+        const actual = read();
+        for (const tag of Object.keys(expected)) {
+          if (actual[tag] !== expected[tag]) {
+            cases.push({ page, sectionTheme, tag, expected: expected[tag], actual: actual[tag] });
+          }
+        }
+      }
+      setTheme(root, before);
+      stage.remove();
+      return { cases };
+    })
+    .catch((error) => ({ error: String(error) }));
+
+  if (themeSections.error) {
+    problems.push(`theme sections: ${themeSections.error}`);
+  } else {
+    for (const c of themeSections.cases) {
+      problems.push(
+        `${c.tag} in a data-theme='${c.sectionTheme}' section of a ${c.page} page draws ` +
+          `${c.actual} (background / text / border) where a ${c.sectionTheme} page draws ` +
+          `${c.expected}: the --pf-* aliases kept the root's mode`,
+      );
+    }
+  }
+
   for (const tag of report.missing) problems.push(`${tag} did not render`);
   for (const tag of report.notUpgraded) problems.push(`${tag} rendered but never upgraded`);
   problems.push(...report.unstyled);
