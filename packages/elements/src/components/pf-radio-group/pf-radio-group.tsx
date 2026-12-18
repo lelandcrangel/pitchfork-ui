@@ -277,6 +277,11 @@ export class PfRadioGroup {
           {this.legend && (
             <span class="legend" part="legend" id="legend">
               {this.legend}
+              {this.required && (
+                <span class="required" aria-hidden="true">
+                  *
+                </span>
+              )}
             </span>
           )}
           <div class="choices" part="choices">

@@ -320,3 +320,14 @@ test('picks up a choice added after first render', async () => {
 
   expect(checkedValues(group)).toEqual(['enterprise']);
 });
+
+test('required draws a mark that assistive technology skips', async () => {
+  const group = await mount(GROUP('required'));
+  const mark = group.shadowRoot?.querySelector('.legend .required');
+
+  expect(mark?.textContent?.trim()).toBe('*');
+  expect(mark?.getAttribute('aria-hidden')).toBe('true');
+
+  group.removeAttribute('required');
+  await until(() => !group.shadowRoot?.querySelector('.required'));
+});

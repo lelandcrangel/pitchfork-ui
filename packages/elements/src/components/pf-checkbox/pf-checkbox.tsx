@@ -173,6 +173,11 @@ export class PfCheckbox {
           {this.label && (
             <label class="label" part="label" htmlFor="input">
               {this.label}
+              {this.required && (
+                <span class="required" aria-hidden="true">
+                  *
+                </span>
+              )}
             </label>
           )}
         </div>

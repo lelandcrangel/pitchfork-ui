@@ -18,6 +18,11 @@
   margin-bottom: var(--space-1);
 }
 
+.required {
+  color: var(--pf-field-required);
+  margin-inline-start: var(--space-1);
+}
+
 .choices {
   display: grid;
   gap: var(--space-3);
