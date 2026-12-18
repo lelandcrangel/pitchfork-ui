@@ -4111,8 +4111,8 @@ try {
       if (state.echo !== 'total asc') {
         problems.push(`pf-table reported "${state.echo}" to the host framework`);
       }
-      if (state.indicator !== 'chevron-down') {
-        problems.push(`the sort indicator shows "${state.indicator}", expected chevron-down`);
+      if (state.indicator !== 'sorted') {
+        problems.push(`the sort indicator shows "${state.indicator}", expected sorted`);
       }
       // Ascending is the same chevron turned over: a half turn is a matrix starting -1.
       if (!state.indicatorTurn.startsWith('matrix(-1,')) {

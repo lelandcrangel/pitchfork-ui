@@ -45,6 +45,8 @@ export const ICON_ROLES = {
   add: 'plus',
   /** Decrement. */
   subtract: 'minus',
+  /** A sorted column. Turned over by CSS for ascending, so it must point down. */
+  sorted: 'chevron-down',
   /** A column that can be sorted and is not yet. */
   unsorted: 'minus',
   info: 'circle-info',
