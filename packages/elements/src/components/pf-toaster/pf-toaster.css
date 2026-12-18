@@ -7,8 +7,16 @@
  * a corner-anchored column from --md up. Mirrors .pf-notification-stack.
  */
 .stack {
+  /*
+   * The gap between toasts is each notification's bottom margin, not `gap`,
+   * so a leaving one can close its own share smoothly. The stack takes back
+   * the last one's with a negative margin of its own, which a fixed box
+   * honours against its inset.
+   */
+  --pf-notification-stack-gap: var(--space-3);
+
   display: grid;
-  gap: var(--space-3);
+  margin-block-end: calc(-1 * var(--pf-notification-stack-gap));
   left: var(--space-2);
   position: fixed;
   right: var(--space-2);
@@ -43,9 +51,13 @@
     bottom: var(--space-4);
   }
 
+  /*
+   * Anchored by the column's right edge, and each toast still fills the
+   * column: `justify-items: end` made each one only as wide as its text, which
+   * gave a ragged left edge and 114px toasts for short messages.
+   */
   :host([placement='top-right']) .stack,
   :host([placement='bottom-right']) .stack {
-    justify-items: end;
     right: var(--space-4);
   }
 

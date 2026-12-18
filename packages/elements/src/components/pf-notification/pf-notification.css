@@ -1,5 +1,7 @@
 :host {
   display: block;
+  /* The stack's gap, carried by each card so a leaving one can close its own. */
+  margin-block-end: var(--pf-notification-stack-gap, 0px);
 }
 
 :host([hidden]) {
@@ -38,32 +40,59 @@
   }
 }
 
-/* Slides out and collapses, so the stack above closes the gap behind it. */
-:host([exiting]) .notification {
-  animation: pf-notification-out var(--duration-moderate) var(--easing-accelerate) forwards;
+/*
+ * Leaving takes two moves, one after the other. The card slides and fades out
+ * at its full height, and then the space it held closes, gap included, so the
+ * notifications around it move once and smoothly.
+ *
+ * It used to be one move that animated max-height from 480px to 0: the card
+ * was squashed and its text clipped while it left, the others did not move
+ * until max-height came under the card's real height and then hurried, and
+ * the stack's gap and the card's border never collapsed, so everything
+ * snapped a further 14px when the element was removed.
+ *
+ * The space closes on the host, as a grid row going from 1fr to 0fr, which
+ * interpolates from the card's real height whatever it is. The row's minimum
+ * is 0, or it stops at the card's padding and border (34px) and the stack
+ * snaps that far on removal; the card, by then invisible, overflows into the
+ * host's clipped area instead.
+ *
+ * The gap closes with it, because the card carries the toaster's
+ * --pf-notification-stack-gap as its own bottom margin rather than the stack
+ * carrying it as `gap` (outside a stack it is 0). A grid gap cannot be taken
+ * back: a negative margin on the item only stretches the item by as much.
+ */
+:host([exiting]) {
+  animation: pf-notification-collapse var(--duration-moderate) var(--easing-standard)
+    var(--duration-moderate) forwards;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
   overflow: hidden;
   pointer-events: none;
 }
 
+:host([exiting]) .notification {
+  animation: pf-notification-out var(--duration-moderate) var(--easing-accelerate) forwards;
+  min-height: 0;
+}
+
 @keyframes pf-notification-out {
-  from {
-    opacity: 1;
-    transform: translateX(0);
-    max-height: 480px;
-  }
   to {
     opacity: 0;
     transform: translateX(100%);
-    max-height: 0;
-    margin-top: 0;
-    margin-bottom: 0;
-    padding-top: 0;
-    padding-bottom: 0;
+  }
+}
+
+@keyframes pf-notification-collapse {
+  to {
+    grid-template-rows: minmax(0, 0fr);
+    margin-block-end: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .notification,
+  :host([exiting]),
   :host([exiting]) .notification {
     animation: none;
   }

@@ -89,7 +89,11 @@ export class PfNotification {
    * way — and none of them waits on a guessed duration.
    */
   private async waitForExit(): Promise<void> {
-    await animationsFinished(this.el.shadowRoot?.querySelector('.notification'));
+    // The card's slide and the host's collapse, which starts as the slide ends.
+    await Promise.all([
+      animationsFinished(this.el.shadowRoot?.querySelector('.notification')),
+      animationsFinished(this.el),
+    ]);
   }
 
   private readBody() {
