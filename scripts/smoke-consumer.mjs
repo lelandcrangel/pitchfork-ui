@@ -4080,7 +4080,9 @@ try {
           ...read,
           sortedFirstRowText: cellsOf(bodyRows()[0])[0].textContent.trim(),
           echo: document.querySelector('[data-testid="table-sort"]')?.textContent?.trim(),
-          indicator: part(headCells[1], 'indicator')?.textContent?.trim(),
+          indicator: part(headCells[1], 'indicator')?.querySelector('pf-icon')?.name,
+          indicatorTurn: getComputedStyle(part(headCells[1], 'indicator').querySelector('pf-icon'))
+            .transform,
         };
       })
       .catch((error) => ({ error: String(error) }));
@@ -4140,8 +4142,12 @@ try {
       if (state.echo !== 'total asc') {
         problems.push(`pf-table reported "${state.echo}" to the host framework`);
       }
-      if (state.indicator !== '^') {
-        problems.push(`the sort indicator reads "${state.indicator}", expected ^`);
+      if (state.indicator !== 'sorted') {
+        problems.push(`the sort indicator shows "${state.indicator}", expected sorted`);
+      }
+      // Ascending is the same chevron turned over: a half turn is a matrix starting -1.
+      if (!state.indicatorTurn.startsWith('matrix(-1,')) {
+        problems.push(`an ascending chevron is not turned up (transform ${state.indicatorTurn})`);
       }
     }
   }

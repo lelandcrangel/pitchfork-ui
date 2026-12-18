@@ -72,7 +72,8 @@ export class PfTableCell {
             </span>
             {/* Decorative: `aria-sort` on the header is what is announced. */}
             <span class="indicator" part="indicator" aria-hidden="true">
-              {this.sort === 'ascending' ? '^' : this.sort === 'descending' ? 'v' : '-'}
+              {/* One icon for both directions; the stylesheet turns it up. */}
+              <pf-icon class="icon" name={this.sort === 'none' ? 'unsorted' : 'sorted'}></pf-icon>
             </span>
           </button>
         ) : (
