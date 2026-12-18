@@ -18,7 +18,7 @@
 }
 
 .required {
-  color: var(--pf-daterange-invalid-border);
+  color: var(--pf-field-required);
   margin-inline-start: var(--space-1);
 }
 
@@ -99,7 +99,7 @@
 }
 
 .error {
-  color: var(--pf-daterange-invalid-border);
+  color: var(--pf-field-error);
   font-size: var(--font-size-xs);
   margin: 0;
 }
