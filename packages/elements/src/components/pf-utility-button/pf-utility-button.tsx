@@ -5,6 +5,8 @@ import {
   readForwardedAria,
   sameForwardedAria,
 } from '../../forward-aria';
+import { controlAriaLabel } from '../../control-label';
+import { HOST, HostNaming, referToHost } from '../../host-references';
 
 export type PfUtilityButtonVariant = 'neutral' | 'brand' | 'destructive';
 export type PfUtilityButtonSize = 'sm' | 'md';
@@ -35,6 +37,15 @@ export class PfUtilityButton {
 
   /** Set by the platform, including for an enclosing `<fieldset disabled>`. */
   @State() formDisabled = false;
+
+  /**
+   * Bumped when the host's `aria-label`, `aria-labelledby` or
+   * `aria-describedby` changes, or the host is put back in the document, so
+   * the control is named and described again.
+   */
+  @State() hostNaming = 0;
+
+  private naming = new HostNaming(() => (this.hostNaming += 1));
 
   /** Colour treatment. Reflected so the stylesheet can select on it. */
   @Prop({ reflect: true }) variant: PfUtilityButtonVariant = 'neutral';
@@ -71,7 +82,8 @@ export class PfUtilityButton {
    * still -- it warns from the render body, so once per render.
    */
   componentDidLoad() {
-    if (this.label || this.el.getAttribute('aria-label')) return;
+    if (this.label || this.el.getAttribute('aria-label') || this.el.hasAttribute('aria-labelledby'))
+      return;
     const hasText = Array.from(this.el.childNodes).some(
       (node) =>
         (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) ||
@@ -79,7 +91,7 @@ export class PfUtilityButton {
     );
     if (hasText) return;
     console.warn(
-      '[pf-utility-button] An icon-only button needs a `label` (or an `aria-label`) — this one has no accessible name.',
+      '[pf-utility-button] An icon-only button needs a `label` (or an `aria-label` or `aria-labelledby`) — this one has no accessible name.',
     );
   }
 
@@ -89,11 +101,13 @@ export class PfUtilityButton {
   private stopForwarding?: () => void;
 
   connectedCallback() {
+    this.naming.connect(this.el);
     this.syncForwardedAria();
     this.stopForwarding = observeForwardedAria(this.el, () => this.syncForwardedAria());
   }
 
   disconnectedCallback() {
+    this.naming.disconnect();
     this.stopForwarding?.();
     this.stopForwarding = undefined;
   }
@@ -114,6 +128,25 @@ export class PfUtilityButton {
     else if (this.type === 'reset') form.reset();
   };
 
+  componentDidRender() {
+    this.nameControl();
+  }
+
+  /**
+   * Names and describes the inner button after every render. The host is
+   * generic, so its own `aria-labelledby` and `aria-describedby` name
+   * nothing: they are handed on by element, since they point outside this
+   * shadow root. A `label` is the name, and wins over the host's.
+   */
+  private nameControl() {
+    referToHost(
+      this.el,
+      this.el.shadowRoot?.querySelector<HTMLElement>('button'),
+      [this.label ? null : HOST],
+      [HOST],
+    );
+  }
+
   render() {
     return (
       <Host>
@@ -123,7 +156,7 @@ export class PfUtilityButton {
           disabled={this.disabled || this.formDisabled}
           onClick={this.onClick}
           {...this.forwardedAria}
-          aria-label={this.label}
+          aria-label={this.label || controlAriaLabel(this.el, this.label)}
           title={this.tooltip ?? this.label}
         >
           {/*

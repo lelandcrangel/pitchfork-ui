@@ -16,6 +16,7 @@ import {
 
 import { anchorValidity, applyControlValidity, groupAnchor } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
+import { HOST, HostNaming, referToHost } from '../../host-references';
 
 export type PfRadioGroupOrientation = 'vertical' | 'horizontal';
 
@@ -137,6 +138,15 @@ export class PfRadioGroup {
    */
   @State() formDisabled = false;
 
+  /**
+   * Bumped when the host's `aria-label`, `aria-labelledby` or
+   * `aria-describedby` changes, or the host is put back in the document, so
+   * the control is named and described again.
+   */
+  @State() hostNaming = 0;
+
+  private naming = new HostNaming(() => (this.hostNaming += 1));
+
   formDisabledCallback(disabled: boolean) {
     this.formDisabled = disabled;
   }
@@ -205,7 +215,16 @@ export class PfRadioGroup {
     );
   }
 
+  connectedCallback() {
+    this.naming.connect(this.el);
+  }
+
+  disconnectedCallback() {
+    this.naming.disconnect();
+  }
+
   componentDidRender() {
+    this.nameControl();
     anchorValidity(this.internals, this.validationAnchor);
   }
 
@@ -253,6 +272,21 @@ export class PfRadioGroup {
     this.pfChange.emit({ value: target.value });
   }
 
+  /**
+   * Names and describes the control after every render: its own label and
+   * messages by ID, skipping any that is not drawn, and the host's
+   * `aria-labelledby` and `aria-describedby` by element, since those point
+   * outside this shadow root.
+   */
+  private nameControl() {
+    referToHost(
+      this.el,
+      this.el.shadowRoot?.querySelector<HTMLElement>('[role="radiogroup"]'),
+      [this.legend ? 'legend' : HOST],
+      [HOST, 'error'],
+    );
+  }
+
   render() {
     /*
      * The group role sits on the shadow wrapper, not the host. The legend and
@@ -268,9 +302,7 @@ export class PfRadioGroup {
           class="field"
           part="field"
           role="radiogroup"
-          aria-labelledby={this.legend ? 'legend' : null}
           aria-label={controlAriaLabel(this.el, this.legend)}
-          aria-describedby={this.error ? 'error' : null}
           aria-invalid={this.error ? 'true' : null}
           aria-required={this.required ? 'true' : null}
         >

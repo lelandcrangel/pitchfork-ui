@@ -1,10 +1,4 @@
-import {
-  composeDescribedBy,
-  formatShortDate,
-  Keys,
-  observeAnchoredPosition,
-  parseISODate,
-} from '@pitchfork-ui/core';
+import { formatShortDate, Keys, observeAnchoredPosition, parseISODate } from '@pitchfork-ui/core';
 
 import { DeferredPanel } from '../../deferred-panel';
 import { anchorValidity, applyControlValidity } from '../../form-validity';
@@ -24,6 +18,7 @@ import {
   State,
 } from '@stencil/core';
 import { shouldReturnFocus } from '../../focus-return';
+import { HOST, HostNaming, referToHost } from '../../host-references';
 
 /**
  * A form-associated date field: a trigger that opens `pf-calendar` in a
@@ -120,7 +115,12 @@ export class PfDatePicker {
     this.syncFormState();
   }
 
+  connectedCallback() {
+    this.naming.connect(this.el);
+  }
+
   disconnectedCallback() {
+    this.naming.disconnect();
     this.stopObserving?.();
   }
 
@@ -152,6 +152,7 @@ export class PfDatePicker {
   }
 
   componentDidRender() {
+    this.nameControl();
     anchorValidity(this.internals, this.validationAnchor);
     this.panelGate.rendered(this.open);
   }
@@ -207,6 +208,15 @@ export class PfDatePicker {
    * while the control inside stays fully usable, so input is silently lost.
    */
   @State() formDisabled = false;
+
+  /**
+   * Bumped when the host's `aria-label`, `aria-labelledby` or
+   * `aria-describedby` changes, or the host is put back in the document, so
+   * the control is named and described again.
+   */
+  @State() hostNaming = 0;
+
+  private naming = new HostNaming(() => (this.hostNaming += 1));
 
   formDisabledCallback(disabled: boolean) {
     this.formDisabled = disabled;
@@ -341,11 +351,22 @@ export class PfDatePicker {
     return this.el.shadowRoot?.querySelector<HTMLElement>('#trigger') ?? null;
   }
 
-  render() {
-    const describedBy = composeDescribedBy(
-      this.description && 'description',
-      this.error && 'error',
+  /**
+   * Names and describes the control after every render: its own label and
+   * messages by ID, skipping any that is not drawn, and the host's
+   * `aria-labelledby` and `aria-describedby` by element, since those point
+   * outside this shadow root.
+   */
+  private nameControl() {
+    referToHost(
+      this.el,
+      this.el.shadowRoot?.querySelector<HTMLElement>('#trigger'),
+      [this.label ? null : HOST],
+      ['description', HOST, 'error'],
     );
+  }
+
+  render() {
     const text = this.formatted();
 
     return (
@@ -376,7 +397,6 @@ export class PfDatePicker {
               aria-controls="panel"
               aria-invalid={this.error ? 'true' : null}
               aria-required={this.required ? 'true' : null}
-              aria-describedby={describedBy}
               onClick={() => {
                 if (!this.controlDisabled) this.open = !this.open;
               }}

@@ -1483,6 +1483,22 @@ exceeded` pointing into the mock DOM's selector engine, which reads as a
   `getByRole` and Testing Library follow IDREFs and not element references.
   So naming the row's own label by element made the field nameless to every
   locator, while Chromium's tree still read it correctly.
+- **Every form control takes its host's naming attributes, and so must a new
+  one.** The gap above was not the button group's alone: in all nineteen
+  other form-associated elements, the host's `aria-labelledby` and
+  `aria-describedby` reached nothing, and the copied `aria-label` was read
+  once at render, so a framework changing it later left the name stale.
+  `pf-button`, `pf-utility-button`, `pf-file-uploader` and
+  `pf-rich-text-editor` did not copy `aria-label` at all, while the utility
+  button's own warning told consumers an `aria-label` would do. Each control now
+  keeps a `HostNaming` (re-render on change and on reconnect) and calls
+  `referToHost` from `componentDidRender`, the one writer of the control's
+  `aria-labelledby` and `aria-describedby`, so neither is rendered from JSX
+  any more. Its own nodes are listed by bare ID, because an ID that is not
+  drawn is skipped, and `HOST` marks where the host's go: after the
+  description, before the error. A new control needs the same three pieces
+  and a row in `CASES` in `host-naming.browser.spec.tsx`, which asserts all of
+  it in Chromium's tree.
 - **Every form control sets a validation anchor.** A form-associated host is
   not focusable unless its shadow root delegates focus. So `requestSubmit()` on
   a form holding an invalid control refused the submit and then did nothing:

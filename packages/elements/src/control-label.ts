@@ -13,10 +13,11 @@
  * against Chromium's accessibility tree: the host reports the name and the
  * textbox inside it reports none.
  *
- * `aria-labelledby` has no answer either, for the rule this library keeps
- * running into: an IDREF cannot point into a shadow root. So the text is
- * copied across, which is what `pf-tooltip` does for its trigger's
- * description and for the same reason.
+ * So the text is copied across, which is what `pf-tooltip` does for its
+ * trigger's description and for the same reason. The copy is taken at render,
+ * and each control renders again when the attribute changes (`HostNaming` in
+ * `host-references.ts`, which also hands on `aria-labelledby` and
+ * `aria-describedby`).
  *
  * A visible `label` wins, because it is both the name and a `for` target in
  * the control's own root -- the kind of reference that does resolve.
