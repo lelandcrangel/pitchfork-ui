@@ -664,8 +664,8 @@ export const elementExamples: Record<string, ElementExample> = {
     <span slot="trend">12.4%</span>
   </pf-metric-card>
   <pf-metric-card trend="positive">
-    <span slot="heading">Churn</span>
-    2.1%
+    <span slot="heading">Retention</span>
+    97.9%
     <span slot="trend">0.3%</span>
   </pf-metric-card>
   <pf-metric-card>
