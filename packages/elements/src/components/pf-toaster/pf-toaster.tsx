@@ -46,6 +46,10 @@ interface Entry extends PfToastOptions {
  * The region itself is not a live region. Each `pf-notification` is one
  * already, so marking the container as well would announce every toast twice.
  *
+ * `--pf-toaster-direction` is internal: the placement sets it (1 on the right,
+ * -1 on the left) and each notification reads it to slide towards that edge.
+ * Set `placement` rather than the property.
+ *
  * @slot - notifications placed in the stack declaratively.
  * @part stack - the positioned container.
  */
