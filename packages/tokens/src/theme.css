@@ -434,14 +434,20 @@
 
   /* Heatmap aliases */
   --pf-heatmap-color: var(--color-semantic-action-primary);
-  --pf-heatmap-empty: var(--color-semantic-background-subtle);
+  /* background.subtle was 1.04:1 on white, so the empty grid vanished in light
+     mode. border.strong is 1.48:1; every level is mixed from this colour
+     toward --pf-heatmap-color, so the scale moves with it. Dark mode keeps
+     background.subtle (1.72:1 on the dark background) below. */
+  --pf-heatmap-empty: var(--color-semantic-border-strong);
   --pf-heatmap-label-color: var(--color-semantic-text-muted);
   --pf-heatmap-empty-text: var(--color-semantic-text-muted);
   --pf-heatmap-cell-radius: var(--radius-sm);
 
   /* GaugeChart aliases */
   --pf-gauge-color: var(--color-semantic-action-primary);
-  --pf-gauge-track-color: var(--color-semantic-background-subtle);
+  /* border.strong in both modes: background.subtle was 1.04:1 on white, and
+     the unfilled part of the gauge disappeared in light mode. */
+  --pf-gauge-track-color: var(--color-semantic-border-strong);
   --pf-gauge-center-bg: var(--color-semantic-background-default);
   --pf-gauge-label-color: var(--color-semantic-text-default);
   --pf-gauge-label-size: var(--font-size-2xl);
@@ -918,8 +924,23 @@
   --pf-daterange-range-bg: var(--color-brand-400);
   --pf-daterange-range-text: var(--color-gray-900);
 
-  /* GaugeChart — track uses background-subtle (gray-700) which is 1.72:1 against gray-900 */
-  --pf-gauge-track-color: var(--color-semantic-border-strong);
+  /* Single-colour charts and the timeline's default marker. They draw in
+     action.primary, which is brand-600 in dark mode: 2.84:1 against the dark
+     background and 1.82:1 against the marker's own brand-900 fill, under the
+     3:1 a graphic needs. brand-400 is 5.98:1 on the background, 4.90:1 on a
+     raised surface and 3.83:1 on brand-900, and is what --pf-chart-color-1
+     already uses below. Light mode keeps action.primary (7.90:1 on white). */
+  --pf-sparkline-color: var(--color-brand-400);
+  --pf-gauge-color: var(--color-brand-400);
+  --pf-radar-stroke: var(--color-brand-400);
+  --pf-heatmap-color: var(--color-brand-400);
+  --pf-progress-accent: var(--color-brand-400);
+  --pf-timeline-default-border: var(--color-brand-400);
+  --pf-timeline-default-icon: var(--color-brand-400);
+  /* The empty heatmap cell keeps background.subtle in dark mode (1.72:1); the
+     light value, border.strong, is gray-400 here and would outshine the
+     lowest levels. */
+  --pf-heatmap-empty: var(--color-semantic-background-subtle);
 
   /* LineBarChart — brand series colors shift lighter to keep contrast on dark surfaces */
   --pf-chart-color-1: var(--color-brand-400);

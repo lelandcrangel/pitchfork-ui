@@ -7338,6 +7338,144 @@ try {
     }
   }
 
+  /*
+   * Chart and marker colours against what they sit on, in both modes, and an
+   * active option's description against the active fill. Each is a colour a
+   * token check cannot see, because it is drawn from a mix or from an alias
+   * that names a different token in each mode:
+   *
+   * - dark mode drew the sparkline, gauge, radar, heatmap and progress colour
+   *   and the timeline's default marker in brand-600, 2.84:1 on the page;
+   * - an active option kept its muted description, 1.66:1 on the fill;
+   * - light mode drew the heatmap's empty cells and the gauge's track in
+   *   background.subtle, 1.04:1 on white, which is to say not at all.
+   */
+  const chartContrast = await page
+    .evaluate(async () => {
+      const root = document.documentElement;
+      const before = root.getAttribute('data-theme');
+      const stage = document.createElement('div');
+      stage.innerHTML =
+        '<pf-sparkline data="[1,4,2,6]"></pf-sparkline>' +
+        '<pf-gauge-chart value="40" label="Storage"></pf-gauge-chart>' +
+        '<pf-timeline><pf-timeline-item heading="Shipped"></pf-timeline-item></pf-timeline>' +
+        '<pf-heatmap label="Activity" start-date="2026-01-05" end-date="2026-01-18" ' +
+        'data=\'[{"date": "2026-01-07", "value": 4}]\'></pf-heatmap>' +
+        '<pf-progress-bar value="50" label="Upload"></pf-progress-bar>' +
+        '<pf-select label="Plan"><pf-option value="a">Team' +
+        '<span slot="description">For up to ten people</span></pf-option></pf-select>';
+      document.body.append(stage);
+      const parts = () => ({
+        sparkline: stage.querySelector('pf-sparkline')?.shadowRoot?.querySelector('.line'),
+        gaugeFill: stage.querySelector('pf-gauge-chart')?.shadowRoot?.querySelector('.fill'),
+        gaugeTrack: stage.querySelector('pf-gauge-chart')?.shadowRoot?.querySelector('.track'),
+        marker: stage.querySelector('pf-timeline-item')?.shadowRoot?.querySelector('.marker'),
+        heatTop: stage
+          .querySelector('pf-heatmap')
+          ?.shadowRoot?.querySelector('.cell[data-level="4"]'),
+        heatEmpty: stage
+          .querySelector('pf-heatmap')
+          ?.shadowRoot?.querySelector('.cell[data-level="0"]'),
+        progress: stage
+          .querySelector('pf-progress-bar')
+          ?.shadowRoot?.querySelector('[part~="fill"], .fill'),
+        option: stage.querySelector('pf-option'),
+        description: stage.querySelector('pf-option [slot="description"]'),
+      });
+      const deadline = Date.now() + 3000;
+      while (Object.values(parts()).some((node) => !node)) {
+        if (Date.now() > deadline) {
+          const missing = Object.entries(parts()).find(([, node]) => !node)[0];
+          stage.remove();
+          return { error: `${missing} never rendered` };
+        }
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+
+      const canvas = document
+        .createElement('canvas')
+        .getContext('2d', { willReadFrequently: true });
+      const rgba = (color, under) => {
+        canvas.clearRect(0, 0, 1, 1);
+        if (under) {
+          canvas.fillStyle = under;
+          canvas.fillRect(0, 0, 1, 1);
+        }
+        canvas.fillStyle = color;
+        canvas.fillRect(0, 0, 1, 1);
+        return [...canvas.getImageData(0, 0, 1, 1).data];
+      };
+      const luminance = ([r, g, b]) => {
+        const [lr, lg, lb] = [r, g, b].map((byte) => {
+          const channel = byte / 255;
+          return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+      };
+      const ratio = (a, b) => {
+        const [x, y] = [luminance(a), luminance(b)];
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+      };
+
+      const measured = [];
+      for (const theme of ['light', 'dark']) {
+        root.setAttribute('data-theme', theme);
+        const nodes = parts();
+        for (const node of Object.values(nodes)) {
+          node.getBoundingClientRect();
+          for (const animation of node.getAnimations?.() ?? []) animation.finish();
+        }
+        const style = (node) => getComputedStyle(node);
+        const page = rgba(
+          getComputedStyle(root).getPropertyValue('--color-semantic-background-default'),
+        );
+        const over = (color) => rgba(color, `rgb(${page.slice(0, 3).join(',')})`);
+        const graphic = (what, color, against = page, need = 3) =>
+          measured.push({ theme, what, ratio: ratio(over(color), against), need });
+        graphic('the sparkline', style(nodes.sparkline).stroke);
+        graphic("the gauge's fill", style(nodes.gaugeFill).stroke);
+        graphic("the heatmap's top level", style(nodes.heatTop).backgroundColor);
+        graphic("the progress bar's fill", style(nodes.progress).backgroundColor);
+        graphic("the timeline's default marker", style(nodes.marker).borderTopColor);
+        graphic(
+          "the timeline's default marker against its own fill",
+          style(nodes.marker).borderTopColor,
+          over(style(nodes.marker).backgroundColor),
+        );
+        // Not 3:1: an empty cell and an unfilled track are not the data. What
+        // was wrong is that they could not be seen at all, at 1.04:1.
+        graphic("the heatmap's empty cell", style(nodes.heatEmpty).backgroundColor, page, 1.3);
+        graphic("the gauge's track", style(nodes.gaugeTrack).stroke, page, 1.3);
+
+        nodes.option.setAttribute('active', '');
+        const fill = over(style(nodes.option).backgroundColor);
+        measured.push({
+          theme,
+          what: "an active option's description against its fill",
+          ratio: ratio(
+            rgba(style(nodes.description).color, `rgb(${fill.slice(0, 3).join(',')})`),
+            fill,
+          ),
+          need: 4.5,
+        });
+        nodes.option.removeAttribute('active');
+      }
+      if (before === null) root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', before);
+      stage.remove();
+      return { measured };
+    })
+    .catch((error) => ({ error: String(error) }));
+
+  if (chartContrast.error) problems.push(`chart contrast: ${chartContrast.error}`);
+  for (const { theme, what, ratio, need } of chartContrast.measured ?? []) {
+    if (ratio < need) {
+      problems.push(
+        `${what} is ${ratio.toFixed(2)}:1 in ${theme} mode, under the ${need}:1 it needs`,
+      );
+    }
+  }
+
   for (const tag of report.missing) problems.push(`${tag} did not render`);
   for (const tag of report.notUpgraded) problems.push(`${tag} rendered but never upgraded`);
   problems.push(...report.unstyled);
