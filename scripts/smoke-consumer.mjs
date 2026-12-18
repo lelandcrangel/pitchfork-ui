@@ -1580,6 +1580,75 @@ try {
   }
 
   /*
+   * The rings drawn inside their control, because something around it clips
+   * anything drawn outside: the tab strips scroll, and the accordion hides its
+   * overflow. A tab's outline sits at a negative offset in the solid focus
+   * colour, and the accordion trigger's shadow is inset.
+   */
+  await page.keyboard.press('Tab');
+  const insetRings = await page
+    .evaluate(async () => {
+      const stage = document.createElement('div');
+      stage.innerHTML =
+        '<pf-tab value="one" tabindex="0">One</pf-tab>' +
+        '<pf-nav-tab href="#one">One</pf-nav-tab>' +
+        '<pf-accordion-item heading="One">Body</pf-accordion-item>';
+      document.body.append(stage);
+      const nodes = () => ({
+        tab: stage.querySelector('pf-tab'),
+        navTab: stage.querySelector('pf-nav-tab')?.shadowRoot?.querySelector('.tab'),
+        trigger: stage.querySelector('pf-accordion-item')?.shadowRoot?.querySelector('.trigger'),
+      });
+      const deadline = Date.now() + 3000;
+      while (Object.values(nodes()).some((node) => !node)) {
+        if (Date.now() > deadline) {
+          stage.remove();
+          return { error: 'the tabs and accordion item never rendered' };
+        }
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      const read = {};
+      for (const [name, node] of Object.entries(nodes())) {
+        node.focus();
+        node.getBoundingClientRect();
+        for (const animation of node.getAnimations()) animation.finish();
+        const style = getComputedStyle(node);
+        read[name] = {
+          style: style.outlineStyle,
+          offset: parseFloat(style.outlineOffset),
+          colour: style.outlineColor,
+          shadow: style.boxShadow,
+        };
+      }
+      stage.remove();
+      return read;
+    })
+    .catch((error) => ({ error: String(error) }));
+
+  if (insetRings.error) {
+    problems.push(`inset focus rings: ${insetRings.error}`);
+  } else {
+    for (const [name, ring] of [
+      ['pf-tab', insetRings.tab],
+      ['pf-nav-tab', insetRings.navTab],
+    ]) {
+      // A translucent colour computes with an alpha, as color(... / a) or rgba().
+      if (ring.style !== 'solid' || ring.offset >= 0 || /\/|rgba\(/.test(ring.colour)) {
+        problems.push(
+          `${name}'s focus outline is ${ring.style} ${ring.colour} at ${ring.offset}px: it should ` +
+            'be solid, opaque and inside the tab, where the strip cannot clip it',
+        );
+      }
+    }
+    if (!insetRings.trigger.shadow.includes('inset')) {
+      problems.push(
+        `the accordion trigger's focus ring is "${insetRings.trigger.shadow}": drawn outside, ` +
+          'the accordion clips it',
+      );
+    }
+  }
+
+  /*
    * The command palette, driven the way a user drives it. Three of these are
    * claims packages/elements cannot make, because neither Vitest project applies
    * `styleUrl` CSS: that a filtered-out item is actually *hidden* (the `hidden`
