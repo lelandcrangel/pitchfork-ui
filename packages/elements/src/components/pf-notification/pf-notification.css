@@ -34,37 +34,54 @@
 @keyframes pf-notification-in {
   from {
     opacity: 0;
-    transform: translateX(12px);
+    transform: translateX(calc(12px * var(--pf-toaster-direction, 1)));
   }
 }
 
-/* Slides out and collapses, so the stack above closes the gap behind it. */
+/*
+ * Leaving is two moves, not one. The box slides and fades at its full height
+ * (it was squashed and its text clipped when max-height shrank with it), then
+ * the host closes the space it took, gap included, in a single smooth move.
+ *
+ * It slides out towards the edge it sits against: `--pf-toaster-direction` is
+ * 1 for a right-hand toaster and -1 for a left-hand one, set by pf-toaster.
+ * On its own, a notification leaves to the right.
+ */
 :host([exiting]) .notification {
   animation: pf-notification-out var(--duration-moderate) var(--easing-accelerate) forwards;
-  overflow: hidden;
   pointer-events: none;
 }
 
 @keyframes pf-notification-out {
-  from {
-    opacity: 1;
-    transform: translateX(0);
-    max-height: 480px;
-  }
   to {
     opacity: 0;
-    transform: translateX(100%);
-    max-height: 0;
-    margin-top: 0;
-    margin-bottom: 0;
-    padding-top: 0;
-    padding-bottom: 0;
+    transform: translateX(calc(100% * var(--pf-toaster-direction, 1)));
+  }
+}
+
+/*
+ * The height is measured when the exit starts (`--pf-notification-height`),
+ * because auto cannot be animated. It begins when the slide is half over, so
+ * the space closes behind the toast. The gap is closed by pf-toaster, which
+ * knows its neighbours: a margin on this host could not do it, since a grid
+ * track never goes below zero.
+ */
+:host([exiting]) {
+  animation: pf-notification-collapse var(--duration-moderate) var(--easing-standard)
+    calc(var(--duration-moderate) / 2) forwards;
+  height: var(--pf-notification-height);
+}
+
+@keyframes pf-notification-collapse {
+  to {
+    height: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .notification,
-  :host([exiting]) .notification {
+  :host([exiting]) .notification,
+  :host([exiting]) {
     animation: none;
   }
 }

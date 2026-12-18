@@ -78,6 +78,8 @@ export class PfNotification {
   @Method()
   async dismiss(): Promise<void> {
     if (this.exiting) return;
+    // Auto height cannot be animated, so the collapse starts from the number.
+    this.el.style.setProperty('--pf-notification-height', `${this.el.offsetHeight}px`);
     this.exiting = true;
     await this.waitForExit();
     this.pfDismiss.emit();
@@ -89,7 +91,10 @@ export class PfNotification {
    * way — and none of them waits on a guessed duration.
    */
   private async waitForExit(): Promise<void> {
-    await animationsFinished(this.el.shadowRoot?.querySelector('.notification'));
+    await Promise.all([
+      animationsFinished(this.el.shadowRoot?.querySelector('.notification')),
+      animationsFinished(this.el),
+    ]);
   }
 
   private readBody() {

@@ -1580,6 +1580,90 @@ try {
   }
 
   /*
+   * Dismissing the middle of three toasts, in a right-hand and a left-hand
+   * corner. Neither Vitest project applies `styleUrl` CSS, so these are claims
+   * only a real build can make:
+   *
+   * - the toast leaves towards the edge it sits against, not always to the right;
+   * - it keeps its full height while it goes, rather than being squashed with its
+   *   text clipped as max-height shrank;
+   * - the toasts beside it do not jump when it is removed, which they did by one
+   *   stack gap when only its own height had been collapsed.
+   */
+  for (const placement of ['bottom-right', 'bottom-left']) {
+    const state = await page
+      .evaluate(async (placement) => {
+        const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+        const toaster = document.createElement('pf-toaster');
+        toaster.setAttribute('placement', placement);
+        document.body.append(toaster);
+        try {
+          const ids = [];
+          for (const heading of ['One', 'Two', 'Three']) {
+            ids.push(await toaster.toast({ heading, description: 'Body text.', duration: 0 }));
+          }
+          for (let i = 0; i < 20; i += 1) await frame();
+
+          const toasts = () => [...toaster.shadowRoot.querySelectorAll('pf-notification')];
+          const middle = toasts()[1];
+          const box = middle.shadowRoot.querySelector('.notification');
+          const fullHeight = box.getBoundingClientRect().height;
+          const tops = () =>
+            Object.fromEntries(
+              toasts().map((toast) => [toast.dataset.id, toast.getBoundingClientRect().top]),
+            );
+
+          const leaving = toaster.dismiss(ids[1]);
+          let shiftX = 0;
+          let leastHeight = fullHeight;
+          let last = tops();
+          for (let i = 0; i < 300 && toasts().length === 3; i += 1) {
+            await frame();
+            if (toasts().length !== 3) break;
+            const x = new DOMMatrix(getComputedStyle(box).transform).m41;
+            if (Math.abs(x) > Math.abs(shiftX)) shiftX = x;
+            leastHeight = Math.min(leastHeight, box.getBoundingClientRect().height);
+            last = tops();
+          }
+          await leaving;
+          await frame();
+          const after = tops();
+          const jump = Math.max(
+            0,
+            ...Object.keys(after).map((id) => Math.abs(after[id] - last[id])),
+          );
+          return { shiftX, fullHeight, leastHeight, jump, left: toasts().length };
+        } finally {
+          toaster.remove();
+        }
+      }, placement)
+      .catch((error) => ({ error: String(error) }));
+
+    if (state.error) {
+      problems.push(`pf-toaster ${placement} dismiss: ${state.error}`);
+    } else {
+      const wantsLeft = placement.endsWith('left');
+      if (wantsLeft ? state.shiftX >= 0 : state.shiftX <= 0) {
+        problems.push(
+          `a ${placement} toast left by ${Math.round(state.shiftX)}px, ` +
+            `expected it to slide out to the ${wantsLeft ? 'left' : 'right'}`,
+        );
+      }
+      if (state.leastHeight < state.fullHeight - 0.5) {
+        problems.push(
+          `a ${placement} toast was squashed to ${state.leastHeight}px from ` +
+            `${state.fullHeight}px while leaving`,
+        );
+      }
+      if (state.jump > 0.5) {
+        problems.push(
+          `the toasts beside a dismissed ${placement} toast jumped ${state.jump}px when it was removed`,
+        );
+      }
+    }
+  }
+
+  /*
    * The command palette, driven the way a user drives it. Three of these are
    * claims packages/elements cannot make, because neither Vitest project applies
    * `styleUrl` CSS: that a filtered-out item is actually *hidden* (the `hidden`
