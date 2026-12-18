@@ -6,6 +6,12 @@
  */
 :host {
   display: inline-flex;
+  /*
+   * A tab keeps its width, so a strip with more than fit scrolls or puts the
+   * rest in its More menu. Shrinking, which a flex item does by default, ran
+   * six tabs' text together in a 320px strip. Full width still stretches.
+   */
+  flex-shrink: 0;
   min-width: 0;
   position: relative;
   /* Above the shared indicator, which is a sibling inside the strip. */

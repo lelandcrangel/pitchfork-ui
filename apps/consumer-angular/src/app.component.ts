@@ -754,7 +754,6 @@ registerIconGlyphs({
       </pf-tabs>
       <output data-testid="tabs-value">{{ tab() }}</output>
 
-      <!-- Tabs that are links; see the React consumer for what each tab exercises. -->
       <pf-nav-tabs label="Record sections" data-testid="nav-tabs">
         <pf-nav-tab href="#overview" [current]="section() === 'overview'">Overview</pf-nav-tab>
         <pf-nav-tab href="#grades" [count]="3" [current]="section() === 'grades'"
@@ -766,6 +765,37 @@ registerIconGlyphs({
       <button type="button" data-testid="nav-tabs-next" (click)="section.set('notes')">
         Go to notes
       </button>
+
+      <div style="width: 320px">
+        <pf-tabs value="notes" data-testid="tabs-scroll">
+          <pf-tab value="overview">Overview</pf-tab>
+          <pf-tab-panel value="overview">Overview content</pf-tab-panel>
+          <pf-tab value="grades">Grades</pf-tab>
+          <pf-tab-panel value="grades">Grades content</pf-tab-panel>
+          <pf-tab value="attendance">Attendance</pf-tab>
+          <pf-tab-panel value="attendance">Attendance content</pf-tab-panel>
+          <pf-tab value="schedule">Schedule</pf-tab>
+          <pf-tab-panel value="schedule">Schedule content</pf-tab-panel>
+          <pf-tab value="documents">Documents</pf-tab>
+          <pf-tab-panel value="documents">Documents content</pf-tab-panel>
+          <pf-tab value="notes">Notes</pf-tab>
+          <pf-tab-panel value="notes">Notes content</pf-tab-panel>
+        </pf-tabs>
+        <pf-tabs overflow="menu" data-testid="tabs-menu">
+          <pf-tab value="overview">Overview</pf-tab>
+          <pf-tab-panel value="overview">Overview content</pf-tab-panel>
+          <pf-tab value="grades">Grades</pf-tab>
+          <pf-tab-panel value="grades">Grades content</pf-tab-panel>
+          <pf-tab value="attendance">Attendance</pf-tab>
+          <pf-tab-panel value="attendance">Attendance content</pf-tab-panel>
+          <pf-tab value="schedule">Schedule</pf-tab>
+          <pf-tab-panel value="schedule">Schedule content</pf-tab-panel>
+          <pf-tab value="documents">Documents</pf-tab>
+          <pf-tab-panel value="documents">Documents content</pf-tab-panel>
+          <pf-tab value="notes">Notes</pf-tab>
+          <pf-tab-panel value="notes">Notes content</pf-tab-panel>
+        </pf-tabs>
+      </div>
 
       <!--
         One group, three self-contained sections; see the React consumer for

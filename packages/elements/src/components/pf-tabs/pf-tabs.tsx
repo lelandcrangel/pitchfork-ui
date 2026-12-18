@@ -14,8 +14,11 @@ import {
   Listen,
   Method,
   Prop,
+  State,
   Watch,
 } from '@stencil/core';
+import { sameRecords } from '../../same-records';
+import { isInStrip, TabOverflow, type TabOverflowMode } from '../../tab-overflow';
 
 export type PfTabsVariant = 'underline' | 'pills';
 export type PfTabsSize = 'sm' | 'md';
@@ -25,6 +28,13 @@ interface TabDescriptor {
   el: HTMLElement;
   index: number;
   value: string;
+  disabled: boolean;
+}
+
+/** A tab in the More menu, as the menu draws it. */
+interface MenuEntry {
+  value: string;
+  label: string;
   disabled: boolean;
 }
 
@@ -73,10 +83,24 @@ const ensureId = (el: HTMLElement, fallback: string) => {
  * sliding indicator. Each `pf-tab` only reports that it was chosen, as
  * `pf-radio-button` does to its group.
  *
+ * With more tabs than fit, the strip scrolls sideways and keeps the selected
+ * tab in view. `overflow="menu"` moves the tabs that do not fit into a More
+ * menu at the end of the strip instead, and `max-visible` caps how many stay
+ * in the strip in either mode. The selected tab always stays: if it would land
+ * in the menu, it takes the last place in the strip. The menu sits outside the
+ * `tablist`, which may hold only tabs, and choosing from it selects that tab
+ * and returns focus to the More button, as a menu button does. The arrow keys
+ * move through the tabs in the strip.
+ *
  * @slot tab - the `pf-tab` children. They assign themselves to it.
+ * @slot overflow - the tabs in the More menu. The group moves them here; it is
+ *   never drawn.
  * @slot - the `pf-tab-panel` children.
+ * @part strip - the row holding the tab strip and the More button. It draws
+ *   the underline rule, or the pill track.
  * @part list - the tab strip, which is the `tablist`.
  * @part indicator - the bar or pill that slides to the selected tab.
+ * @part more - the More button.
  * @part panels - the box the panels are slotted into.
  */
 @Component({
@@ -88,8 +112,14 @@ export class PfTabs {
   @Element() el!: HTMLElement;
 
   private uid = ++instances;
+  private stripEl?: HTMLElement;
   private listEl?: HTMLElement;
+  private moreEl?: HTMLElement;
   private indicatorEl?: HTMLElement;
+  private fitter = new TabOverflow();
+
+  /** The tabs in the More menu, read back from the last layout. */
+  @State() menu: MenuEntry[] = [];
   private observer?: ResizeObserver;
   private observed: HTMLElement[] = [];
 
@@ -112,6 +142,21 @@ export class PfTabs {
   /** Stretch the tabs to fill the strip. Reflected, and pushed down. */
   @Prop({ reflect: true }) fullWidth = false;
 
+  /**
+   * What happens when the tabs do not fit: `scroll` moves the strip sideways,
+   * `menu` puts the ones that do not fit in a More menu. Reflected.
+   */
+  @Prop({ reflect: true }) overflow: TabOverflowMode = 'scroll';
+
+  /**
+   * The most tabs to show in the strip; the rest go in the More menu. In
+   * `menu` mode the strip may show fewer, when fewer fit.
+   */
+  @Prop() maxVisible?: number;
+
+  /** The More button's text, and the name of its menu. */
+  @Prop() moreLabel = 'More';
+
   /** Fires when the selected tab changes, however it was chosen. */
   @Event({ bubbles: false }) pfTabChange!: EventEmitter<{ value: string }>;
 
@@ -133,11 +178,79 @@ export class PfTabs {
    * shadow DOM and the slotted tabs have been laid out.
    */
   componentDidRender() {
-    this.placeIndicator();
+    this.update();
     this.observe();
   }
 
+  /**
+   * Everything that depends on measurements, in the order it needs: which tabs
+   * fit, then where the selected one is, then the strip's scroll.
+   */
+  private update() {
+    this.layout();
+    this.placeIndicator();
+    if (this.listEl) this.fitter.reveal(this.listEl, this.selectedTab);
+  }
+
+  /** Moves the tabs between the strip and the More menu. */
+  private layout() {
+    const { stripEl: strip, listEl: list, moreEl: more } = this;
+    if (!strip || !list || !more) return;
+
+    const descriptors = this.descriptors;
+    const selected = this.selectedValue;
+    const overflowed = this.fitter.layout({
+      tabs: descriptors.map((descriptor) => descriptor.el),
+      strip,
+      list,
+      more,
+      mode: this.overflowMode,
+      maxVisible: this.maxVisibleCount,
+      selected: descriptors.findIndex((descriptor) => descriptor.value === selected),
+      stripSlot: 'tab',
+    });
+
+    const menu = descriptors
+      .filter((descriptor) => overflowed.includes(descriptor.el))
+      .map(({ el, value, disabled }) => ({
+        value,
+        label: el.textContent?.trim() ?? '',
+        disabled,
+      }));
+    if (!sameRecords(menu, this.menu)) this.menu = menu;
+    // A tab that moved changes which one holds the tab stop.
+    this.syncTabIndex(descriptors, selected);
+  }
+
+  /** `menu` or `scroll`, whatever was written. */
+  private get overflowMode(): TabOverflowMode {
+    return this.overflow === 'menu' ? 'menu' : 'scroll';
+  }
+
+  /** `max-visible` as a number, whether it arrived as one or not. */
+  private get maxVisibleCount(): number | undefined {
+    const count = Number(this.maxVisible);
+    return Number.isFinite(count) && count >= 1 ? count : undefined;
+  }
+
+  private get selectedTab(): HTMLElement | undefined {
+    const selected = this.selectedValue;
+    return this.descriptors.find((descriptor) => descriptor.value === selected)?.el;
+  }
+
+  private pendingFrame = 0;
+
+  private scheduleUpdate() {
+    if (this.pendingFrame) return;
+    this.pendingFrame = requestAnimationFrame(() => {
+      this.pendingFrame = 0;
+      this.update();
+    });
+  }
+
   disconnectedCallback() {
+    cancelAnimationFrame(this.pendingFrame);
+    this.pendingFrame = 0;
     this.observer?.disconnect();
     this.observer = undefined;
     this.observed = [];
@@ -147,9 +260,11 @@ export class PfTabs {
   @Watch('variant')
   @Watch('size')
   @Watch('fullWidth')
+  @Watch('overflow')
+  @Watch('maxVisible')
   handleStateChange() {
     this.sync();
-    this.placeIndicator();
+    this.update();
   }
 
   /**
@@ -162,7 +277,7 @@ export class PfTabs {
   @Method()
   async refresh() {
     this.sync();
-    this.placeIndicator();
+    this.update();
   }
 
   /** Direct children only: a nested tab set owns its own tabs. */
@@ -253,7 +368,10 @@ export class PfTabs {
    * `todo.md` — the arrows already move selection in both.
    */
   private syncTabIndex(descriptors: TabDescriptor[], selected: string) {
-    const enabled = descriptors.filter((descriptor) => !descriptor.disabled);
+    for (const { el } of descriptors) if (!isInStrip(el)) el.tabIndex = -1;
+    const enabled = descriptors.filter(
+      (descriptor) => !descriptor.disabled && isInStrip(descriptor.el),
+    );
     if (enabled.length === 0) return;
 
     const current = enabled.find((descriptor) => descriptor.value === selected);
@@ -289,9 +407,8 @@ export class PfTabs {
     const indicator = this.indicatorEl;
     if (!list || !indicator) return;
 
-    const selected = this.selectedValue;
-    const tab = this.descriptors.find((descriptor) => descriptor.value === selected)?.el;
-    if (!tab) {
+    const tab = this.selectedTab;
+    if (!tab || !isInStrip(tab)) {
       indicator.setAttribute('hidden', '');
       return;
     }
@@ -323,19 +440,26 @@ export class PfTabs {
   private observe() {
     if (typeof ResizeObserver === 'undefined') return;
 
-    const selected = this.selectedValue;
-    const tab = this.descriptors.find((descriptor) => descriptor.value === selected)?.el;
-    const next = [this.listEl, tab].filter((node): node is HTMLElement => Boolean(node));
+    const tab = this.selectedTab;
+    const next = [this.stripEl, this.listEl, tab].filter((node): node is HTMLElement =>
+      Boolean(node),
+    );
     const unchanged =
       next.length === this.observed.length && next.every((node, i) => node === this.observed[i]);
     if (this.observer && unchanged) return;
 
     this.observer?.disconnect();
-    this.observer = new ResizeObserver(() => this.placeIndicator());
+    /*
+     * A frame later, not in the callback: moving tabs between the strip and
+     * the menu resizes what is observed, and a change made inside the callback
+     * is reported as "ResizeObserver loop completed with undelivered
+     * notifications" -- an error event a consumer's error tracker would see.
+     */
+    this.observer = new ResizeObserver(() => this.scheduleUpdate());
     for (const node of next) this.observer.observe(node);
     this.observed = next;
 
-    document.fonts?.ready.then(() => this.placeIndicator());
+    document.fonts?.ready.then(() => this.update());
   }
 
   private select(next: string, { focus = false } = {}) {
@@ -355,7 +479,7 @@ export class PfTabs {
     const changed = next !== this.selectedValue;
     this.value = next;
     this.sync();
-    this.placeIndicator();
+    this.update();
     if (focus) descriptor.el.focus();
     if (changed) this.pfTabChange.emit({ value: next });
   }
@@ -384,7 +508,9 @@ export class PfTabs {
     const action = resolveRovingKey(event.key, 'horizontal');
     if (!action) return;
 
-    const enabled = this.descriptors.filter((descriptor) => !descriptor.disabled);
+    const enabled = this.descriptors.filter(
+      (descriptor) => !descriptor.disabled && isInStrip(descriptor.el),
+    );
     if (enabled.length === 0) return;
 
     // `activeElement` reports the shallowest host, which is the tab itself.
@@ -404,23 +530,50 @@ export class PfTabs {
     this.select(enabled[nextIndex].value, { focus: true });
   }
 
+  /**
+   * A tab chosen from the More menu. The menu returns focus to its button
+   * itself, which is where the menu button pattern leaves it.
+   */
+  private onMenuSelect = (event: CustomEvent<{ value: string }>) => {
+    event.stopPropagation();
+    this.select(event.detail.value);
+  };
+
   render() {
     return (
       <Host>
-        <div
-          class="list"
-          part="list"
-          role="tablist"
-          aria-orientation="horizontal"
-          ref={(el) => (this.listEl = el)}
-        >
-          <span
-            class="indicator"
-            part="indicator"
-            aria-hidden="true"
-            ref={(el) => (this.indicatorEl = el)}
-          />
-          <slot name="tab" onSlotchange={() => this.refresh()} />
+        <div class="strip" part="strip" ref={(el) => (this.stripEl = el)}>
+          <div
+            class="list"
+            part="list"
+            role="tablist"
+            aria-orientation="horizontal"
+            ref={(el) => (this.listEl = el)}
+          >
+            <span
+              class="indicator"
+              part="indicator"
+              aria-hidden="true"
+              ref={(el) => (this.indicatorEl = el)}
+            />
+            <slot name="tab" onSlotchange={() => this.refresh()} />
+          </div>
+          <div class="more" hidden ref={(el) => (this.moreEl = el)}>
+            <pf-dropdown align="end" label={this.moreLabel} onPfSelect={this.onMenuSelect}>
+              <button type="button" class="more-button" part="more">
+                {this.moreLabel}
+                <pf-icon name="chevron-down" aria-hidden="true" />
+              </button>
+              {this.menu.map((entry) => (
+                <pf-menu-item slot="menu" value={entry.value} disabled={entry.disabled}>
+                  {entry.label}
+                </pf-menu-item>
+              ))}
+            </pf-dropdown>
+          </div>
+        </div>
+        <div class="overflow" hidden>
+          <slot name="overflow" onSlotchange={() => this.refresh()} />
         </div>
         <div class="panels" part="panels">
           <slot onSlotchange={() => this.refresh()} />

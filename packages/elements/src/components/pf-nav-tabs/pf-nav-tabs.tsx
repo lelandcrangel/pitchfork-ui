@@ -1,7 +1,16 @@
 import { resolveCurrentNavItem } from '@pitchfork-ui/core';
-import { Component, Element, h, Host, Listen, Method, Prop, Watch } from '@stencil/core';
+import { Component, Element, h, Host, Listen, Method, Prop, State, Watch } from '@stencil/core';
 
+import { sameRecords } from '../../same-records';
+import { isInStrip, TabOverflow, type TabOverflowMode } from '../../tab-overflow';
 import type { PfTabsSize, PfTabsVariant } from '../pf-tabs/pf-tabs';
+
+/** A tab in the More menu, as the menu draws it. */
+interface MenuEntry {
+  value: string;
+  label: string;
+  disabled: boolean;
+}
 
 /**
  * Section navigation that looks like a tab strip: one `pf-nav-tab` link per
@@ -26,10 +35,22 @@ import type { PfTabsSize, PfTabsVariant } from '../pf-tabs/pf-tabs';
  * app listens for `click` on a `pf-nav-tab` and routes, or slots its router's
  * own link into the tab.
  *
+ * Overflow works as on `pf-tabs`: the strip scrolls and keeps the current tab
+ * in view, or `overflow="menu"` and `max-visible` move tabs into a More menu,
+ * always keeping the current page in the strip. Choosing a page from the menu
+ * follows that tab's own link, so a router link routes and a plain one
+ * navigates. The menu cannot offer "open in a new tab", which only a real link
+ * can; a page people often open that way belongs in the strip.
+ *
  * @slot - the `pf-nav-tab` children.
+ * @slot overflow - the tabs in the More menu. The group moves them here; it is
+ *   never drawn.
  * @part nav - the navigation landmark.
+ * @part strip - the row holding the list and the More button. It draws the
+ *   underline rule, or the pill track.
  * @part list - the strip, which is the list of links.
  * @part indicator - the bar or pill under the current tab.
+ * @part more - the More button.
  */
 @Component({
   tag: 'pf-nav-tabs',
@@ -39,10 +60,17 @@ import type { PfTabsSize, PfTabsVariant } from '../pf-tabs/pf-tabs';
 export class PfNavTabs {
   @Element() el!: HTMLElement;
 
+  private stripEl?: HTMLElement;
   private listEl?: HTMLElement;
+  private moreEl?: HTMLElement;
   private indicatorEl?: HTMLElement;
   private observer?: ResizeObserver;
   private observed: HTMLElement[] = [];
+  private fitter = new TabOverflow();
+  private pendingFrame = 0;
+
+  /** The tabs in the More menu, read back from the last layout. */
+  @State() menu: MenuEntry[] = [];
 
   /**
    * The navigation's accessible name. Give each navigation on a page its own,
@@ -60,6 +88,21 @@ export class PfNavTabs {
   @Prop({ reflect: true }) fullWidth = false;
 
   /**
+   * What happens when the tabs do not fit: `scroll` moves the strip sideways,
+   * `menu` puts the ones that do not fit in a More menu. Reflected.
+   */
+  @Prop({ reflect: true }) overflow: TabOverflowMode = 'scroll';
+
+  /**
+   * The most tabs to show in the strip; the rest go in the More menu. In
+   * `menu` mode the strip may show fewer, when fewer fit.
+   */
+  @Prop() maxVisible?: number;
+
+  /** The More button's text, and the name of its menu. */
+  @Prop() moreLabel = 'More';
+
+  /**
    * The light DOM is readable here, so first paint already marks the current
    * page; the mock DOM never fires `slotchange`, and a real one fires it after
    * the first render.
@@ -74,11 +117,80 @@ export class PfNavTabs {
 
   /** The indicator is placed from measurements, so only after layout. */
   componentDidRender() {
-    this.placeIndicator();
+    this.update();
     this.observe();
   }
 
+  /** Which tabs fit, then where the current one is, then the strip's scroll. */
+  private update() {
+    this.layout();
+    this.placeIndicator();
+    if (this.listEl) this.fitter.reveal(this.listEl, this.currentTab);
+  }
+
+  /** As `pf-tabs` does, a frame after a resize rather than inside it. */
+  private scheduleUpdate() {
+    if (this.pendingFrame) return;
+    this.pendingFrame = requestAnimationFrame(() => {
+      this.pendingFrame = 0;
+      this.update();
+    });
+  }
+
+  private layout() {
+    const { stripEl: strip, listEl: list, moreEl: more } = this;
+    if (!strip || !list || !more) return;
+
+    const tabs = this.tabs;
+    const current = this.currentTab;
+    const overflowed = this.fitter.layout({
+      tabs,
+      strip,
+      list,
+      more,
+      mode: this.overflow === 'menu' ? 'menu' : 'scroll',
+      maxVisible: this.maxVisibleCount,
+      selected: current ? tabs.indexOf(current) : -1,
+      stripSlot: null,
+    });
+
+    const menu = tabs
+      .map((tab, index) => ({ tab, index }))
+      .filter(({ tab }) => overflowed.includes(tab))
+      .map(({ tab, index }) => ({
+        value: String(index),
+        label: tab.textContent?.trim() ?? '',
+        disabled:
+          (tab as HTMLElement & { disabled?: boolean }).disabled ?? tab.hasAttribute('disabled'),
+      }));
+    if (!sameRecords(menu, this.menu)) this.menu = menu;
+  }
+
+  /** `max-visible` as a number, whether it arrived as one or not. */
+  private get maxVisibleCount(): number | undefined {
+    const count = Number(this.maxVisible);
+    return Number.isFinite(count) && count >= 1 ? count : undefined;
+  }
+
+  /**
+   * A page chosen from the More menu: the tab's own link is followed, the
+   * router's if one is slotted, so routing and navigation work as they do
+   * from the strip.
+   */
+  private onMenuSelect = (event: CustomEvent<{ value: string }>) => {
+    event.stopPropagation();
+    const tab = this.tabs[Number(event.detail.value)];
+    if (!tab) return;
+    const routed = Array.from(tab.children).find(
+      (child) => child.tagName === 'A' && !child.getAttribute('slot'),
+    );
+    const link = (routed ?? tab.shadowRoot?.querySelector('a')) as HTMLElement | null;
+    link?.click();
+  };
+
   disconnectedCallback() {
+    cancelAnimationFrame(this.pendingFrame);
+    this.pendingFrame = 0;
     this.observer?.disconnect();
     this.observer = undefined;
     this.observed = [];
@@ -87,9 +199,11 @@ export class PfNavTabs {
   @Watch('variant')
   @Watch('size')
   @Watch('fullWidth')
+  @Watch('overflow')
+  @Watch('maxVisible')
   handleStateChange() {
     this.sync();
-    this.placeIndicator();
+    this.update();
   }
 
   /**
@@ -100,7 +214,7 @@ export class PfNavTabs {
   handleStructureChange(event: CustomEvent<void>) {
     event.stopPropagation();
     this.sync();
-    this.placeIndicator();
+    this.update();
   }
 
   /**
@@ -110,7 +224,7 @@ export class PfNavTabs {
   @Method()
   async refresh() {
     this.sync();
-    this.placeIndicator();
+    this.update();
   }
 
   /** Direct children only: a nested strip owns its own tabs. */
@@ -167,7 +281,7 @@ export class PfNavTabs {
     if (!list || !indicator) return;
 
     const tab = this.currentTab;
-    if (!tab) {
+    if (!tab || !isInStrip(tab)) {
       indicator.setAttribute('hidden', '');
       return;
     }
@@ -195,7 +309,7 @@ export class PfNavTabs {
   private observe() {
     if (typeof ResizeObserver === 'undefined') return;
 
-    const next = [this.listEl, this.currentTab].filter((node): node is HTMLElement =>
+    const next = [this.stripEl, this.listEl, this.currentTab].filter((node): node is HTMLElement =>
       Boolean(node),
     );
     const unchanged =
@@ -203,11 +317,11 @@ export class PfNavTabs {
     if (this.observer && unchanged) return;
 
     this.observer?.disconnect();
-    this.observer = new ResizeObserver(() => this.placeIndicator());
+    this.observer = new ResizeObserver(() => this.scheduleUpdate());
     for (const node of next) this.observer.observe(node);
     this.observed = next;
 
-    document.fonts?.ready.then(() => this.placeIndicator());
+    document.fonts?.ready.then(() => this.update());
   }
 
   render() {
@@ -220,14 +334,32 @@ export class PfNavTabs {
             may only hold list items. The indicator is hidden from the tree,
             so the list's items are exactly the tabs.
           */}
-          <div class="list" part="list" role="list" ref={(el) => (this.listEl = el)}>
-            <span
-              class="indicator"
-              part="indicator"
-              aria-hidden="true"
-              ref={(el) => (this.indicatorEl = el)}
-            />
-            <slot onSlotchange={() => this.refresh()} />
+          <div class="strip" part="strip" ref={(el) => (this.stripEl = el)}>
+            <div class="list" part="list" role="list" ref={(el) => (this.listEl = el)}>
+              <span
+                class="indicator"
+                part="indicator"
+                aria-hidden="true"
+                ref={(el) => (this.indicatorEl = el)}
+              />
+              <slot onSlotchange={() => this.refresh()} />
+            </div>
+            <div class="more" hidden ref={(el) => (this.moreEl = el)}>
+              <pf-dropdown align="end" label={this.moreLabel} onPfSelect={this.onMenuSelect}>
+                <button type="button" class="more-button" part="more">
+                  {this.moreLabel}
+                  <pf-icon name="chevron-down" aria-hidden="true" />
+                </button>
+                {this.menu.map((entry) => (
+                  <pf-menu-item slot="menu" value={entry.value} disabled={entry.disabled}>
+                    {entry.label}
+                  </pf-menu-item>
+                ))}
+              </pf-dropdown>
+            </div>
+          </div>
+          <div class="overflow" hidden>
+            <slot name="overflow" onSlotchange={() => this.refresh()} />
           </div>
         </nav>
       </Host>

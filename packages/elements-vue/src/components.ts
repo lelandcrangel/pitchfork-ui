@@ -781,7 +781,10 @@ export const PfNavTabs: StencilVueComponent<JSX.PfNavTabs> = /*@__PURE__*/ defin
   'label',
   'variant',
   'size',
-  'fullWidth'
+  'fullWidth',
+  'overflow',
+  'maxVisible',
+  'moreLabel'
 ]);
 
 
@@ -1164,6 +1167,9 @@ export const PfTabs: StencilVueComponent<JSX.PfTabs> = /*@__PURE__*/ defineConta
   'variant',
   'size',
   'fullWidth',
+  'overflow',
+  'maxVisible',
+  'moreLabel',
   'pfTabChange'
 ], [
   'pfTabChange'

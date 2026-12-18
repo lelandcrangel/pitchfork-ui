@@ -11,6 +11,12 @@
   color: var(--pf-tabs-text-muted);
   cursor: pointer;
   display: inline-flex;
+  /*
+   * A tab keeps its width, so a strip with more than fit scrolls or puts the
+   * rest in its More menu. Shrinking, which a flex item does by default, ran
+   * six tabs' text together in a 320px strip. Full width still stretches.
+   */
+  flex-shrink: 0;
   font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);

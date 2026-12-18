@@ -1089,6 +1089,35 @@ Things that differ from the React library, learned by porting the first two:
   the padding; scroll the tab into view first, because `elementFromPoint`
   returns `null` for a point outside the viewport, which reads as "the
   overlay is missing".
+- **A tab in a flex strip must not shrink.** `pf-tab` and `pf-nav-tab` were
+  flex items with `min-width: 0`, so six tabs in a 320px strip shrank until
+  their text ran together, and the strip that was meant to scroll never had
+  anything to scroll. Both have `flex-shrink: 0` now. No browser test can see
+  it, because no test project applies the stylesheet; the consumer smoke
+  caught it on its first run with a narrow strip.
+- **Tabs that do not fit move to a hidden slot, not behind `display: none`.**
+  `src/tab-overflow.ts` gives an overflowed tab `slot="overflow"`, assigned
+  to a `hidden` box in the shadow root. A slot change takes effect at once and
+  needs no stylesheet, so the measuring works in the browser project, and the
+  hidden box takes the tab out of the tab order and the accessibility tree
+  with it. A tab in the menu has no box to measure, so the width it had when
+  it was last in the strip is remembered. The More button sits beside the
+  list, never in it: a `tablist` may hold only tabs.
+- **Work that changes what a `ResizeObserver` watches belongs a frame
+  later.** Moving tabs between the strip and the menu inside the callback
+  resized the observed boxes, and Chromium reported "ResizeObserver loop
+  completed with undelivered notifications", an error event a consumer's
+  error tracker would record. The callback schedules the update on
+  `requestAnimationFrame` instead.
+- **Stencil merges components into one lazy entry when the same parents
+  render them.** Once `pf-tabs` and `pf-nav-tabs` rendered both `pf-dropdown`
+  and `pf-menu-item`, the two came out as one entry, keyed
+  `pf-dropdown.pf-menu-item.entry` and written as `pf-dropdown_2.entry.js`.
+  `preloadRenderedElements` imported `pf-dropdown.entry`, which did not
+  exist: the build warned about an unresolved import and preloaded nothing.
+  The plugin reads which entry holds each tag from those dotted keys, and
+  `check:package` reads every tag in each bundle of the loaders' maps, where
+  it used to read only the first.
 - **An anchor has no disabled state.** `aria-disabled` on an `<a href>` leaves
   it focusable and clickable, so a disabled `pf-nav-item` renders no anchor at
   all — a plain box with `aria-disabled="true"`, which is also what the React

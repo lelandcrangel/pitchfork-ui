@@ -865,6 +865,42 @@ export function App() {
       </button>
 
       {/*
+        Overflow, both ways. A narrow strip that scrolls must bring its last
+        tab, which is selected, into view; one in menu mode must not scroll at
+        all, and puts what does not fit in More.
+      */}
+      <div style={{ width: 320 }}>
+        <PfTabs value="notes" data-testid="tabs-scroll">
+          <PfTab value="overview">Overview</PfTab>
+          <PfTabPanel value="overview">Overview content</PfTabPanel>
+          <PfTab value="grades">Grades</PfTab>
+          <PfTabPanel value="grades">Grades content</PfTabPanel>
+          <PfTab value="attendance">Attendance</PfTab>
+          <PfTabPanel value="attendance">Attendance content</PfTabPanel>
+          <PfTab value="schedule">Schedule</PfTab>
+          <PfTabPanel value="schedule">Schedule content</PfTabPanel>
+          <PfTab value="documents">Documents</PfTab>
+          <PfTabPanel value="documents">Documents content</PfTabPanel>
+          <PfTab value="notes">Notes</PfTab>
+          <PfTabPanel value="notes">Notes content</PfTabPanel>
+        </PfTabs>
+        <PfTabs overflow="menu" data-testid="tabs-menu">
+          <PfTab value="overview">Overview</PfTab>
+          <PfTabPanel value="overview">Overview content</PfTabPanel>
+          <PfTab value="grades">Grades</PfTab>
+          <PfTabPanel value="grades">Grades content</PfTabPanel>
+          <PfTab value="attendance">Attendance</PfTab>
+          <PfTabPanel value="attendance">Attendance content</PfTabPanel>
+          <PfTab value="schedule">Schedule</PfTab>
+          <PfTabPanel value="schedule">Schedule content</PfTabPanel>
+          <PfTab value="documents">Documents</PfTab>
+          <PfTabPanel value="documents">Documents content</PfTabPanel>
+          <PfTab value="notes">Notes</PfTab>
+          <PfTabPanel value="notes">Notes content</PfTabPanel>
+        </PfTabs>
+      </div>
+
+      {/*
         Each section is self-contained — it owns its header, its panel and the
         0fr → 1fr height animation — and the group owns only which sections are
         open, because in single mode that depends on what else is. The heading
