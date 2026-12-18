@@ -58,6 +58,13 @@ const config: StorybookConfig & { title: string } = {
   // dropping ours into apps/docs/public is enough to replace the Storybook
   // logo. The .ico and the touch icon are not in that generated markup, so
   // they are linked here by hand.
+  //
+  // The link-preview metadata is in manager-head.html, which Storybook adds to
+  // the same page. Crawlers (LinkedIn, Slack, X) read that static HTML without
+  // running JavaScript, so without it they fall back to the page title and
+  // the card reads "storybook - Storybook". Its URLs are absolute because
+  // og:image must be. preview-head.html loads Geist, the default typeface,
+  // into the preview frame.
   managerHead: (head) => `${head}
     <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
