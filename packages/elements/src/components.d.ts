@@ -2995,6 +2995,15 @@ export namespace Components {
          */
         "checkValidity": () => Promise<boolean>;
         /**
+          * Hint text for the group. `descriptionPlacement` says where it goes.
+         */
+        "description"?: string;
+        /**
+          * Where the description goes: `above`, between the legend and the choices (the default), or `below` the choices, ahead of any error. Either way the group is described by it.
+          * @default 'above'
+         */
+        "descriptionPlacement": 'above' | 'below';
+        /**
           * Disable every choice. Reflected for the stylesheet.
           * @default false
          */
@@ -10014,6 +10023,15 @@ declare namespace LocalJSX {
      */
     interface PfRadioGroup {
         /**
+          * Hint text for the group. `descriptionPlacement` says where it goes.
+         */
+        "description"?: string;
+        /**
+          * Where the description goes: `above`, between the legend and the choices (the default), or `below` the choices, ahead of any error. Either way the group is described by it.
+          * @default 'above'
+         */
+        "descriptionPlacement"?: 'above' | 'below';
+        /**
           * Disable every choice. Reflected for the stylesheet.
           * @default false
          */
@@ -11970,6 +11988,8 @@ declare namespace LocalJSX {
         "name": string;
         "value": string;
         "legend": string;
+        "description": string;
+        "descriptionPlacement": 'above' | 'below';
         "error": string;
         "orientation": PfRadioGroupOrientation;
         "required": boolean;

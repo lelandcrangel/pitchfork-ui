@@ -34,6 +34,8 @@ the group is a single tab stop, and the arrows both move and select.
 
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
+| `description` | `description` | `string \| undefined` | — | Hint text for the group. `descriptionPlacement` says where it goes. |
+| `descriptionPlacement` | `description-placement` | `'above' \| 'below'` | `'above'` | Where the description goes: `above`, between the legend and the choices, or `below` them, ahead of any error. |
 | `disabled` | `disabled` | `boolean` | `false` | Disable every choice. Reflected for the stylesheet. |
 | `error` | `error` | `string \| undefined` | — | Error message. Its presence is what marks the group invalid. |
 | `legend` | `legend` | `string \| undefined` | — | The group's heading. |
@@ -67,6 +69,7 @@ the group is a single tab stop, and the arrows both move and select.
 | Part | Description |
 | --- | --- |
 | `choices` | the container the children are slotted into. |
+| `description` | the hint text, above or below the choices. |
 | `error` | the error message below the group. |
 | `field` | the wrapper around legend, choices and error. |
 | `legend` | the group's heading. |

@@ -17,8 +17,10 @@ const meta = {
     value: 'standard',
     name: 'delivery',
     legend: 'Delivery',
+    description: 'Pick one.',
   },
   argTypes: {
+    description: { control: 'text' },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     legend: { control: 'text' },

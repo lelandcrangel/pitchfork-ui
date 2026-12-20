@@ -16,6 +16,7 @@ import './components/pf-file-uploader/pf-file-uploader';
 import './components/pf-input/pf-input';
 import './components/pf-multi-select/pf-multi-select';
 import './components/pf-number-input/pf-number-input';
+import './components/pf-radio-group/pf-radio-group';
 import './components/pf-rich-text-editor/pf-rich-text-editor';
 import './components/pf-select/pf-select';
 import './components/pf-slider/pf-slider';
@@ -50,6 +51,7 @@ const FIELDS: { tag: string; labelAttr: string; fallback: 'above' | 'below' }[] 
   { tag: 'pf-input', labelAttr: 'label', fallback: 'below' },
   { tag: 'pf-multi-select', labelAttr: 'label', fallback: 'below' },
   { tag: 'pf-number-input', labelAttr: 'label', fallback: 'below' },
+  { tag: 'pf-radio-group', labelAttr: 'legend', fallback: 'above' },
   { tag: 'pf-rich-text-editor', labelAttr: 'label', fallback: 'below' },
   { tag: 'pf-select', labelAttr: 'label', fallback: 'below' },
   { tag: 'pf-slider', labelAttr: 'label', fallback: 'below' },

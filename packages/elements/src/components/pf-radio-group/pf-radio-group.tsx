@@ -1,4 +1,9 @@
-import { resolveListMove, resolveRovingKey, syncRovingTabIndex } from '@pitchfork-ui/core';
+import {
+  composeDescribedBy,
+  resolveListMove,
+  resolveRovingKey,
+  syncRovingTabIndex,
+} from '@pitchfork-ui/core';
 import {
   AttachInternals,
   Component,
@@ -16,6 +21,7 @@ import {
 
 import { anchorValidity, applyControlValidity, groupAnchor } from '../../form-validity';
 import { controlAriaLabel } from '../../control-label';
+import { fieldDescription } from '../../field-description';
 
 export type PfRadioGroupOrientation = 'vertical' | 'horizontal';
 
@@ -34,6 +40,7 @@ export type PfRadioGroupOrientation = 'vertical' | 'horizontal';
  * @slot - the `pf-radio-button` children.
  * @part field - the wrapper around legend, choices and error.
  * @part legend - the group's heading.
+ * @part description - the hint text, above or below the choices.
  * @part choices - the container the children are slotted into.
  * @part error - the error message below the group.
  */
@@ -59,6 +66,16 @@ export class PfRadioGroup {
 
   /** The group's heading. */
   @Prop() legend?: string;
+
+  /** Hint text for the group. `descriptionPlacement` says where it goes. */
+  @Prop() description?: string;
+
+  /**
+   * Where the description goes: `above`, between the legend and the choices
+   * (the default), or `below` the choices, ahead of any error. Either way the
+   * group is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'above';
 
   /** Error message. Its presence is what marks the group invalid. */
   @Prop() error?: string;
@@ -254,6 +271,11 @@ export class PfRadioGroup {
   }
 
   render() {
+    const describedBy = composeDescribedBy(
+      this.description && 'description',
+      this.error && 'error',
+    );
+
     /*
      * The group role sits on the shadow wrapper, not the host. The legend and
      * the error live in this shadow root, and an IDREF from the light-DOM host
@@ -270,7 +292,7 @@ export class PfRadioGroup {
           role="radiogroup"
           aria-labelledby={this.legend ? 'legend' : null}
           aria-label={controlAriaLabel(this.el, this.legend)}
-          aria-describedby={this.error ? 'error' : null}
+          aria-describedby={describedBy}
           aria-invalid={this.error ? 'true' : null}
           aria-required={this.required ? 'true' : null}
         >
@@ -284,9 +306,11 @@ export class PfRadioGroup {
               )}
             </span>
           )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above', 'above')}
           <div class="choices" part="choices">
             <slot onSlotchange={() => this.syncChildren()} />
           </div>
+          {fieldDescription(this.description, this.descriptionPlacement, 'below', 'above')}
           {this.error && (
             <p class="error" part="error" id="error">
               {this.error}
