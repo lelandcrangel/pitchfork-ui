@@ -11,6 +11,7 @@ const example = elementExamples['pf-checkbox-group'];
 const meta = {
   title: 'Components/CheckboxGroup',
   args: {
+    descriptionPlacement: 'above',
     disabled: false,
     orientation: 'vertical',
     required: false,
@@ -21,6 +22,7 @@ const meta = {
   },
   argTypes: {
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     legend: { control: 'text' },

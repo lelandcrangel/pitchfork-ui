@@ -11,6 +11,7 @@ const example = elementExamples['pf-multi-select'];
 const meta = {
   title: 'Components/MultiSelect',
   args: {
+    descriptionPlacement: 'below',
     disabled: false,
     open: false,
     placeholder: 'Select options',
@@ -21,6 +22,7 @@ const meta = {
   },
   argTypes: {
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     label: { control: 'text' },

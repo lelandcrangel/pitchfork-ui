@@ -24,6 +24,7 @@ import {
   Watch,
   State,
 } from '@stencil/core';
+import { fieldDescription } from '../../field-description';
 
 /**
  * A form-associated field that collects free-text tags.
@@ -48,7 +49,7 @@ import {
  * @part control - the box holding the chips and the draft input.
  * @part tag - each chip.
  * @part input - the draft input.
- * @part description - the hint text below the control.
+ * @part description - the hint text, below the control or above it.
  * @part error - the error message below the control.
  */
 @Component({
@@ -69,7 +70,15 @@ export class PfTagInput {
 
   @Prop() label?: string;
 
+  /** Hint text for the control. `descriptionPlacement` says where it goes. */
   @Prop() description?: string;
+
+  /**
+   * Where the description goes: `below` the control (the default), or `above`
+   * it, between the label and the control. An error stays below, and either
+   * way the control is described by it.
+   */
+  @Prop({ reflect: true }) descriptionPlacement: 'above' | 'below' = 'below';
 
   @Prop() error?: string;
 
@@ -286,6 +295,7 @@ export class PfTagInput {
               )}
             </label>
           )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'above')}
 
           <div class={{ control: true, 'control--invalid': Boolean(this.error) }} part="control">
             {tags.map((tag, index) => (
@@ -328,11 +338,7 @@ export class PfTagInput {
             />
           </div>
 
-          {this.description && (
-            <p class="description" part="description" id="description">
-              {this.description}
-            </p>
-          )}
+          {fieldDescription(this.description, this.descriptionPlacement, 'below')}
           {this.error && (
             <p class="error" part="error" id="error">
               {this.error}

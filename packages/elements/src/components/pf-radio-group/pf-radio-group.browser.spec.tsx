@@ -69,6 +69,14 @@ test('announces itself as a radiogroup, named by its legend', async () => {
   await expect.element(page.getByRole('radiogroup', { name: 'Plan' })).toBeInTheDocument();
 });
 
+test('the description describes the group, alongside any error', async () => {
+  await mount(GROUP('description="Pick one." error="Pick a plan"'));
+
+  await expect
+    .element(page.getByRole('radiogroup', { name: 'Plan' }))
+    .toHaveAccessibleDescription('Pick one. Pick a plan');
+});
+
 test('the error describes the group', async () => {
   await mount(GROUP('error="Pick a plan"'));
 
@@ -319,4 +327,15 @@ test('picks up a choice added after first render', async () => {
   await until(() => added.checked === true);
 
   expect(checkedValues(group)).toEqual(['enterprise']);
+});
+
+test('required draws a mark that assistive technology skips', async () => {
+  const group = await mount(GROUP('required'));
+  const mark = group.shadowRoot?.querySelector('.legend .required');
+
+  expect(mark?.textContent?.trim()).toBe('*');
+  expect(mark?.getAttribute('aria-hidden')).toBe('true');
+
+  group.removeAttribute('required');
+  await until(() => !group.shadowRoot?.querySelector('.required'));
 });

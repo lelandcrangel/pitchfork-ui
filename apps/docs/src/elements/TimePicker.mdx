@@ -31,7 +31,8 @@ and nothing more — all of that arithmetic is core's.
 
 | Property | Attribute | Type | Default | Description |
 | --- | --- | --- | --- | --- |
-| `description` | `description` | `string \| undefined` | — | — |
+| `description` | `description` | `string \| undefined` | — | Hint text for the control. `descriptionPlacement` says where it goes. |
+| `descriptionPlacement` | `description-placement` | `"above" \| "below"` | `'below'` | Where the description goes: `below` the control (the default), or `above` it, between the label and the control. An error stays below, and either way the control is described by it. |
 | `disabled` | `disabled` | `boolean` | `false` | — |
 | `error` | `error` | `string \| undefined` | — | — |
 | `hourCycle` | `hour-cycle` | `12 \| 24` | `24` | 12- or 24-hour display. The value stays 24-hour either way. Read through `cycle` below, never directly: Stencil coerces an attribute using the prop's type as *written*, and it cannot resolve a name it had to import. Measured: with `HourCycle` imported from core, `hour-cycle="12"` arrives as the **string** `"12"`, so `=== 12` is false, while `minute-step="15"` — declared `number` — arrives as `15`. Writing `0 \| 1` out inline *is* coerced, which `pf-heatmap.weekStartsOn` shows; the alias is kept here because it is the shared type, and the getter costs nothing. |
@@ -65,7 +66,7 @@ and nothing more — all of that arithmetic is core's.
 | Part | Description |
 | --- | --- |
 | `column` | each of the scrolling columns. |
-| `description` | the hint text below the control. |
+| `description` | the hint text, below the control or above it. |
 | `error` | the error message below the control. |
 | `field` | the wrapper around label, control and messages. |
 | `label` | the label element. |

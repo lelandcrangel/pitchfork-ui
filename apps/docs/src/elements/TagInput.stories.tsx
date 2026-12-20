@@ -12,6 +12,7 @@ const meta = {
   title: 'Components/TagInput',
   args: {
     allowDuplicates: false,
+    descriptionPlacement: 'below',
     disabled: false,
     placeholder: 'Add a tag…',
     required: false,
@@ -25,6 +26,7 @@ const meta = {
   argTypes: {
     allowDuplicates: { control: 'boolean' },
     description: { control: 'text' },
+    descriptionPlacement: { control: 'select', options: ['above', 'below'] },
     disabled: { control: 'boolean' },
     error: { control: 'text' },
     label: { control: 'text' },
